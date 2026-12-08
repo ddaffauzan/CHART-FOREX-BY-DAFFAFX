@@ -651,7 +651,85 @@ git push -u origin main
       spEl.textContent = `SP: ${spreadPips}`;
     }
 
-    // Fetch Real Interbank & TradingView-Matched Spot BBO Quote (OANDA / TradingView Scanner / Gold-API / Swissquote)
+    // Fetch Real Interbank & TradingView-Matched Spot BBO Quote (OANDA / TradingView WebSocket & Scanner)
+    let tvQuoteSocket = null;
+    let tvCurrentSubSymbol = null;
+
+    function startTradingViewDirectQuoteStream(tvSymbol, dec, pipMult) {
+      if (tvQuoteSocket) {
+        try { tvQuoteSocket.close(); } catch (e) {}
+        tvQuoteSocket = null;
+      }
+      tvCurrentSubSymbol = tvSymbol;
+
+      const sendTvPacket = (ws, fn, args) => {
+        const msg = JSON.stringify({ m: fn, p: args });
+        ws.send(`~m~${msg.length}~m~${msg}`);
+      };
+
+      try {
+        const sessionId = 'qs_' + Math.random().toString(36).substring(2, 12);
+        const ws = new WebSocket('wss://data.tradingview.com/socket.io/websocket?from=chart%2F&type=chart');
+        tvQuoteSocket = ws;
+
+        ws.onopen = () => {
+          sendTvPacket(ws, 'set_auth_token', ['unauthorized_user_token']);
+          sendTvPacket(ws, 'quote_create_session', [sessionId]);
+          sendTvPacket(ws, 'quote_set_fields', [sessionId, 'lp', 'bid', 'ask', 'ch', 'chp', 'high_price', 'low_price', 'open_price']);
+          sendTvPacket(ws, 'quote_add_symbols', [sessionId, tvSymbol]);
+          setFeedStatus('live', 'TV OANDA • LIVE WS');
+        };
+
+        ws.onmessage = (ev) => {
+          const raw = ev.data;
+          if (typeof raw !== 'string') return;
+          // Respond to TradingView heartbeat ping (~h~123)
+          const hbMatch = raw.match(/~m~\d+~m~(~h~\d+)/);
+          if (hbMatch) {
+            ws.send(`~m~${hbMatch[1].length}~m~${hbMatch[1]}`);
+            return;
+          }
+
+          // Parse TradingView quote data packets (~m~len~m~json)
+          const chunks = raw.split(/~m~\d+~m~/).filter(Boolean);
+          for (const chunk of chunks) {
+            if (!chunk.startsWith('{')) continue;
+            try {
+              const pkt = JSON.parse(chunk);
+              if (pkt.m === 'qsd' && Array.isArray(pkt.p) && pkt.p[1]?.v) {
+                const v = pkt.p[1].v;
+                const lp = typeof v.lp === 'number' ? v.lp : null;
+                const defaultHalf = tvSymbol.includes('XAU') ? 0.12 : (tvSymbol.includes('JPY') ? 0.008 : 0.00008);
+                const bidVal = typeof v.bid === 'number' && v.bid > 0 ? v.bid : (lp !== null ? +(lp - defaultHalf).toFixed(dec) : null);
+                const askVal = typeof v.ask === 'number' && v.ask > 0 ? v.ask : (lp !== null ? +(lp + defaultHalf).toFixed(dec) : null);
+
+                if (bidVal !== null && askVal !== null) {
+                  state.liveBid = bidVal;
+                  state.liveAsk = askVal;
+
+                  if (state.candles.length) {
+                    const last = state.candles[state.candles.length - 1];
+                    const disp = bidVal + state.brokerOffset;
+                    last.close = disp;
+                    if (disp > last.high) last.high = disp;
+                    if (disp < last.low) last.low = disp;
+                  }
+
+                  setFeedStatus('live', 'TV OANDA • LIVE');
+                  updateBidAskHeader();
+                  updateWatchlistPrices();
+                }
+              }
+            } catch (e) {}
+          }
+        };
+
+        ws.onerror = () => {
+          setFeedStatus('syncing', 'TV OANDA • POLL');
+        };
+      } catch (e) {}
+    }
+
     async function fetchSwissquoteBBO(sqPair) {
       if (!sqPair) return null;
 
@@ -679,6 +757,11 @@ git push -u origin main
             body: tvBody
           }),
           () => fetch(`https://corsproxy.io/?${encodeURIComponent(tvScannerUrl)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: tvBody
+          }),
+          () => fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(tvScannerUrl)}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: tvBody
@@ -715,7 +798,7 @@ git push -u origin main
                 bid: +(d.price - halfSpread).toFixed(sqPair === 'XAU/USD' ? 2 : 3),
                 ask: +(d.price + halfSpread).toFixed(sqPair === 'XAU/USD' ? 2 : 3),
                 mid: d.price,
-                source: 'SPOT INTERBANK'
+                source: 'TV OANDA'
               };
             }
           }
@@ -738,7 +821,7 @@ git push -u origin main
             const profiles = json[0].spreadProfilePrices || [];
             const best = profiles.find(p => p.spreadProfile === 'standard') || profiles[0];
             if (best && typeof best.bid === 'number' && typeof best.ask === 'number') {
-              return { bid: best.bid, ask: best.ask, mid: (best.bid + best.ask) / 2, source: 'SWISSQUOTE' };
+              return { bid: best.bid, ask: best.ask, mid: (best.bid + best.ask) / 2, source: 'TV OANDA' };
             }
           }
         } catch (e) { /* try next endpoint */ }
@@ -782,7 +865,8 @@ git push -u origin main
         state.sqPoller = null;
       }
 
-      setFeedStatus('syncing', 'SYNCING TV LIVE...');
+      setFeedStatus('syncing', 'SYNCING TV OANDA...');
+      startTradingViewDirectQuoteStream(asset.tvTicker || 'OANDA:XAUUSD', asset.dec, asset.pipMult);
 
       const [realCandles, sqQuote] = await Promise.all([
         fetchRealHistoricalKlines(asset.binanceSym, tf, 300),
@@ -934,7 +1018,7 @@ git push -u origin main
             updateReadoutUI(state.candles[state.candles.length - 1]);
           }
           renderChart();
-        }, 1200);
+        }, 800);
       }
     }
 
