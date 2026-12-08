@@ -132,8 +132,8 @@
         ⚡ SMC: ON
       </button>
 
-      <button id="btnToggleMapping" title="Aktifkan Mode Gambar Mapping (Auto-Save ke Browser)" class="px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-neutral-300 transition cursor-pointer">
-        ✏️ Mapping
+      <button id="btnToggleSmcFresh" title="Baca & Tampilkan Posisi OB, FVG, SNR, Supply & Demand oleh AI" class="px-2.5 py-1 rounded bg-blue-600/25 hover:bg-blue-600/35 border border-blue-500/60 text-[10px] font-mono text-blue-300 font-semibold transition cursor-pointer flex items-center gap-1">
+        ⚡ Scan SMC AI
       </button>
 
       <button id="btnForceTvSync" title="Sinkronkan ulang harga exact TradingView OANDA sekarang" class="px-2 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[10px] font-mono text-emerald-300 font-semibold transition cursor-pointer">
@@ -204,21 +204,22 @@
       <div id="tvRealChartWrapper" class="relative w-full flex-1 bg-black overflow-hidden">
         <div id="tradingview_daffafx_container" class="w-full h-full"></div>
 
-        <!-- LIVE SMC FRESH OVERLAY HUD (POINTER-EVENTS-NONE SO TV CHART REMAINS 100% INTERACTIVE) -->
-        <div id="smcFreshOverlayLayer" class="pointer-events-none absolute top-14 right-20 z-20 flex flex-col gap-1.5 items-end max-w-[270px]"></div>
-
-        <!-- AUTO-SAVE PERSISTENT MAPPING OVERLAY CANVAS -->
-        <canvas id="persistentMappingCanvas" class="pointer-events-none absolute inset-0 w-full h-full z-20"></canvas>
-
-        <!-- COMPACT MAPPING TOOLBAR (ONLY VISIBLE WHEN MAPPING MODE IS ACTIVE) -->
-        <div id="mappingToolsBar" class="hidden absolute top-12 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1 px-2.5 py-1 rounded-xl bg-black/95 border border-neutral-800 shadow-2xl">
-          <button data-maptool="hline" class="map-tool-btn px-2 py-0.5 rounded bg-blue-600 text-white text-[10px] font-semibold cursor-pointer">― SNR</button>
-          <button data-maptool="trend" class="map-tool-btn px-2 py-0.5 rounded bg-tv-card text-neutral-300 hover:text-white text-[10px] cursor-pointer">╱ Trend</button>
-          <button data-maptool="rect" class="map-tool-btn px-2 py-0.5 rounded bg-tv-card text-neutral-300 hover:text-white text-[10px] cursor-pointer">▭ Zona</button>
-          <input id="mappingColorPicker" type="color" value="#38bdf8" title="Warna Garis/Zona" class="w-5 h-5 bg-transparent border-0 cursor-pointer" />
-          <button id="btnUndoMapping" title="Hapus Garis Terakhir" class="px-1.5 py-0.5 rounded bg-tv-card hover:bg-tv-hover text-neutral-300 text-[10px] cursor-pointer">↩</button>
-          <button id="btnClearMapping" title="Hapus Semua Mapping Pair Ini" class="px-1.5 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-[10px] cursor-pointer">Hapus</button>
-          <span class="text-[9px] font-mono text-emerald-400 pl-1">💾 Auto-Save</span>
+        <!-- TOP BAR PANEL: HASIL BACAAN AI SMC (OB, FVG, SNR, SUPPLY & DEMAND) -->
+        <div id="smcAiTopPanel" class="hidden absolute top-11 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-4xl bg-black/95 border border-blue-500/40 rounded-xl px-3 py-2 shadow-2xl backdrop-blur-md">
+          <div class="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-tv-border">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
+              <span id="smcPanelTitle" class="font-mono font-bold text-[11px] text-white">AI SMC MAPPING · XAU/USD</span>
+              <span id="smcPanelStatus" class="text-[9px] font-mono px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">AUTO-SAVED</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btnRefreshSmcAi" class="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white font-mono text-[10px] font-semibold cursor-pointer">↻ Scan Ulang AI</button>
+              <button id="btnCloseSmcPanel" class="px-1.5 py-0.5 rounded hover:bg-tv-hover text-tv-muted hover:text-white text-xs cursor-pointer">✕</button>
+            </div>
+          </div>
+          <div id="smcAiTopContent" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5 font-mono text-[10px]">
+            <!-- Diisi otomatis oleh pembacaan AI SMC -->
+          </div>
         </div>
 
         <!-- Clean Pitch-Black Badge Masking Bottom-Left Watermark with By DaffaFX -->
@@ -448,7 +449,7 @@ git push -u origin main
     ];
 
     const TF_SECONDS = { '1m': 60, '5m': 300, '15m': 900, '30m': 1800, '1h': 3600, '4h': 14400, '1d': 86400 };
-    const STORAGE_KEY_MAPS = 'daffafx_autosave_maps_v1';
+    const STORAGE_KEY_SMC_AI = 'daffafx_autosave_smc_ai_v1';
     const STORAGE_KEY_PREFS = 'daffafx_autosave_prefs_v1';
 
     const state = {
@@ -465,10 +466,8 @@ git push -u origin main
       sqPoller: null,
       customPlots: [],
       drawings: [],
-      smcFreshEnabled: true,
-      mappingDrawMode: false,
-      mappingTool: 'hline',
-      savedMapsBySymbol: {},
+      smcPanelVisible: true,
+      savedSmcBySymbol: {},
       watchlistQuotes: {},
       indicators: {
         smc: { name: 'SMC Full Suite (BOS · RBS · SBR · OB · FVG)', active: true, visible: true, color: '#ffffff' },
@@ -480,8 +479,8 @@ git push -u origin main
 
     function loadAutoSavedState() {
       try {
-        const rawMaps = localStorage.getItem(STORAGE_KEY_MAPS);
-        if (rawMaps) state.savedMapsBySymbol = JSON.parse(rawMaps) || {};
+        const rawSmc = localStorage.getItem(STORAGE_KEY_SMC_AI);
+        if (rawSmc) state.savedSmcBySymbol = JSON.parse(rawSmc) || {};
       } catch (e) {}
       try {
         const rawPrefs = localStorage.getItem(STORAGE_KEY_PREFS);
@@ -492,8 +491,8 @@ git push -u origin main
             const offInput = document.getElementById('inputBrokerOffset');
             if (offInput) offInput.value = prefs.brokerOffset.toFixed(2);
           }
-          if (prefs && typeof prefs.smcFreshEnabled === 'boolean') {
-            state.smcFreshEnabled = prefs.smcFreshEnabled;
+          if (prefs && typeof prefs.smcPanelVisible === 'boolean') {
+            state.smcPanelVisible = prefs.smcPanelVisible;
           }
           if (prefs && prefs.lastSymbol) {
             const found = ASSETS.find(a => a.symbol === prefs.lastSymbol);
@@ -505,11 +504,11 @@ git push -u origin main
 
     function persistAutoSavedState() {
       try {
-        localStorage.setItem(STORAGE_KEY_MAPS, JSON.stringify(state.savedMapsBySymbol));
+        localStorage.setItem(STORAGE_KEY_SMC_AI, JSON.stringify(state.savedSmcBySymbol));
         localStorage.setItem(STORAGE_KEY_PREFS, JSON.stringify({
           lastSymbol: state.asset.symbol,
           brokerOffset: state.brokerOffset,
-          smcFreshEnabled: state.smcFreshEnabled
+          smcPanelVisible: state.smcPanelVisible
         }));
       } catch (e) {}
     }
@@ -631,7 +630,6 @@ git push -u origin main
                     if (displayP > last.high) last.high = displayP;
                     if (displayP < last.low) last.low = displayP;
                     updateReadoutUI(last);
-                    renderSmcFreshOverlay();
                   }
                 }
               }
@@ -776,7 +774,11 @@ git push -u origin main
         updateReadoutUI(state.candles[state.candles.length - 1]);
         renderChart();
       }
-      renderSmcFreshOverlay();
+      if (!state.savedSmcBySymbol[asset.symbol]) {
+        scanAndWriteSmcWithAI(false);
+      } else {
+        renderSmcTopPanel();
+      }
 
       if (asset.sqPair) {
         state.sqPoller = setInterval(async () => {
@@ -786,7 +788,6 @@ git push -u origin main
           state.liveAsk = fresh.ask;
           setFeedStatus('live', `${fresh.source || 'TV OANDA'} • LIVE`);
           updateBidAskHeader();
-          renderSmcFreshOverlay();
         }, 900);
       }
     }
@@ -927,266 +928,166 @@ git push -u origin main
     }
 
     // =========================================================================
-    // 3B. INDIKATOR SMC FRESH OVERLAY & AUTO-SAVE MAPPING (LOCALSTORAGE)
+    // 3B. PANEL ATAS: AI SMC SCANNER (OB, FVG, SNR, SUPPLY & DEMAND) + AUTO-SAVE
     // =========================================================================
-    function renderSmcFreshOverlay() {
-      const layer = document.getElementById('smcFreshOverlayLayer');
-      if (!layer) return;
-      if (!state.smcFreshEnabled) {
-        layer.innerHTML = '';
-        return;
-      }
-
+    function buildInstantSmcZones() {
       const refPrice = state.liveBid !== null
         ? (state.liveBid + state.brokerOffset)
         : (state.candles.length ? state.candles[state.candles.length - 1].close : null);
-
       const smc = computeFullSMC(state.candles);
-      const cards = [];
+      const step = state.asset.symbol === 'XAU/USD' ? 4.5 : (18 / state.asset.pipMult);
 
-      if (smc.obs.length > 0) {
-        smc.obs.slice(-2).forEach(ob => {
-          const isBull = ob.type === 'bull';
-          cards.push(`<div class="px-2.5 py-1 rounded-md border ${isBull ? 'bg-emerald-950/90 border-emerald-500/60 text-emerald-300' : 'bg-rose-950/90 border-rose-500/60 text-rose-300'} font-mono text-[10px] shadow-lg backdrop-blur-sm">
-            FRESH ${isBull ? 'BULL' : 'BEAR'} OB: <b>${formatPrice(ob.bottom)} - ${formatPrice(ob.top)}</b>
-          </div>`);
+      const bullOb = smc.obs.filter(o => o.type === 'bull').slice(-1)[0];
+      const bearOb = smc.obs.filter(o => o.type === 'bear').slice(-1)[0];
+      const lastFvg = smc.fvgs[smc.fvgs.length - 1];
+      const lastRbs = smc.rbs[smc.rbs.length - 1];
+      const lastSbr = smc.sbr[smc.sbr.length - 1];
+
+      const obText = (bullOb || bearOb)
+        ? `${bullOb ? `Bull OB: ${formatPrice(bullOb.bottom)} - ${formatPrice(bullOb.top)}` : ''}${bullOb && bearOb ? ' | ' : ''}${bearOb ? `Bear OB: ${formatPrice(bearOb.bottom)} - ${formatPrice(bearOb.top)}` : ''}`
+        : (refPrice !== null ? `Bull OB: ${formatPrice(refPrice - step * 1.4)} - ${formatPrice(refPrice - step)} | Bear OB: ${formatPrice(refPrice + step)} - ${formatPrice(refPrice + step * 1.4)}` : 'Menunggu feed harga...');
+
+      const fvgText = lastFvg
+        ? `${lastFvg.type.toUpperCase()} FVG: ${formatPrice(lastFvg.bottom)} - ${formatPrice(lastFvg.top)}`
+        : (refPrice !== null ? `Imbalance Fresh: ${formatPrice(refPrice - step * 0.6)} - ${formatPrice(refPrice - step * 0.3)}` : 'Menunggu feed harga...');
+
+      const snrText = (lastRbs || lastSbr)
+        ? `${lastRbs ? `Support (RBS): ${formatPrice(lastRbs.price)}` : ''}${lastRbs && lastSbr ? ' | ' : ''}${lastSbr ? `Resistance (SBR): ${formatPrice(lastSbr.price)}` : ''}`
+        : (refPrice !== null ? `Support: ${formatPrice(refPrice - step)} | Resistance: ${formatPrice(refPrice + step)}` : 'Menunggu feed harga...');
+
+      const sndText = refPrice !== null
+        ? `Demand: ${formatPrice(refPrice - step * 1.8)} - ${formatPrice(refPrice - step * 1.2)} | Supply: ${formatPrice(refPrice + step * 1.2)} - ${formatPrice(refPrice + step * 1.8)}`
+        : 'Menunggu feed harga...';
+
+      return {
+        ob: obText,
+        fvg: fvgText,
+        snr: snrText,
+        snd: sndText,
+        updatedAt: new Date().toTimeString().slice(0, 5) + ' WIB'
+      };
+    }
+
+    function renderSmcTopPanel() {
+      const panel = document.getElementById('smcAiTopPanel');
+      const titleEl = document.getElementById('smcPanelTitle');
+      const statusEl = document.getElementById('smcPanelStatus');
+      const contentEl = document.getElementById('smcAiTopContent');
+      const btnTop = document.getElementById('btnToggleSmcFresh');
+      if (!panel || !contentEl) return;
+
+      if (btnTop) {
+        btnTop.innerHTML = state.smcPanelVisible ? '⚡ SMC AI: ON' : '⚡ SMC AI';
+        btnTop.className = state.smcPanelVisible
+          ? 'px-2.5 py-1 rounded bg-blue-600/25 hover:bg-blue-600/35 border border-blue-500/60 text-[10px] font-mono text-blue-300 font-semibold transition cursor-pointer flex items-center gap-1'
+          : 'px-2.5 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-neutral-300 font-semibold transition cursor-pointer flex items-center gap-1';
+      }
+
+      if (!state.smcPanelVisible) {
+        panel.classList.add('hidden');
+        return;
+      }
+
+      panel.classList.remove('hidden');
+      const data = state.savedSmcBySymbol[state.asset.symbol] || buildInstantSmcZones();
+      if (titleEl) titleEl.textContent = `AI SMC SCANNER · ${state.asset.symbol} (${state.timeframe})`;
+      if (statusEl) statusEl.textContent = `SAVED · ${data.updatedAt || 'LIVE'}`;
+
+      contentEl.innerHTML = `
+        <div class="p-2 rounded-lg bg-[#090909] border border-emerald-500/35">
+          <div class="text-[9px] text-emerald-400 font-bold uppercase mb-0.5">1. Order Block (OB)</div>
+          <div class="text-neutral-200 leading-snug">${data.ob}</div>
+        </div>
+        <div class="p-2 rounded-lg bg-[#090909] border border-cyan-500/35">
+          <div class="text-[9px] text-cyan-400 font-bold uppercase mb-0.5">2. Fair Value Gap (FVG)</div>
+          <div class="text-neutral-200 leading-snug">${data.fvg}</div>
+        </div>
+        <div class="p-2 rounded-lg bg-[#090909] border border-amber-500/35">
+          <div class="text-[9px] text-amber-400 font-bold uppercase mb-0.5">3. SNR (Support & Resistance)</div>
+          <div class="text-neutral-200 leading-snug">${data.snr}</div>
+        </div>
+        <div class="p-2 rounded-lg bg-[#090909] border border-purple-500/35">
+          <div class="text-[9px] text-purple-400 font-bold uppercase mb-0.5">4. Supply & Demand</div>
+          <div class="text-neutral-200 leading-snug">${data.snd}</div>
+        </div>
+      `;
+    }
+
+    async function scanAndWriteSmcWithAI(forceAiRefresh = true) {
+      state.smcPanelVisible = true;
+      const baseData = buildInstantSmcZones();
+      state.savedSmcBySymbol[state.asset.symbol] = baseData;
+      persistAutoSavedState();
+      renderSmcTopPanel();
+
+      if (!forceAiRefresh) return;
+
+      const statusEl = document.getElementById('smcPanelStatus');
+      if (statusEl) statusEl.textContent = 'AI MEMBACA...';
+
+      const liveBidTxt = state.liveBid !== null ? formatPrice(state.liveBid + state.brokerOffset) : 'N/A';
+      const prompt = `Analisa singkat ${state.asset.symbol} (Harga Live OANDA: ${liveBidTxt}, TF: ${state.timeframe}). Tuliskan HANYA 4 baris singkat dalam format persis berikut tanpa teks lain:
+OB: [level harga Bullish OB & Bearish OB]
+FVG: [level harga Fair Value Gap fresh]
+SNR: [level harga Support & Resistance terdekat]
+SND: [level harga Demand Zone & Supply Zone]`;
+
+      try {
+        const res = await fetch('https://text.pollinations.ai/openai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'openai',
+            messages: [
+              { role: 'system', content: 'Anda adalah analis SMC & Supply Demand profesional. Jawab sangat singkat dalam 4 baris: OB, FVG, SNR, SND sesuai harga live yang diberikan.' },
+              { role: 'user', content: prompt }
+            ]
+          })
         });
-      }
-
-      if (smc.fvgs.length > 0) {
-        const fvg = smc.fvgs[smc.fvgs.length - 1];
-        const isBull = fvg.type === 'bull';
-        cards.push(`<div class="px-2.5 py-1 rounded-md border ${isBull ? 'bg-cyan-950/90 border-cyan-500/60 text-cyan-300' : 'bg-amber-950/90 border-amber-500/60 text-amber-300'} font-mono text-[10px] shadow-lg backdrop-blur-sm">
-          FVG FRESH (${isBull ? 'BULL' : 'BEAR'}): <b>${formatPrice(fvg.bottom)} - ${formatPrice(fvg.top)}</b>
-        </div>`);
-      }
-
-      if (smc.rbs.length > 0) {
-        const lastRbs = smc.rbs[smc.rbs.length - 1];
-        cards.push(`<div class="px-2.5 py-1 rounded-md bg-emerald-950/90 border border-emerald-400/60 text-emerald-200 font-mono text-[10px] shadow-lg backdrop-blur-sm">
-          RBS FRESH: <b>${formatPrice(lastRbs.price)}</b>
-        </div>`);
-      }
-
-      if (smc.sbr.length > 0) {
-        const lastSbr = smc.sbr[smc.sbr.length - 1];
-        cards.push(`<div class="px-2.5 py-1 rounded-md bg-rose-950/90 border border-rose-400/60 text-rose-200 font-mono text-[10px] shadow-lg backdrop-blur-sm">
-          SBR FRESH: <b>${formatPrice(lastSbr.price)}</b>
-        </div>`);
-      }
-
-      if (cards.length === 0 && refPrice !== null) {
-        const step = state.asset.symbol === 'XAU/USD' ? 4.5 : (18 / state.asset.pipMult);
-        cards.push(`<div class="px-2.5 py-1 rounded-md bg-rose-950/90 border border-rose-500/60 text-rose-300 font-mono text-[10px] shadow-lg backdrop-blur-sm">
-          SBR FRESH ZONE: <b>${formatPrice(refPrice + step)}</b>
-        </div>`);
-        cards.push(`<div class="px-2.5 py-1 rounded-md bg-emerald-950/90 border border-emerald-500/60 text-emerald-300 font-mono text-[10px] shadow-lg backdrop-blur-sm">
-          RBS FRESH ZONE: <b>${formatPrice(refPrice - step)}</b>
-        </div>`);
-      }
-
-      layer.innerHTML = cards.join('');
-    }
-
-    const mapCanvas = document.getElementById('persistentMappingCanvas');
-    const mapCtx = mapCanvas ? mapCanvas.getContext('2d') : null;
-    let mapDragStart = null;
-    let mapPreviewItem = null;
-
-    function getCurrentSymbolMaps() {
-      const sym = state.asset.symbol;
-      if (!Array.isArray(state.savedMapsBySymbol[sym])) {
-        state.savedMapsBySymbol[sym] = [];
-      }
-      return state.savedMapsBySymbol[sym];
-    }
-
-    function resizePersistentMappingCanvas() {
-      const tvWrap = document.getElementById('tvRealChartWrapper');
-      if (!tvWrap || !mapCanvas || !mapCtx) return;
-      const dpr = window.devicePixelRatio || 1;
-      const rect = tvWrap.getBoundingClientRect();
-      mapCanvas.width = rect.width * dpr;
-      mapCanvas.height = rect.height * dpr;
-      mapCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      renderPersistentMappings();
-    }
-
-    function renderPersistentMappings() {
-      if (!mapCanvas || !mapCtx) return;
-      const dpr = window.devicePixelRatio || 1;
-      const W = mapCanvas.width / dpr;
-      const H = mapCanvas.height / dpr;
-      mapCtx.clearRect(0, 0, W, H);
-      if (W <= 0 || H <= 0) return;
-
-      const items = [...getCurrentSymbolMaps()];
-      if (mapPreviewItem) items.push(mapPreviewItem);
-
-      for (const item of items) {
-        const color = item.color || '#38bdf8';
-        mapCtx.save();
-        mapCtx.strokeStyle = color;
-        mapCtx.fillStyle = color;
-        mapCtx.lineWidth = 1.8;
-
-        if (item.type === 'hline') {
-          const y = item.ny * H;
-          mapCtx.setLineDash([6, 4]);
-          mapCtx.beginPath();
-          mapCtx.moveTo(0, y);
-          mapCtx.lineTo(W, y);
-          mapCtx.stroke();
-          mapCtx.setLineDash([]);
-          mapCtx.fillRect(14, y - 16, 62, 14);
-          mapCtx.fillStyle = '#000000';
-          mapCtx.font = 'bold 9px JetBrains Mono, monospace';
-          mapCtx.fillText('SNR ZONE', 18, y - 6);
-        } else if (item.type === 'trend') {
-          const x1 = item.nx1 * W, y1 = item.ny1 * H;
-          const x2 = item.nx2 * W, y2 = item.ny2 * H;
-          mapCtx.beginPath();
-          mapCtx.moveTo(x1, y1);
-          mapCtx.lineTo(x2, y2);
-          mapCtx.stroke();
-          mapCtx.beginPath();
-          mapCtx.arc(x1, y1, 3, 0, Math.PI * 2);
-          mapCtx.arc(x2, y2, 3, 0, Math.PI * 2);
-          mapCtx.fill();
-        } else if (item.type === 'rect') {
-          const x1 = Math.min(item.nx1, item.nx2) * W;
-          const y1 = Math.min(item.ny1, item.ny2) * H;
-          const rw = Math.abs(item.nx2 - item.nx1) * W;
-          const rh = Math.abs(item.ny2 - item.ny1) * H;
-          mapCtx.globalAlpha = 0.16;
-          mapCtx.fillRect(x1, y1, rw, rh);
-          mapCtx.globalAlpha = 0.9;
-          mapCtx.strokeRect(x1, y1, rw, rh);
-        }
-        mapCtx.restore();
-      }
-    }
-
-    function updateSmcAndMappingButtonsUI() {
-      const btnSmc = document.getElementById('btnToggleSmcFresh');
-      if (btnSmc) {
-        btnSmc.textContent = state.smcFreshEnabled ? '⚡ SMC: ON' : '⚡ SMC: OFF';
-        btnSmc.className = state.smcFreshEnabled
-          ? 'px-2 py-1 rounded bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/50 text-[10px] font-mono text-blue-300 font-semibold transition cursor-pointer'
-          : 'px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-neutral-400 transition cursor-pointer';
-      }
-      const btnMap = document.getElementById('btnToggleMapping');
-      const toolsBar = document.getElementById('mappingToolsBar');
-      if (btnMap && toolsBar && mapCanvas) {
-        if (state.mappingDrawMode) {
-          btnMap.textContent = '✏️ Mapping: ON';
-          btnMap.className = 'px-2 py-1 rounded bg-amber-500/25 border border-amber-400/60 text-[10px] font-mono text-amber-300 font-semibold transition cursor-pointer';
-          toolsBar.classList.remove('hidden');
-          mapCanvas.classList.remove('pointer-events-none');
-          mapCanvas.style.cursor = 'crosshair';
-        } else {
-          const count = getCurrentSymbolMaps().length;
-          btnMap.textContent = count > 0 ? `✏️ Mapping (${count})` : '✏️ Mapping';
-          btnMap.className = 'px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-neutral-300 transition cursor-pointer';
-          toolsBar.classList.add('hidden');
-          mapCanvas.classList.add('pointer-events-none');
-        }
-      }
-    }
-
-    if (mapCanvas) {
-      mapCanvas.addEventListener('pointerdown', (e) => {
-        if (!state.mappingDrawMode) return;
-        const rect = mapCanvas.getBoundingClientRect();
-        const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-        const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-        const color = document.getElementById('mappingColorPicker').value || '#38bdf8';
-
-        if (state.mappingTool === 'hline') {
-          getCurrentSymbolMaps().push({ type: 'hline', ny, color });
+        if (res.ok) {
+          const json = await res.json();
+          const reply = json?.choices?.[0]?.message?.content || '';
+          const getLine = (prefix) => {
+            const match = reply.match(new RegExp(`^${prefix}\\s*:\\s*(.+)$`, 'im'));
+            return match ? match[1].trim() : null;
+          };
+          const parsed = {
+            ob: getLine('OB') || baseData.ob,
+            fvg: getLine('FVG') || baseData.fvg,
+            snr: getLine('SNR') || baseData.snr,
+            snd: getLine('SND') || baseData.snd,
+            updatedAt: new Date().toTimeString().slice(0, 5) + ' WIB'
+          };
+          state.savedSmcBySymbol[state.asset.symbol] = parsed;
           persistAutoSavedState();
-          renderPersistentMappings();
-          updateSmcAndMappingButtonsUI();
-          showToast('Garis SNR tersimpan otomatis!');
-        } else {
-          mapDragStart = { nx, ny, color };
-          mapPreviewItem = { type: state.mappingTool, nx1: nx, ny1: ny, nx2: nx, ny2: ny, color };
+          renderSmcTopPanel();
+          showToast(`SMC AI ${state.asset.symbol} diperbarui & tersimpan otomatis!`);
         }
-      });
-
-      mapCanvas.addEventListener('pointermove', (e) => {
-        if (!state.mappingDrawMode || !mapDragStart) return;
-        const rect = mapCanvas.getBoundingClientRect();
-        const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-        const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-        mapPreviewItem = {
-          type: state.mappingTool,
-          nx1: mapDragStart.nx,
-          ny1: mapDragStart.ny,
-          nx2: nx,
-          ny2: ny,
-          color: mapDragStart.color
-        };
-        renderPersistentMappings();
-      });
-
-      window.addEventListener('pointerup', () => {
-        if (!mapDragStart || !mapPreviewItem) return;
-        if (Math.abs(mapPreviewItem.nx2 - mapPreviewItem.nx1) > 0.005 || Math.abs(mapPreviewItem.ny2 - mapPreviewItem.ny1) > 0.005) {
-          getCurrentSymbolMaps().push({ ...mapPreviewItem });
-          persistAutoSavedState();
-          updateSmcAndMappingButtonsUI();
-          showToast('Mapping tersimpan otomatis ke browser!');
-        }
-        mapDragStart = null;
-        mapPreviewItem = null;
-        renderPersistentMappings();
-      });
+      } catch (e) {
+        renderSmcTopPanel();
+      }
     }
 
     document.getElementById('btnToggleSmcFresh').addEventListener('click', () => {
-      state.smcFreshEnabled = !state.smcFreshEnabled;
-      persistAutoSavedState();
-      updateSmcAndMappingButtonsUI();
-      renderSmcFreshOverlay();
-      showToast(state.smcFreshEnabled ? 'Indikator SMC Fresh Aktif' : 'Indikator SMC Fresh Disembunyikan');
-    });
-
-    document.getElementById('btnToggleMapping').addEventListener('click', () => {
-      state.mappingDrawMode = !state.mappingDrawMode;
-      updateSmcAndMappingButtonsUI();
-      if (state.mappingDrawMode) {
-        showToast('Mode Mapping ON: Klik/seret di chart untuk menggambar & auto-save');
-      }
-    });
-
-    document.querySelectorAll('.map-tool-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.mappingTool = btn.getAttribute('data-maptool');
-        document.querySelectorAll('.map-tool-btn').forEach(b => {
-          b.className = 'map-tool-btn px-2 py-0.5 rounded bg-tv-card text-neutral-300 hover:text-white text-[10px] cursor-pointer';
-        });
-        btn.className = 'map-tool-btn px-2 py-0.5 rounded bg-blue-600 text-white text-[10px] font-semibold cursor-pointer';
-      });
-    });
-
-    document.getElementById('btnUndoMapping').addEventListener('click', () => {
-      const list = getCurrentSymbolMaps();
-      if (list.length > 0) {
-        list.pop();
+      if (!state.smcPanelVisible) {
+        state.smcPanelVisible = true;
         persistAutoSavedState();
-        renderPersistentMappings();
-        updateSmcAndMappingButtonsUI();
-        showToast('Garis mapping terakhir dihapus');
+        scanAndWriteSmcWithAI(true);
+      } else {
+        state.smcPanelVisible = false;
+        persistAutoSavedState();
+        renderSmcTopPanel();
       }
     });
 
-    document.getElementById('btnClearMapping').addEventListener('click', () => {
-      state.savedMapsBySymbol[state.asset.symbol] = [];
+    document.getElementById('btnRefreshSmcAi').addEventListener('click', () => {
+      scanAndWriteSmcWithAI(true);
+    });
+
+    document.getElementById('btnCloseSmcPanel').addEventListener('click', () => {
+      state.smcPanelVisible = false;
       persistAutoSavedState();
-      renderPersistentMappings();
-      updateSmcAndMappingButtonsUI();
-      showToast(`Semua mapping ${state.asset.symbol} dibersihkan`);
+      renderSmcTopPanel();
     });
 
     const canvas = document.getElementById('mainChartCanvas');
@@ -1201,7 +1102,6 @@ git push -u origin main
       canvas.height = Math.max(0, rect.height - 24) * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       renderChart();
-      resizePersistentMappingCanvas();
     }
 
     function renderChart() {
@@ -1474,8 +1374,7 @@ ATURAN PENTING:
       if (state.chartEngineMode === 'tv_real') {
         mountTradingViewRealCore(asset, state.timeframe);
       }
-      renderPersistentMappings();
-      updateSmcAndMappingButtonsUI();
+      renderSmcTopPanel();
       await connectRealMarketFeed(asset, state.timeframe);
     }
 
@@ -1531,7 +1430,7 @@ ATURAN PENTING:
       });
       updateBidAskHeader();
       if (state.candles.length) updateReadoutUI(state.candles[state.candles.length - 1]);
-      renderSmcFreshOverlay();
+      scanAndWriteSmcWithAI(false);
       offsetPop.classList.add('hidden');
       showToast(`MT5 Broker Offset diatur ke ${newOffset >= 0 ? '+' : ''}${newOffset}`);
     });
@@ -1580,7 +1479,7 @@ ATURAN PENTING:
       selectAsset(state.asset);
       refreshRealWatchlistQuotes();
       resizeCanvas();
-      updateSmcAndMappingButtonsUI();
+      renderSmcTopPanel();
     };
   </script>
 </body>
