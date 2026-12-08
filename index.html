@@ -1,0 +1,2386 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DaffaFx Terminal — Pro Charting & Neurobro AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            tv: {
+              bg: '#000000',
+              panel: '#050505',
+              card: '#0c0c0c',
+              border: '#1c1c1c',
+              hover: '#161616',
+              text: '#e5e5e5',
+              muted: '#737373',
+              accent: '#2962ff',
+              bull: '#089981',
+              bear: '#f23645',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: #000000;
+      color: #e5e5e5;
+      overflow: hidden;
+      user-select: none;
+    }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: #000000; }
+    ::-webkit-scrollbar-thumb { background: #262626; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #404040; }
+
+    .pulse-dot {
+      box-shadow: 0 0 0 0 rgba(8, 153, 129, 0.7);
+      animation: pulseGreen 1.8s infinite;
+    }
+    @keyframes pulseGreen {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(8, 153, 129, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(8, 153, 129, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(8, 153, 129, 0); }
+    }
+    .neuro-fab {
+      box-shadow: 0 0 25px rgba(59, 130, 246, 0.45), 0 8px 20px rgba(0, 0, 0, 0.9);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+    .neuro-fab:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 34px rgba(99, 102, 241, 0.75), 0 10px 24px rgba(0, 0, 0, 0.95);
+    }
+    .markdown-body p { margin-bottom: 0.55rem; line-height: 1.55; }
+    .markdown-body strong { color: #ffffff; font-weight: 600; }
+    .markdown-body ul { list-style-type: disc; padding-left: 1.25rem; margin-bottom: 0.55rem; }
+    .markdown-body li { margin-bottom: 0.25rem; }
+    .markdown-body code {
+      background: #141414;
+      border: 1px solid #262626;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8em;
+      color: #93c5fd;
+    }
+  </style>
+</head>
+<body class="flex flex-col w-screen h-screen bg-black text-tv-text font-sans text-xs">
+
+  <!-- TOP NAVIGATION BAR (PITCH-BLACK FULL-SCREEN HEADER) -->
+  <header class="h-11 bg-black border-b border-tv-border flex items-center justify-between px-2.5 shrink-0 z-30 gap-1.5 overflow-x-auto">
+    <!-- Left Group: Custom DF DaffaFx Monogram Logo, Symbol, Timeframes, Indicators, Script -->
+    <div class="flex items-center gap-2 shrink-0">
+      <!-- DaffaFx Monogram Brand Logo (Matches Uploaded DF Geometric Emblem) -->
+      <div id="brandLogoWrapper" title="Klik untuk ganti logo custom jika diinginkan" class="flex items-center gap-2 pr-2.5 border-r border-tv-border cursor-pointer group">
+        <div id="logoDisplayArea" class="w-7 h-7 flex items-center justify-center shrink-0">
+          <!-- Crisp SVG Recreation of Uploaded DF Monogram in White on Pitch Black -->
+          <svg viewBox="0 0 100 100" class="w-6 h-6 text-white group-hover:text-blue-400 transition" fill="currentColor">
+            <!-- Left Vertical Stem & Upper Bowl of D -->
+            <path d="M18 16 H44 C56 16 63 22 65 30 L53 42 C52 34 48 29 40 29 H31 V64 L18 77 Z"/>
+            <!-- Diagonal Slash + Interlocking F Arm & Lower Curve -->
+            <path d="M18 88 L64 26 C68 20 74 16 83 16 H94 L83 29 H76 C72 29 69 31 66 35 L36 75 H44 C53 75 59 69 60 58 H51 L60 46 H85 L76 58 H72 C70 76 58 88 41 88 Z"/>
+          </svg>
+        </div>
+        <div class="flex flex-col leading-none">
+          <span class="font-serif font-bold tracking-tight text-white text-[15px]">DaffaFx</span>
+          <span class="text-[8px] tracking-[0.16em] text-tv-muted uppercase font-mono">Trading & Analytics</span>
+        </div>
+        <input type="file" id="customLogoInput" accept="image/*" class="hidden" />
+      </div>
+
+      <!-- Symbol Search Button -->
+      <button id="btnSymbolModal" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-tv-card hover:bg-tv-hover border border-tv-border font-semibold text-white transition cursor-pointer">
+        <svg class="w-3.5 h-3.5 text-tv-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <span id="activeSymbolLabel" class="font-mono text-xs tracking-wide">XAU/USD</span>
+        <span id="activeCategoryBadge" class="text-[9px] px-1.5 py-0.2 bg-black border border-tv-border rounded text-emerald-400">MT5 SPOT</span>
+      </button>
+
+      <div class="h-4 w-[1px] bg-tv-border"></div>
+
+      <!-- Timeframe Selector -->
+      <div id="timeframeGroup" class="flex items-center gap-0.5">
+        <button data-tf="1m" class="tf-btn px-2 py-1 rounded hover:bg-tv-hover text-tv-muted font-mono transition cursor-pointer">1m</button>
+        <button data-tf="5m" class="tf-btn px-2 py-1 rounded hover:bg-tv-hover text-tv-muted font-mono transition cursor-pointer">5m</button>
+        <button data-tf="15m" class="tf-btn px-2 py-1 rounded bg-tv-hover text-white font-semibold font-mono border border-tv-border transition cursor-pointer">15m</button>
+        <button data-tf="30m" class="tf-btn px-2 py-1 rounded hover:bg-tv-hover text-tv-muted font-mono transition cursor-pointer">30m</button>
+        <button data-tf="1h" class="tf-btn px-2 py-1 rounded hover:bg-tv-hover text-tv-muted font-mono transition cursor-pointer">1H</button>
+        <button data-tf="4h" class="tf-btn px-2 py-1 rounded hover:bg-tv-hover text-tv-muted font-mono transition cursor-pointer">4H</button>
+        <button data-tf="1d" class="tf-btn px-2 py-1 rounded hover:bg-tv-hover text-tv-muted font-mono transition hidden sm:inline-block cursor-pointer">1D</button>
+      </div>
+
+      <div class="h-4 w-[1px] bg-tv-border"></div>
+
+      <!-- Indicators & Custom Code Buttons -->
+      <button id="btnIndicatorsModal" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-neutral-200 hover:text-white transition cursor-pointer">
+        <svg class="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
+        <span>Indikator</span>
+        <span id="activeIndicatorCount" class="px-1.5 py-0.2 text-[10px] bg-white/10 text-white rounded-full font-mono">4</span>
+      </button>
+
+      <button id="btnPineEditor" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-neutral-200 hover:text-white transition cursor-pointer">
+        <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+        <span class="hidden md:inline">Code Indikator</span>
+      </button>
+    </div>
+
+    <!-- Right Group: MT5 Live Feed Status + Broker Offset Calibration, Watchlist Toggle, GitHub & Vercel -->
+    <div class="flex items-center gap-1.5 shrink-0 relative">
+      <!-- Real-time MT5 / Interbank WebSocket Status & Bid/Ask Spread -->
+      <div class="flex items-center gap-2 px-2.5 py-1 rounded bg-tv-card border border-tv-border">
+        <span id="streamDot" class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+        <span id="streamText" class="font-mono text-[10px] text-emerald-400 font-semibold">MT5 LIVE • WS</span>
+        <span class="text-tv-border">|</span>
+        <span class="font-mono text-[10px] text-tv-muted">BID <b id="liveBidVal" class="text-rose-400">--</b></span>
+        <span class="font-mono text-[10px] text-tv-muted">ASK <b id="liveAskVal" class="text-emerald-400">--</b></span>
+        <span class="font-mono text-[9px] px-1 rounded bg-black border border-tv-border text-neutral-300" id="liveSpreadVal">SP: --</span>
+      </div>
+
+      <!-- MT5 Broker Calibration Popover Trigger -->
+      <button id="btnBrokerOffset" title="Kalibrasi Offset Broker MT5 (Opsional)" class="px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-neutral-300 transition cursor-pointer">
+        ±Offset
+      </button>
+
+      <!-- Broker Offset Popover -->
+      <div id="brokerOffsetPopover" class="hidden fixed top-12 right-4 sm:right-56 w-64 bg-[#0a0a0a] border border-neutral-800 rounded-xl p-3 shadow-2xl z-50">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="font-semibold text-white text-[11px]">MT5 Broker Price Offset</span>
+          <button id="btnCloseOffset" class="text-tv-muted hover:text-white text-xs cursor-pointer">✕</button>
+        </div>
+        <p class="text-[10px] text-tv-muted mb-2 leading-relaxed">Feed otomatis tersinkron ke Interbank Swissquote + Spot Gold. Jika broker MT5 Anda punya selisih feed kecil (misal +0.35), masukkan di sini:</p>
+        <div class="flex items-center gap-1.5">
+          <input id="inputBrokerOffset" type="number" step="0.01" value="0.00" class="w-full bg-black border border-tv-border rounded px-2 py-1 text-white font-mono text-xs outline-none focus:border-blue-500" />
+          <button id="btnApplyOffset" class="px-2.5 py-1 rounded bg-white text-black font-bold text-[11px] hover:bg-neutral-200 cursor-pointer">Set</button>
+        </div>
+      </div>
+
+      <!-- Watchlist Toggle Drawer Button -->
+      <button id="btnToggleWatchlist" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-tv-text hover:text-white transition cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+        <span class="hidden sm:inline">Watchlist</span>
+      </button>
+
+      <!-- GitHub & Vercel Deploy Button -->
+      <button id="btnDeployModal" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-white font-medium transition cursor-pointer">
+        <svg class="w-3.5 h-3.5 text-white" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+        <span class="hidden sm:inline">GitHub & Vercel</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- FULL-SCREEN WORKSPACE AREA -->
+  <div class="flex flex-1 min-h-0 w-full relative overflow-hidden bg-black">
+
+    <!-- LEFT DRAWING / MAPPING TOOLBAR (PITCH-BLACK) -->
+    <aside class="w-11 bg-black border-r border-tv-border flex flex-col items-center py-2 gap-1.5 shrink-0 z-20">
+      <button data-tool="crosshair" title="Crosshair (Kursor)" class="tool-btn w-8 h-8 rounded flex items-center justify-center bg-tv-hover text-white border border-tv-border transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 4v16m8-8H4"/></svg>
+      </button>
+      <button data-tool="trendline" title="Trendline (Garis Tren)" class="tool-btn w-8 h-8 rounded flex items-center justify-center text-tv-muted hover:bg-tv-hover hover:text-white transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 20L20 4"/><circle cx="4" cy="20" r="1.8" fill="currentColor"/><circle cx="20" cy="4" r="1.8" fill="currentColor"/></svg>
+      </button>
+      <!-- NEW: PARALLEL CHANNEL TOOL -->
+      <button data-tool="channel" title="Parallel Channel (Kanal Paralel)" class="tool-btn w-8 h-8 rounded flex items-center justify-center text-tv-muted hover:bg-tv-hover hover:text-white transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 16L17 4M7 20L21 8"/>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" stroke-dasharray="2 2" d="M5 18L19 6"/>
+        </svg>
+      </button>
+      <button data-tool="hline" title="Horizontal Line (SNR / RBS / SBR)" class="tool-btn w-8 h-8 rounded flex items-center justify-center text-tv-muted hover:bg-tv-hover hover:text-white transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 12h18"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg>
+      </button>
+      <button data-tool="fib" title="Fibonacci Retracement (0.5 / 0.618)" class="tool-btn w-8 h-8 rounded flex items-center justify-center text-tv-muted hover:bg-tv-hover hover:text-white transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+      </button>
+      <button data-tool="rect" title="Order Block / POI / Supply-Demand Box" class="tool-btn w-8 h-8 rounded flex items-center justify-center text-tv-muted hover:bg-tv-hover hover:text-white transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1" stroke-width="1.8"/></svg>
+      </button>
+      <button data-tool="long" title="Long Position (Risk/Reward)" class="tool-btn w-8 h-8 rounded flex items-center justify-center text-tv-muted hover:bg-tv-hover hover:text-emerald-400 transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 15l7-7 7 7"/></svg>
+      </button>
+      <button data-tool="short" title="Short Position (Risk/Reward)" class="tool-btn w-8 h-8 rounded flex items-center justify-center text-tv-muted hover:bg-tv-hover hover:text-rose-400 transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 9l-7 7-7-7"/></svg>
+      </button>
+      <button data-tool="text" title="Text Label (Catatan Mapping)" class="tool-btn w-8 h-8 rounded flex items-center justify-center text-tv-muted hover:bg-tv-hover hover:text-white transition cursor-pointer">
+        <span class="font-serif font-bold text-sm">T</span>
+      </button>
+
+      <div class="w-5 h-[1px] bg-tv-border my-1"></div>
+
+      <!-- Reset & Clear Drawings -->
+      <button id="btnResetChart" title="Reset Zoom & Skala Chart" class="w-8 h-8 rounded flex items-center justify-center text-tv-muted hover:bg-tv-hover hover:text-white transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+      </button>
+      <button id="btnClearDrawings" title="Hapus Semua Gambar Mapping" class="w-8 h-8 rounded flex items-center justify-center text-tv-muted hover:bg-rose-500/20 hover:text-rose-400 transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+      </button>
+    </aside>
+
+    <!-- FULL-SCREEN CHART CONTAINER -->
+    <main id="chartWrapper" class="flex-1 h-full relative bg-black overflow-hidden flex flex-col">
+      <!-- TOP-LEFT FLOATING OHLCV & HIDEABLE INDICATOR OBJECT TREE -->
+      <div class="absolute top-2.5 left-3 z-10 pointer-events-none flex flex-col gap-1.5 max-w-[85%]">
+        <!-- Symbol + OHLCV Row (No Buy/Sell Buttons) -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span id="legendTitle" class="font-bold text-white text-sm tracking-tight">Gold Spot / US Dollar · 15m · MT5 INTERBANK</span>
+          <span class="px-1.5 py-0.2 rounded bg-white/5 border border-tv-border text-neutral-300 font-mono text-[10px]">By DaffaFX</span>
+          <div id="ohlcReadout" class="flex items-center gap-2 font-mono text-[11px]">
+            <span>O <b id="valO" class="text-white">--</b></span>
+            <span>H <b id="valH" class="text-white">--</b></span>
+            <span>L <b id="valL" class="text-white">--</b></span>
+            <span>C <b id="valC" class="text-emerald-400">--</b></span>
+            <span id="valChg" class="text-emerald-400">--</span>
+          </div>
+        </div>
+
+        <span id="activeToolHint" class="text-[11px] text-amber-400 hidden font-mono">Mode Gambar Aktif: Klik & tarik di chart...</span>
+
+        <!-- HIDEABLE INDICATORS LEGEND BAR (Eye Icon Toggle + Master Hide All) -->
+        <div class="flex flex-col gap-1 pointer-events-auto">
+          <div class="flex items-center gap-1.5">
+            <button id="btnToggleAllIndicators" title="Sembunyikan / Tampilkan Semua Indikator" class="px-2 py-0.5 rounded bg-tv-card/90 hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-neutral-300 flex items-center gap-1 transition cursor-pointer">
+              <svg id="masterEyeIcon" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              <span id="masterEyeLabel">Hide All</span>
+            </button>
+          </div>
+          <div id="indicatorLegendList" class="flex flex-col items-start gap-1 text-[11px] font-mono">
+            <!-- Populated dynamically with Eye (Hide/Show), Code, and Remove buttons -->
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE HIGH-FPS HTML5 CANVAS -->
+      <canvas id="mainChartCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+
+      <!-- FLOATING CIRCULAR NEUROBRO AI BUTTON (BOTTOM-RIGHT ABOVE TIME AXIS) -->
+      <div class="fixed bottom-10 right-20 z-30 flex items-center gap-2">
+        <div id="neuroTooltip" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-tv-card/95 border border-tv-border text-[11px] text-neutral-200 shadow-lg pointer-events-none">
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"></span>
+          <span>Neurobro AI</span>
+        </div>
+        <button id="btnNeurobroFab" title="Buka Neurobro AI Analisa Saham & Chart" class="neuro-fab w-13 h-13 w-[52px] h-[52px] rounded-full bg-black border-2 border-blue-500/80 flex items-center justify-center relative cursor-pointer group">
+          <!-- Neurobro AI Neural-Node Brain Custom Emblem SVG -->
+          <svg viewBox="0 0 48 48" class="w-7 h-7" fill="none">
+            <defs>
+              <linearGradient id="neuroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="50%" stop-color="#6366f1"/>
+                <stop offset="100%" stop-color="#a855f7"/>
+              </linearGradient>
+            </defs>
+            <!-- Outer Hexagon Neural Halo -->
+            <path d="M24 4L41 14V34L24 44L7 34V14L24 4Z" stroke="url(#neuroGrad)" stroke-width="2.2" fill="rgba(59,130,246,0.12)"/>
+            <!-- Neural Synapses & AI Core -->
+            <circle cx="24" cy="24" r="5" fill="url(#neuroGrad)"/>
+            <circle cx="24" cy="12" r="2.5" fill="#38bdf8"/>
+            <circle cx="34" cy="18" r="2.5" fill="#818cf8"/>
+            <circle cx="34" cy="30" r="2.5" fill="#c084fc"/>
+            <circle cx="24" cy="36" r="2.5" fill="#38bdf8"/>
+            <circle cx="14" cy="30" r="2.5" fill="#818cf8"/>
+            <circle cx="14" cy="18" r="2.5" fill="#c084fc"/>
+            <path d="M24 14.5V19M31.8 19.3L28 21.6M31.8 28.7L28 26.4M24 33.5V29M16.2 28.7L20 26.4M16.2 19.3L20 21.6" stroke="url(#neuroGrad)" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <span class="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-black"></span>
+        </button>
+      </div>
+
+      <!-- FLOATING NEUROBRO AI CHAT & MARKET ANALYST POPOVER WINDOW -->
+      <div id="neurobroFloatingWindow" class="hidden fixed bottom-24 right-4 sm:right-20 w-[92vw] sm:w-[400px] h-[500px] max-h-[76vh] bg-[#070707] border border-neutral-800 rounded-2xl shadow-2xl z-40 flex flex-col overflow-hidden">
+        <!-- Header -->
+        <div class="p-3 border-b border-tv-border bg-black flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-600 to-purple-600 flex items-center justify-center text-white font-bold text-xs shadow">
+              NB
+            </div>
+            <div>
+              <div class="font-bold text-white text-xs flex items-center gap-1.5">
+                <span>Neurobro AI</span>
+                <span class="px-1.5 py-0.2 text-[9px] rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono">LIVE AI</span>
+              </div>
+              <div class="text-[10px] text-tv-muted">Analisa Saham, SMC (BOS/RBS/SBR) & Fundamental</div>
+            </div>
+          </div>
+          <button id="btnCloseNeuroWindow" class="w-7 h-7 rounded-lg hover:bg-tv-hover text-tv-muted hover:text-white flex items-center justify-center cursor-pointer">✕</button>
+        </div>
+
+        <!-- Quick Analysis Prompts -->
+        <div class="p-2 border-b border-tv-border bg-[#050505] flex flex-wrap gap-1.5 shrink-0">
+          <button data-aiprompt="Analisa struktur market saat ini secara lengkap (Trend, BOS, RBS, SBR, Order Block & FVG) pada chart aktif." class="ai-quick-btn px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] text-neutral-200 transition cursor-pointer">
+            📊 Analisa SMC (BOS/RBS/SBR)
+          </button>
+          <button data-aiprompt="Buatkan trading plan lengkap (Area Entry, Stop Loss, Take Profit 1 & 2, Risk/Reward) berdasarkan harga live sekarang." class="ai-quick-btn px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] text-emerald-400 transition cursor-pointer">
+            🎯 Setup Entry, SL & TP
+          </button>
+          <button data-aiprompt="Bagaimana analisa fundamental terbaru, berita katalis, dan sentimen institusi untuk saham/aset ini?" class="ai-quick-btn px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] text-blue-400 transition cursor-pointer">
+            🌐 Berita & Fundamental
+          </button>
+        </div>
+
+        <!-- Messages -->
+        <div id="aiChatMessages" class="flex-1 overflow-y-auto p-3 space-y-3 select-text bg-black">
+          <div class="bg-tv-card border border-tv-border rounded-xl p-3 text-xs leading-relaxed">
+            <div class="flex items-center gap-1.5 text-blue-400 font-semibold mb-1">
+              <span>⚡ Neurobro AI Ready</span>
+            </div>
+            <p class="text-neutral-300">Halo <b>DaffaFx</b>! Saya terhubung langsung dengan chart live Anda (termasuk level <b>BOS, RBS, SBR, Order Block, dan FVG</b>).</p>
+            <p class="text-tv-muted mt-1">Pilih tombol analisa cepat di atas atau ketik pertanyaan tentang saham/aset apa pun.</p>
+          </div>
+        </div>
+
+        <!-- Input -->
+        <form id="aiChatForm" class="p-2.5 border-t border-tv-border bg-black shrink-0">
+          <div class="flex items-center gap-1.5 bg-tv-card border border-tv-border focus-within:border-blue-500 rounded-xl px-3 py-1.5">
+            <input id="aiPromptInput" type="text" placeholder="Tanya Neurobro AI soal saham, BOS/RBS/SBR..." class="w-full bg-transparent text-white text-xs outline-none placeholder-tv-muted" autocomplete="off" />
+            <button type="submit" id="btnSendAI" class="p-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition shrink-0 cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- BOTTOM STATUS BAR (PITCH-BLACK) -->
+      <div class="h-6 bg-black border-t border-tv-border px-3 flex items-center justify-between text-[10px] text-tv-muted shrink-0 z-10">
+        <div class="flex items-center gap-3">
+          <span class="font-mono text-neutral-300" id="clockWIB">17:57:00 (UTC+7)</span>
+          <span class="hidden sm:inline">·</span>
+          <span class="hidden sm:inline text-neutral-400">SMC Full Suite (BOS · RBS · SBR · OB · FVG) · Zero-Ad</span>
+        </div>
+        <div class="flex items-center gap-2 font-mono">
+          <span id="cursorCoords">Bar: -- | P: --</span>
+          <span>·</span>
+          <span class="text-white font-semibold">By DaffaFX</span>
+        </div>
+      </div>
+
+      <!-- BOTTOM DRAWER: CUSTOM INDICATOR CODE EDITOR (DAFFASCRIPT™) -->
+      <div id="pineEditorDrawer" class="hidden absolute bottom-6 left-0 right-0 h-72 bg-black border-t border-tv-border z-20 flex flex-col shadow-2xl">
+        <div class="h-9 px-3 border-b border-tv-border flex items-center justify-between bg-[#080808]">
+          <div class="flex items-center gap-2">
+            <span class="font-semibold text-white flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+              DaffaScript™ Custom Indicator Editor
+            </span>
+            <select id="scriptTemplateSelect" class="bg-tv-card border border-tv-border rounded px-2 py-0.5 text-[11px] text-white outline-none">
+              <option value="triple_ema">Template: Triple EMA Crossover (9/21/55)</option>
+              <option value="donchian">Template: Donchian Breakout Channel (20)</option>
+              <option value="vwap_bands">Template: Institutional Rolling VWAP</option>
+              <option value="momentum_pulse">Template: DaffaFX Momentum Signal Markers</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="scriptStatusMsg" class="text-[11px] text-emerald-400 font-mono"></span>
+            <button id="btnRunCustomScript" class="px-3 py-1 rounded bg-white hover:bg-neutral-200 text-black font-bold text-xs transition cursor-pointer">
+              ▶ Add to Chart
+            </button>
+            <button id="btnClosePineEditor" class="p-1 text-tv-muted hover:text-white cursor-pointer">✕</button>
+          </div>
+        </div>
+        <div class="flex-1 flex min-h-0">
+          <textarea id="customIndicatorCode" spellcheck="false" class="w-full h-full bg-black text-emerald-300 font-mono text-xs p-3 outline-none resize-none leading-relaxed"></textarea>
+        </div>
+      </div>
+    </main>
+
+    <!-- COLLAPSIBLE RIGHT WATCHLIST SIDEBAR (HIDDEN BY DEFAULT FOR 100% FULL-SCREEN CHART) -->
+    <aside id="watchlistSidebar" class="hidden w-72 bg-black border-l border-tv-border flex-col shrink-0 z-20">
+      <div class="h-9 px-3 border-b border-tv-border flex items-center justify-between text-[11px] font-semibold text-white">
+        <span>WATCHLIST LIVE</span>
+        <button id="btnCloseWatchlist" class="text-tv-muted hover:text-white cursor-pointer">✕</button>
+      </div>
+      <div id="watchlistContainer" class="flex-1 overflow-y-auto divide-y divide-tv-border">
+        <!-- Populated by JS -->
+      </div>
+    </aside>
+  </div>
+
+  <!-- MODAL 1: SYMBOL SEARCH MODAL -->
+  <div id="modalSymbol" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-[#080808] border border-tv-border rounded-xl w-full max-w-lg overflow-hidden shadow-2xl">
+      <div class="p-3 border-b border-tv-border flex items-center gap-2">
+        <svg class="w-4 h-4 text-tv-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input id="symbolSearchInput" type="text" placeholder="Cari Saham IDX, US Tech, Emas (XAUUSD), Forex, Crypto..." class="w-full bg-transparent text-white text-sm outline-none" />
+        <button onclick="closeModal('modalSymbol')" class="text-tv-muted hover:text-white px-2 cursor-pointer">✕</button>
+      </div>
+      <div id="symbolModalList" class="max-h-80 overflow-y-auto divide-y divide-tv-border">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: UNLIMITED FREE INDICATORS MODAL -->
+  <div id="modalIndicators" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-[#080808] border border-tv-border rounded-xl w-full max-w-lg overflow-hidden shadow-2xl">
+      <div class="p-3.5 border-b border-tv-border flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-white text-sm">Indikator Teknikal & Smart Money Concepts (Gratis)</h3>
+          <p class="text-[11px] text-tv-muted">Aktifkan semua indikator tanpa batas. Bisa disembunyikan kapan saja dari chart.</p>
+        </div>
+        <button onclick="closeModal('modalIndicators')" class="text-tv-muted hover:text-white px-2 cursor-pointer">✕</button>
+      </div>
+      <div id="indicatorsChecklist" class="p-3 max-h-96 overflow-y-auto space-y-2">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: GITHUB & VERCEL.APP DEPLOYMENT -->
+  <div id="modalDeploy" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-[#080808] border border-tv-border rounded-xl w-full max-w-2xl overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-tv-border flex items-center justify-between bg-black">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-white text-black flex items-center justify-center font-bold">▲</div>
+          <div>
+            <h3 class="font-bold text-white text-sm">Deploy ke GitHub & Vercel.app</h3>
+            <p class="text-[11px] text-emerald-400 font-mono">Production Ready · daffafx-terminal.vercel.app</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modalDeploy')" class="text-tv-muted hover:text-white px-2 cursor-pointer">✕</button>
+      </div>
+      <div class="p-4 space-y-4 max-h-[80vh] overflow-y-auto text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3 rounded-lg bg-black border border-tv-border">
+            <div class="text-[11px] text-tv-muted mb-1">1. Repository GitHub</div>
+            <input id="ghRepoInput" type="text" value="github.com/daffafx/daffafx-chart-terminal" class="w-full bg-tv-card border border-tv-border rounded px-2 py-1 text-white font-mono text-[11px] outline-none" />
+            <div class="mt-2 flex items-center gap-1.5 text-[11px] text-emerald-400">
+              <span>●</span> Single-File HTML (Zero Build Config)
+            </div>
+          </div>
+          <div class="p-3 rounded-lg bg-black border border-tv-border">
+            <div class="text-[11px] text-tv-muted mb-1">2. Domain Vercel.app</div>
+            <div class="flex items-center justify-between bg-tv-card border border-tv-border rounded px-2 py-1">
+              <span class="font-mono text-[11px] text-blue-400">https://daffafx-chart.vercel.app</span>
+              <span class="px-1.5 py-0.2 bg-emerald-500/20 text-emerald-400 rounded text-[10px]">SSL Ready</span>
+            </div>
+            <div class="mt-2 text-[11px] text-tv-muted">Auto-deploy aktif setiap <code class="text-white">git push</code></div>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-lg bg-black border border-tv-border font-mono text-[11px] space-y-1.5">
+          <div class="flex items-center justify-between text-tv-muted pb-1 border-b border-tv-border">
+            <span>Terminal Quick Push Commands</span>
+            <button id="btnCopyGitCmd" class="text-blue-400 hover:underline cursor-pointer">Copy Commands</button>
+          </div>
+          <pre id="gitCommandBlock" class="text-emerald-300 overflow-x-auto leading-relaxed">git init
+git add index.html
+git commit -m "feat: DaffaFx Pitch-Black Terminal + Full SMC + Neurobro AI"
+git branch -M main
+git remote add origin https://github.com/daffafx/daffafx-chart-terminal.git
+git push -u origin main
+# Buka vercel.com -> Add New Project -> Import Repo -> Deploy!</pre>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-tv-border">
+          <span class="text-tv-muted">Unduh file siap push ke GitHub & Vercel:</span>
+          <button id="btnDownloadSource" class="px-4 py-2 rounded-lg bg-white hover:bg-neutral-200 text-black font-bold flex items-center gap-2 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Download index.html
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBox" class="hidden fixed bottom-10 left-1/2 -translate-x-1/2 bg-white text-black px-4 py-1.5 rounded-full shadow-2xl font-semibold text-xs z-50 transition-all"></div>
+
+  <script>
+    // =========================================================================
+    // 1. 100% REAL LIVE MARKET DATA ENGINE (NO FAKE / SIMULATED CANDLES)
+    //    - Primary Spot Gold (XAU/USD): Real Binance PAXGUSDT Klines & Sub-Second
+    //      WebSocket (@trade) + Real-Time Swissquote Interbank XAU/USD BBO Sync
+    //    - Real Forex (EUR/USD, GBP/USD, USD/JPY, XAG/USD, AUD/USD, USD/CHF)
+    //      & Real Crypto (BTC/USD, ETH/USD, SOL/USD)
+    // =========================================================================
+    const ASSETS = [
+      {
+        symbol: 'XAU/USD',
+        name: 'Gold Spot / US Dollar (Interbank)',
+        cat: 'MT5 SPOT',
+        binanceSym: 'PAXGUSDT',
+        sqPair: 'XAU/USD',
+        dec: 2,
+        pipMult: 10
+      },
+      {
+        symbol: 'XAG/USD',
+        name: 'Silver Spot / US Dollar',
+        cat: 'METALS',
+        binanceSym: null,
+        sqPair: 'XAG/USD',
+        dec: 3,
+        pipMult: 100
+      },
+      {
+        symbol: 'EUR/USD',
+        name: 'Euro / US Dollar',
+        cat: 'FOREX',
+        binanceSym: 'EURUSDT',
+        sqPair: 'EUR/USD',
+        dec: 5,
+        pipMult: 10000
+      },
+      {
+        symbol: 'GBP/USD',
+        name: 'British Pound / US Dollar',
+        cat: 'FOREX',
+        binanceSym: 'GBPUSDT',
+        sqPair: 'GBP/USD',
+        dec: 5,
+        pipMult: 10000
+      },
+      {
+        symbol: 'USD/JPY',
+        name: 'US Dollar / Japanese Yen',
+        cat: 'FOREX',
+        binanceSym: null,
+        sqPair: 'USD/JPY',
+        dec: 3,
+        pipMult: 100
+      },
+      {
+        symbol: 'AUD/USD',
+        name: 'Australian Dollar / US Dollar',
+        cat: 'FOREX',
+        binanceSym: 'AUDUSDT',
+        sqPair: 'AUD/USD',
+        dec: 5,
+        pipMult: 10000
+      },
+      {
+        symbol: 'USD/CHF',
+        name: 'US Dollar / Swiss Franc',
+        cat: 'FOREX',
+        binanceSym: null,
+        sqPair: 'USD/CHF',
+        dec: 5,
+        pipMult: 10000
+      },
+      {
+        symbol: 'BTC/USD',
+        name: 'Bitcoin / US Dollar',
+        cat: 'CRYPTO',
+        binanceSym: 'BTCUSDT',
+        sqPair: null,
+        dec: 2,
+        pipMult: 1
+      },
+      {
+        symbol: 'ETH/USD',
+        name: 'Ethereum / US Dollar',
+        cat: 'CRYPTO',
+        binanceSym: 'ETHUSDT',
+        sqPair: null,
+        dec: 2,
+        pipMult: 1
+      },
+      {
+        symbol: 'SOL/USD',
+        name: 'Solana / US Dollar',
+        cat: 'CRYPTO',
+        binanceSym: 'SOLUSDT',
+        sqPair: null,
+        dec: 2,
+        pipMult: 10
+      }
+    ];
+
+    const TF_SECONDS = {
+      '1m': 60, '5m': 300, '15m': 900, '30m': 1800, '1h': 3600, '4h': 14400, '1d': 86400
+    };
+
+    const state = {
+      asset: ASSETS[0],
+      timeframe: '15m',
+      candles: [],
+      liveBid: null,
+      liveAsk: null,
+      brokerOffset: 0.0,
+      interbankBasisSpread: 0.0, // Difference between Swissquote XAU/USD spot & PAXGUSDT spot
+      activeWs: null,
+      sqPoller: null,
+      barWidth: 9.5,
+      scrollOffset: 0,
+      priceScaleZoom: 1.0,
+      pricePanOffset: 0,
+      isDragging: false,
+      dragStartX: 0,
+      dragStartY: 0,
+      dragStartOffset: 0,
+      dragStartPricePan: 0,
+      mouseX: -1,
+      mouseY: -1,
+      hoveredIndex: -1,
+      masterIndicatorsHidden: false,
+      indicators: {
+        smc: { name: 'SMC Full Suite (BOS · RBS · SBR · OB · FVG)', active: true, visible: true, color: '#ffffff' },
+        ema20: { name: 'EMA 20 (Fast Trend)', active: true, visible: true, color: '#38bdf8' },
+        ema50: { name: 'EMA 50 (Medium Trend)', active: true, visible: true, color: '#f59e0b' },
+        ema200: { name: 'EMA 200 (Institutional)', active: false, visible: true, color: '#e879f9' },
+        bb: { name: 'Bollinger Bands (20, 2)', active: false, visible: true, color: '#818cf8' },
+        supertrend: { name: 'SuperTrend (10, 3)', active: false, visible: true, color: '#fb7185' },
+        volume: { name: 'Volume Histogram', active: true, visible: true, color: '#737373' },
+        rsi: { name: 'RSI (14) Oscillator Pane', active: false, visible: true, color: '#c084fc' }
+      },
+      customPlots: [],
+      activeTool: 'crosshair',
+      drawings: [],
+      tempDrawing: null,
+      smcCache: { bos: [], rbs: [], sbr: [], obs: [], fvgs: [], sweeps: [] },
+      watchlistQuotes: {}
+    };
+
+    function setFeedStatus(mode, text) {
+      const dot = document.getElementById('streamDot');
+      const txt = document.getElementById('streamText');
+      if (mode === 'live') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 pulse-dot';
+        txt.className = 'font-mono text-[10px] text-emerald-400 font-semibold';
+      } else if (mode === 'syncing') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+        txt.className = 'font-mono text-[10px] text-amber-400 font-semibold';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        txt.className = 'font-mono text-[10px] text-rose-400 font-semibold';
+      }
+      txt.textContent = text;
+    }
+
+    function updateBidAskHeader() {
+      if (state.liveBid === null || state.liveAsk === null) return;
+      const bid = state.liveBid + state.brokerOffset;
+      const ask = state.liveAsk + state.brokerOffset;
+      const spreadPts = ((ask - bid) * state.asset.pipMult).toFixed(1);
+      document.getElementById('liveBidVal').textContent = formatPrice(bid);
+      document.getElementById('liveAskVal').textContent = formatPrice(ask);
+      document.getElementById('liveSpreadVal').textContent = `SP: ${spreadPts}`;
+    }
+
+    // Fetch Real Swissquote Interbank BBO Quote (XAU/USD, XAG/USD, EUR/USD, GBP/USD, USD/JPY, etc.)
+    async function fetchSwissquoteBBO(sqPair) {
+      if (!sqPair) return null;
+      try {
+        const url = `https://forex-data-feed.swissquote.com/public-quotes/bboquotes/instrument/${sqPair}`;
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) return null;
+        const json = await res.json();
+        if (Array.isArray(json) && json.length > 0) {
+          // Pick standard/prime liquidity tier profile
+          const profiles = json[0].spreadProfilePrices || [];
+          const best = profiles.find(p => p.spreadProfile === 'standard') || profiles[0];
+          if (best && typeof best.bid === 'number' && typeof best.ask === 'number') {
+            return { bid: best.bid, ask: best.ask, mid: (best.bid + best.ask) / 2 };
+          }
+        }
+      } catch (e) {
+        return null;
+      }
+      return null;
+    }
+
+    // Fetch 100% Real Historical OHLCV Candles from Binance Public Klines API
+    async function fetchRealHistoricalKlines(binanceSym, tf, limit = 300) {
+      if (!binanceSym) return [];
+      const endpoints = [
+        `https://api.binance.com/api/v3/klines?symbol=${binanceSym}&interval=${tf}&limit=${limit}`,
+        `https://data-api.binance.vision/api/v3/klines?symbol=${binanceSym}&interval=${tf}&limit=${limit}`
+      ];
+      for (const url of endpoints) {
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const raw = await res.json();
+          if (Array.isArray(raw) && raw.length > 0) {
+            return raw.map(k => ({
+              time: Math.floor(k[0] / 1000),
+              open: parseFloat(k[1]),
+              high: parseFloat(k[2]),
+              low: parseFloat(k[3]),
+              close: parseFloat(k[4]),
+              volume: parseFloat(k[5])
+            }));
+          }
+        } catch (e) { /* Try next endpoint */ }
+      }
+      return [];
+    }
+
+    // Master Real-Time Feed Connector (Historical Klines + Swissquote Interbank + Live WebSocket)
+    async function connectRealMarketFeed(asset, tf) {
+      setFeedStatus('syncing', 'SYNCING MT5...');
+
+      // Close previous WebSocket & Pollers cleanly
+      if (state.activeWs) {
+        try { state.activeWs.close(); } catch (e) {}
+        state.activeWs = null;
+      }
+      if (state.sqPoller) {
+        clearInterval(state.sqPoller);
+        state.sqPoller = null;
+      }
+
+      state.interbankBasisSpread = 0;
+      state.liveBid = null;
+      state.liveAsk = null;
+
+      // 1. Load real historical klines if symbol has direct spot klines (e.g. PAXGUSDT for XAU/USD, EURUSDT, BTCUSDT)
+      let realCandles = await fetchRealHistoricalKlines(asset.binanceSym, tf, 300);
+
+      // 2. Fetch real Interbank Swissquote BBO quote if Forex/Metals pair
+      const sqQuote = await fetchSwissquoteBBO(asset.sqPair);
+
+      if (realCandles.length > 0) {
+        // Align PAXGUSDT / EURUSDT historical candles seamlessly to exact Swissquote Interbank Spot Price
+        if (sqQuote) {
+          const lastSpotClose = realCandles[realCandles.length - 1].close;
+          state.interbankBasisSpread = sqQuote.bid - lastSpotClose;
+          realCandles.forEach(c => {
+            c.open += state.interbankBasisSpread;
+            c.high += state.interbankBasisSpread;
+            c.low += state.interbankBasisSpread;
+            c.close += state.interbankBasisSpread;
+          });
+          state.liveBid = sqQuote.bid;
+          state.liveAsk = sqQuote.ask;
+        } else {
+          const lastC = realCandles[realCandles.length - 1];
+          state.liveBid = lastC.close;
+          state.liveAsk = lastC.close + (1 / asset.pipMult);
+        }
+        state.candles = realCandles;
+      } else if (sqQuote) {
+        // For pure interbank pairs without Binance pair (e.g., XAG/USD, USD/JPY, USD/CHF),
+        // initialize live real-time tick candles directly from Swissquote BBO stream
+        const tfSec = TF_SECONDS[tf] || 900;
+        const nowSec = Math.floor(Date.now() / 1000);
+        const barStart = nowSec - (nowSec % tfSec);
+        state.candles = [{
+          time: barStart,
+          open: sqQuote.bid,
+          high: sqQuote.bid,
+          low: sqQuote.bid,
+          close: sqQuote.bid,
+          volume: 1
+        }];
+        state.liveBid = sqQuote.bid;
+        state.liveAsk = sqQuote.ask;
+      } else {
+        setFeedStatus('error', 'OFFLINE / RETRY');
+        showToast('Gagal memuat feed pasar. Periksa koneksi internet.');
+        return;
+      }
+
+      updateBidAskHeader();
+      if (state.candles.length > 0) {
+        updateReadoutUI(state.candles[state.candles.length - 1]);
+        renderChart();
+      }
+
+      // 3. Connect Zero-Latency Sub-Second WebSocket Stream for Live Tick Execution
+      if (asset.binanceSym) {
+        const streamName = `${asset.binanceSym.toLowerCase()}@trade`;
+        const ws = new WebSocket(`wss://stream.binance.com:9443/ws/${streamName}`);
+        state.activeWs = ws;
+
+        ws.onopen = () => {
+          setFeedStatus('live', 'MT5 LIVE • WS');
+        };
+
+        ws.onmessage = (event) => {
+          const trade = JSON.parse(event.data);
+          if (!trade || !trade.p || !state.candles.length) return;
+          const rawTradePrice = parseFloat(trade.p);
+          const tradeQty = parseFloat(trade.q || 0);
+          const tradeSec = Math.floor((trade.T || Date.now()) / 1000);
+          const tfSec = TF_SECONDS[state.timeframe] || 900;
+          const candleBucket = tradeSec - (tradeSec % tfSec);
+
+          // Apply exact interbank basis spread + optional MT5 broker offset
+          const calibratedPrice = rawTradePrice + state.interbankBasisSpread;
+          const spreadGap = (state.liveAsk !== null && state.liveBid !== null)
+            ? Math.max(0.00001, state.liveAsk - state.liveBid)
+            : (asset.symbol === 'XAU/USD' ? 0.20 : (1 / asset.pipMult));
+
+          state.liveBid = calibratedPrice;
+          state.liveAsk = calibratedPrice + spreadGap;
+
+          const displayPrice = calibratedPrice + state.brokerOffset;
+          const last = state.candles[state.candles.length - 1];
+
+          if (candleBucket > last.time) {
+            // Open new real-time candle on timeframe boundary
+            state.candles.push({
+              time: candleBucket,
+              open: displayPrice,
+              high: displayPrice,
+              low: displayPrice,
+              close: displayPrice,
+              volume: tradeQty
+            });
+            if (state.candles.length > 400) state.candles.shift();
+          } else {
+            // Update active candle tick-by-tick with zero delay
+            last.close = displayPrice;
+            if (displayPrice > last.high) last.high = displayPrice;
+            if (displayPrice < last.low) last.low = displayPrice;
+            last.volume += tradeQty;
+          }
+
+          updateBidAskHeader();
+          if (state.hoveredIndex === -1 || state.hoveredIndex === state.candles.length - 1) {
+            updateReadoutUI(state.candles[state.candles.length - 1]);
+          }
+          renderChart();
+        };
+
+        ws.onerror = () => {
+          setFeedStatus('syncing', 'RECONNECTING...');
+        };
+      }
+
+      // 4. Rapid Swissquote Interbank BBO Sync Loop (1.2s interval) so Bid/Ask/Spread
+      //    and Interbank XAU/USD stay locked 1:1 with live Forex liquidity providers
+      if (asset.sqPair) {
+        state.sqPoller = setInterval(async () => {
+          const fresh = await fetchSwissquoteBBO(asset.sqPair);
+          if (!fresh || !state.candles.length) return;
+
+          state.liveBid = fresh.bid;
+          state.liveAsk = fresh.ask;
+
+          const displayPrice = fresh.bid + state.brokerOffset;
+          const last = state.candles[state.candles.length - 1];
+
+          // Recalibrate basis spread smoothly if using PAXGUSDT underlying
+          if (asset.binanceSym) {
+            const uncalibrated = last.close - state.brokerOffset - state.interbankBasisSpread;
+            if (uncalibrated > 0) {
+              state.interbankBasisSpread = fresh.bid - uncalibrated;
+            }
+          }
+
+          const tfSec = TF_SECONDS[state.timeframe] || 900;
+          const nowSec = Math.floor(Date.now() / 1000);
+          const candleBucket = nowSec - (nowSec % tfSec);
+
+          if (candleBucket > last.time) {
+            state.candles.push({
+              time: candleBucket,
+              open: displayPrice,
+              high: displayPrice,
+              low: displayPrice,
+              close: displayPrice,
+              volume: 1
+            });
+          } else {
+            last.close = displayPrice;
+            if (displayPrice > last.high) last.high = displayPrice;
+            if (displayPrice < last.low) last.low = displayPrice;
+          }
+
+          setFeedStatus('live', 'MT5 LIVE • INTERBANK');
+          updateBidAskHeader();
+          if (state.hoveredIndex === -1 || state.hoveredIndex === state.candles.length - 1) {
+            updateReadoutUI(state.candles[state.candles.length - 1]);
+          }
+          renderChart();
+        }, 1200);
+      }
+    }
+
+    // =========================================================================
+    // 2. TECHNICAL INDICATORS & FULL SMC ENGINE (BOS, RBS, SBR, OB, FVG)
+    // =========================================================================
+    function formatPrice(p) {
+      if (p === null || p === undefined || isNaN(p)) return '--';
+      return Number(p).toLocaleString('en-US', {
+        minimumFractionDigits: state.asset.dec,
+        maximumFractionDigits: state.asset.dec
+      });
+    }
+
+    function updateReadoutUI(c) {
+      if (!c) return;
+      document.getElementById('valO').textContent = formatPrice(c.open);
+      document.getElementById('valH').textContent = formatPrice(c.high);
+      document.getElementById('valL').textContent = formatPrice(c.low);
+      const valC = document.getElementById('valC');
+      const valChg = document.getElementById('valChg');
+      valC.textContent = formatPrice(c.close);
+      const diff = c.close - c.open;
+      const pct = c.open ? ((diff / c.open) * 100).toFixed(2) : '0.00';
+      const isBull = diff >= 0;
+      valC.className = isBull ? 'text-emerald-400' : 'text-rose-400';
+      valChg.className = isBull ? 'text-emerald-400' : 'text-rose-400';
+      valChg.textContent = `${isBull ? '+' : ''}${diff.toFixed(state.asset.dec)} (${isBull ? '+' : ''}${pct}%)`;
+    }
+
+    function calcEMA(data, period) {
+      const k = 2 / (period + 1);
+      const out = [];
+      let ema = null;
+      for (let i = 0; i < data.length; i++) {
+        const c = data[i].close;
+        if (ema === null) ema = c;
+        else ema = c * k + ema * (1 - k);
+        out.push(ema);
+      }
+      return out;
+    }
+
+    function calcBB(data, period = 20, mult = 2) {
+      const upper = [], mid = [], lower = [];
+      for (let i = 0; i < data.length; i++) {
+        if (i < period - 1) {
+          upper.push(null); mid.push(null); lower.push(null);
+          continue;
+        }
+        let sum = 0;
+        for (let j = 0; j < period; j++) sum += data[i - j].close;
+        const mean = sum / period;
+        let sq = 0;
+        for (let j = 0; j < period; j++) sq += Math.pow(data[i - j].close - mean, 2);
+        const std = Math.sqrt(sq / period);
+        mid.push(mean);
+        upper.push(mean + mult * std);
+        lower.push(mean - mult * std);
+      }
+      return { upper, mid, lower };
+    }
+
+    function calcSuperTrend(data, period = 10, mult = 3) {
+      const st = new Array(data.length).fill(null);
+      const dir = new Array(data.length).fill(1);
+      if (data.length <= period) return { st, dir };
+
+      const tr = data.map((c, i) => {
+        if (i === 0) return c.high - c.low;
+        const prevC = data[i - 1].close;
+        return Math.max(c.high - c.low, Math.abs(c.high - prevC), Math.abs(c.low - prevC));
+      });
+
+      let upperBand = 0, lowerBand = 0, trend = 1;
+      for (let i = period; i < data.length; i++) {
+        let atrSum = 0;
+        for (let j = 0; j < period; j++) atrSum += tr[i - j];
+        const atr = atrSum / period;
+        const hl2 = (data[i].high + data[i].low) / 2;
+        const basicUpper = hl2 + mult * atr;
+        const basicLower = hl2 - mult * atr;
+
+        upperBand = (i === period || basicUpper < upperBand || data[i - 1].close > upperBand) ? basicUpper : upperBand;
+        lowerBand = (i === period || basicLower > lowerBand || data[i - 1].close < lowerBand) ? basicLower : lowerBand;
+
+        if (data[i].close > upperBand) trend = 1;
+        else if (data[i].close < lowerBand) trend = -1;
+
+        dir[i] = trend;
+        st[i] = trend === 1 ? lowerBand : upperBand;
+      }
+      return { st, dir };
+    }
+
+    function calcRSI(data, period = 14) {
+      const out = new Array(data.length).fill(null);
+      if (data.length <= period) return out;
+      let gains = 0, losses = 0;
+      for (let i = 1; i <= period; i++) {
+        const diff = data[i].close - data[i - 1].close;
+        if (diff >= 0) gains += diff;
+        else losses -= diff;
+      }
+      let avgGain = gains / period;
+      let avgLoss = losses / period;
+      out[period] = avgLoss === 0 ? 100 : 100 - (100 / (1 + avgGain / avgLoss));
+
+      for (let i = period + 1; i < data.length; i++) {
+        const diff = data[i].close - data[i - 1].close;
+        const g = diff > 0 ? diff : 0;
+        const l = diff < 0 ? -diff : 0;
+        avgGain = (avgGain * (period - 1) + g) / period;
+        avgLoss = (avgLoss * (period - 1) + l) / period;
+        out[i] = avgLoss === 0 ? 100 : 100 - (100 / (1 + avgGain / avgLoss));
+      }
+      return out;
+    }
+
+    // Complete Smart Money Concepts Detector (ONLY FRESH / UNMITIGATED ZONES)
+    // Automatically filters out any OB, FVG, RBS, or SBR already touched/mitigated by subsequent price action
+    function computeFullSMC(data) {
+      const bos = [], rbs = [], sbr = [], obs = [], fvgs = [], sweeps = [];
+      if (data.length < 15) return { bos, rbs, sbr, obs, fvgs, sweeps };
+
+      const swingHighs = [], swingLows = [];
+      const lookback = 4;
+
+      for (let i = lookback; i < data.length - lookback; i++) {
+        let isSH = true, isSL = true;
+        for (let j = 1; j <= lookback; j++) {
+          if (data[i].high <= data[i - j].high || data[i].high < data[i + j].high) isSH = false;
+          if (data[i].low >= data[i - j].low || data[i].low > data[i + j].low) isSL = false;
+        }
+        if (isSH) swingHighs.push({ idx: i, price: data[i].high });
+        if (isSL) swingLows.push({ idx: i, price: data[i].low });
+      }
+
+      // 1. Detect BOS & ONLY FRESH RBS (Resistance Become Support not yet retested/broken)
+      for (let s = 0; s < swingHighs.length; s++) {
+        const sh = swingHighs[s];
+        for (let i = sh.idx + 1; i < data.length; i++) {
+          if (data[i].close > sh.price) {
+            bos.push({ startIdx: sh.idx, endIdx: i, price: sh.price, dir: 'bull' });
+
+            // Check if RBS level is still FRESH (subsequent candles after breakout haven't touched/mitigated it)
+            let isFreshRBS = true;
+            for (let k = i + 1; k < data.length; k++) {
+              if (data[k].low <= sh.price) {
+                isFreshRBS = false;
+                break;
+              }
+            }
+            if (isFreshRBS && i < data.length - 1) {
+              rbs.push({ startIdx: i, endIdx: data.length - 1, price: sh.price });
+            }
+            break;
+          } else if (data[i].high > sh.price && data[i].close <= sh.price) {
+            sweeps.push({ idx: i, price: data[i].high, type: 'high' });
+          }
+        }
+      }
+
+      // 2. Detect BOS & ONLY FRESH SBR (Support Become Resistance not yet retested/broken)
+      for (let s = 0; s < swingLows.length; s++) {
+        const sl = swingLows[s];
+        for (let i = sl.idx + 1; i < data.length; i++) {
+          if (data[i].close < sl.price) {
+            bos.push({ startIdx: sl.idx, endIdx: i, price: sl.price, dir: 'bear' });
+
+            // Check if SBR level is still FRESH (subsequent candles after breakdown haven't touched/mitigated it)
+            let isFreshSBR = true;
+            for (let k = i + 1; k < data.length; k++) {
+              if (data[k].high >= sl.price) {
+                isFreshSBR = false;
+                break;
+              }
+            }
+            if (isFreshSBR && i < data.length - 1) {
+              sbr.push({ startIdx: i, endIdx: data.length - 1, price: sl.price });
+            }
+            break;
+          } else if (data[i].low < sl.price && data[i].close >= sl.price) {
+            sweeps.push({ idx: i, price: data[i].low, type: 'low' });
+          }
+        }
+      }
+
+      // 3. Detect ONLY FRESH (Unmitigated) Bullish & Bearish Order Blocks (OB) & Fair Value Gaps (FVG)
+      for (let i = 2; i < data.length - 1; i++) {
+        // Bullish FVG & Bullish OB
+        if (data[i].low > data[i - 2].high && (data[i].low - data[i - 2].high) > 0) {
+          const fvgTop = data[i].low;
+          const fvgBottom = data[i - 2].high;
+
+          // Verify FVG is UNTOUCHED by any candle after index i
+          let fvgUntouched = true;
+          for (let k = i + 1; k < data.length; k++) {
+            if (data[k].low <= fvgTop) {
+              fvgUntouched = false;
+              break;
+            }
+          }
+          if (fvgUntouched) {
+            fvgs.push({ startIdx: i - 1, top: fvgTop, bottom: fvgBottom, type: 'bull' });
+          }
+
+          // Verify Bullish OB is UNTOUCHED (no candle after impulse i dipped into OB top)
+          if (data[i - 2].close < data[i - 2].open) {
+            const obTop = data[i - 2].high;
+            const obBottom = data[i - 2].low;
+            let obUntouched = true;
+            for (let k = i + 1; k < data.length; k++) {
+              if (data[k].low <= obTop) {
+                obUntouched = false;
+                break;
+              }
+            }
+            if (obUntouched) {
+              obs.push({ startIdx: i - 2, top: obTop, bottom: obBottom, type: 'bull' });
+            }
+          }
+        }
+
+        // Bearish FVG & Bearish OB
+        if (data[i].high < data[i - 2].low && (data[i - 2].low - data[i].high) > 0) {
+          const fvgTop = data[i - 2].low;
+          const fvgBottom = data[i].high;
+
+          // Verify FVG is UNTOUCHED by any candle after index i
+          let fvgUntouched = true;
+          for (let k = i + 1; k < data.length; k++) {
+            if (data[k].high >= fvgBottom) {
+              fvgUntouched = false;
+              break;
+            }
+          }
+          if (fvgUntouched) {
+            fvgs.push({ startIdx: i - 1, top: fvgTop, bottom: fvgBottom, type: 'bear' });
+          }
+
+          // Verify Bearish OB is UNTOUCHED (no candle after impulse i wicked into OB bottom)
+          if (data[i - 2].close > data[i - 2].open) {
+            const obTop = data[i - 2].high;
+            const obBottom = data[i - 2].low;
+            let obUntouched = true;
+            for (let k = i + 1; k < data.length; k++) {
+              if (data[k].high >= obBottom) {
+                obUntouched = false;
+                break;
+              }
+            }
+            if (obUntouched) {
+              obs.push({ startIdx: i - 2, top: obTop, bottom: obBottom, type: 'bear' });
+            }
+          }
+        }
+      }
+
+      return {
+        bos: bos.slice(-5),
+        rbs: rbs.slice(-4),
+        sbr: sbr.slice(-4),
+        obs: obs.slice(-5),
+        fvgs: fvgs.slice(-5),
+        sweeps: sweeps.slice(-6)
+      };
+    }
+
+    function isIndShown(key) {
+      const ind = state.indicators[key];
+      return ind && ind.active && ind.visible && !state.masterIndicatorsHidden;
+    }
+
+    // =========================================================================
+    // 3. HIGH-FPS PITCH-BLACK CANVAS CHART RENDERER
+    // =========================================================================
+    const canvas = document.getElementById('mainChartCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const wrapper = document.getElementById('chartWrapper');
+      if (!wrapper) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = wrapper.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = (rect.height - 24) * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderChart();
+    }
+
+    function renderChart() {
+      const dpr = window.devicePixelRatio || 1;
+      const W = canvas.width / dpr;
+      const H = canvas.height / dpr;
+      if (W <= 0 || H <= 0) return;
+
+      // Pitch-black background
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, W, H);
+
+      const priceAxisW = 74;
+      const timeAxisH = 24;
+      const rsiPaneH = isIndShown('rsi') ? 88 : 0;
+      const plotW = W - priceAxisW;
+      const plotH = H - timeAxisH - rsiPaneH;
+
+      const data = state.candles;
+      if (!data.length) {
+        ctx.fillStyle = 'rgba(255,255,255,0.06)';
+        ctx.font = '800 44px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('By DaffaFX', plotW / 2, plotH / 2);
+        return;
+      }
+
+      const totalBars = data.length;
+      const visibleBars = Math.max(10, Math.floor(plotW / state.barWidth));
+      const endIndex = Math.min(totalBars - 1, Math.floor(totalBars - 1 - state.scrollOffset));
+      const startIndex = Math.max(0, endIndex - visibleBars);
+
+      let minP = Infinity, maxP = -Infinity, maxVol = 0;
+      for (let i = startIndex; i <= endIndex; i++) {
+        if (data[i].low < minP) minP = data[i].low;
+        if (data[i].high > maxP) maxP = data[i].high;
+        if (data[i].volume > maxVol) maxVol = data[i].volume;
+      }
+      if (minP === maxP) { minP -= 1; maxP += 1; }
+
+      const midP = (minP + maxP) / 2;
+      const halfSpan = ((maxP - minP) / 2) * 1.14 / state.priceScaleZoom;
+      const viewMin = midP - halfSpan + state.pricePanOffset;
+      const viewMax = midP + halfSpan + state.pricePanOffset;
+
+      const indexToX = (idx) => plotW - (endIndex - idx + 2) * state.barWidth;
+      const priceToY = (p) => plotH - ((p - viewMin) / (viewMax - viewMin)) * plotH;
+
+      // 1. Subtle Grid Lines
+      ctx.strokeStyle = '#111111';
+      ctx.lineWidth = 1;
+      const gridRows = 7;
+      for (let r = 1; r < gridRows; r++) {
+        const y = (plotH / gridRows) * r;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(plotW, y);
+        ctx.stroke();
+      }
+
+      // 2. Center Watermark: By DaffaFX
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.055)';
+      ctx.font = '800 46px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('By DaffaFX', plotW / 2, plotH / 2 - 8);
+      ctx.font = '600 11px JetBrains Mono, monospace';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.fillText(`${state.asset.symbol} · ${state.timeframe.toUpperCase()} · ZERO-DELAY TERMINAL`, plotW / 2, plotH / 2 + 24);
+      ctx.restore();
+
+      // 3. Volume Histogram
+      if (isIndShown('volume') && maxVol > 0) {
+        const volMaxH = plotH * 0.16;
+        for (let i = startIndex; i <= endIndex; i++) {
+          const c = data[i];
+          const x = indexToX(i);
+          const vh = (c.volume / maxVol) * volMaxH;
+          ctx.fillStyle = c.close >= c.open ? 'rgba(8, 153, 129, 0.22)' : 'rgba(242, 54, 69, 0.22)';
+          ctx.fillRect(x - state.barWidth * 0.35, plotH - vh, state.barWidth * 0.7, vh);
+        }
+      }
+
+      // 4. COMPLETE SMART MONEY CONCEPTS (BOS, RBS, SBR, OB, FVG, SWEEPS)
+      //    ALL ZONE NAMES RENDERED STRICTLY CENTERED INSIDE EACH ZONE BOX
+      if (isIndShown('smc')) {
+        const smc = computeFullSMC(data);
+
+        // Helper: Draw a clean minimalist zone box with its label centered horizontally & vertically inside
+        const drawCenteredZoneBox = (xLeft, xRight, yTop, yBottom, label, fillColor, borderColor, textColor) => {
+          const boxW = Math.max(24, xRight - xLeft);
+          const boxH = Math.max(16, Math.abs(yBottom - yTop));
+          const topY = Math.min(yTop, yBottom);
+
+          ctx.save();
+          ctx.fillStyle = fillColor;
+          ctx.fillRect(xLeft, topY, boxW, boxH);
+
+          ctx.strokeStyle = borderColor;
+          ctx.lineWidth = 0.9;
+          ctx.strokeRect(xLeft, topY, boxW, boxH);
+
+          // Centered Label right in the middle of the zone box
+          ctx.fillStyle = textColor;
+          ctx.font = '700 10px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, xLeft + boxW / 2, topY + boxH / 2);
+          ctx.restore();
+        };
+
+        // Order Blocks (OB+ / OB-) with centered zone label
+        smc.obs.forEach(ob => {
+          if (ob.startIdx > endIndex) return;
+          const x1 = Math.max(0, indexToX(ob.startIdx));
+          const y1 = priceToY(ob.top);
+          const y2 = priceToY(ob.bottom);
+          const label = ob.type === 'bull' ? 'Bullish OB' : 'Bearish OB';
+          drawCenteredZoneBox(
+            x1,
+            plotW,
+            y1,
+            y2,
+            label,
+            ob.type === 'bull' ? 'rgba(148, 163, 184, 0.14)' : 'rgba(115, 115, 115, 0.16)',
+            'rgba(212, 212, 212, 0.28)',
+            'rgba(255, 255, 255, 0.88)'
+          );
+        });
+
+        // Fair Value Gaps (FVG) with centered 'FVG' label inside the gap box
+        smc.fvgs.forEach(fvg => {
+          if (fvg.startIdx > endIndex) return;
+          const x1 = Math.max(0, indexToX(fvg.startIdx));
+          const y1 = priceToY(fvg.top);
+          const y2 = priceToY(fvg.bottom);
+          drawCenteredZoneBox(
+            x1,
+            plotW,
+            y1,
+            y2,
+            'FVG',
+            'rgba(255, 255, 255, 0.07)',
+            'rgba(163, 163, 163, 0.20)',
+            'rgba(229, 229, 229, 0.82)'
+          );
+        });
+
+        // RBS (Resistance Become Support) Zone Band with centered 'RBS' label
+        smc.rbs.forEach(r => {
+          if (r.endIdx < startIndex || r.startIdx > endIndex) return;
+          const x1 = Math.max(0, indexToX(r.startIdx));
+          const x2 = Math.min(plotW, indexToX(r.endIdx));
+          const yCenter = priceToY(r.price);
+          drawCenteredZoneBox(
+            x1,
+            Math.max(x1 + 54, x2),
+            yCenter - 9,
+            yCenter + 9,
+            'RBS',
+            'rgba(16, 185, 129, 0.16)',
+            'rgba(52, 211, 153, 0.55)',
+            '#6ee7b7'
+          );
+        });
+
+        // SBR (Support Become Resistance) Zone Band with centered 'SBR' label
+        smc.sbr.forEach(s => {
+          if (s.endIdx < startIndex || s.startIdx > endIndex) return;
+          const x1 = Math.max(0, indexToX(s.startIdx));
+          const x2 = Math.min(plotW, indexToX(s.endIdx));
+          const yCenter = priceToY(s.price);
+          drawCenteredZoneBox(
+            x1,
+            Math.max(x1 + 54, x2),
+            yCenter - 9,
+            yCenter + 9,
+            'SBR',
+            'rgba(244, 63, 94, 0.16)',
+            'rgba(251, 113, 133, 0.55)',
+            '#fda4af'
+          );
+        });
+
+        // BOS (Break of Structure) Dashed Horizontal Line with centered 'BOS' label
+        smc.bos.forEach(b => {
+          if (b.endIdx < startIndex || b.startIdx > endIndex) return;
+          const x1 = Math.max(0, indexToX(b.startIdx));
+          const x2 = Math.min(plotW, indexToX(b.endIdx));
+          const y = priceToY(b.price);
+          ctx.save();
+          ctx.strokeStyle = '#d4d4d4';
+          ctx.lineWidth = 1.1;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(x1, y);
+          ctx.lineTo(x2, y);
+          ctx.stroke();
+
+          // Centered BOS badge right in the middle of the structure line
+          const midX = (x1 + x2) / 2;
+          ctx.fillStyle = '#000000';
+          ctx.fillRect(midX - 16, y - 7, 32, 14);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 10px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('BOS', midX, y);
+          ctx.restore();
+        });
+
+        // Liquidity Sweep Markers ('$$$')
+        smc.sweeps.forEach(sw => {
+          if (sw.idx < startIndex || sw.idx > endIndex) return;
+          const x = indexToX(sw.idx);
+          const y = priceToY(sw.price);
+          ctx.fillStyle = '#a3a3a3';
+          ctx.font = 'bold 9px JetBrains Mono';
+          ctx.textAlign = 'center';
+          ctx.fillText('$$$', x, sw.type === 'high' ? y - 6 : y + 12);
+        });
+      }
+
+      // 5. Candlesticks
+      const bodyW = Math.max(1.5, state.barWidth * 0.68);
+      for (let i = startIndex; i <= endIndex; i++) {
+        const c = data[i];
+        const x = indexToX(i);
+        const yO = priceToY(c.open);
+        const yC = priceToY(c.close);
+        const yH = priceToY(c.high);
+        const yL = priceToY(c.low);
+        const isBull = c.close >= c.open;
+        const color = isBull ? '#089981' : '#f23645';
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(x, yH);
+        ctx.lineTo(x, yL);
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        const top = Math.min(yO, yC);
+        const h = Math.max(1.2, Math.abs(yC - yO));
+        ctx.fillRect(x - bodyW / 2, top, bodyW, h);
+      }
+
+      // 6. Overlay Line Indicators (EMA 20, 50, 200, BB, SuperTrend, Custom Plots)
+      const drawLineSeries = (arr, color, width = 1.5) => {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        let started = false;
+        for (let i = startIndex; i <= endIndex; i++) {
+          const v = arr[i];
+          if (v === null || v === undefined) continue;
+          const x = indexToX(i);
+          const y = priceToY(v);
+          if (!started) { ctx.moveTo(x, y); started = true; }
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      if (isIndShown('ema20')) drawLineSeries(calcEMA(data, 20), state.indicators.ema20.color, 1.5);
+      if (isIndShown('ema50')) drawLineSeries(calcEMA(data, 50), state.indicators.ema50.color, 1.6);
+      if (isIndShown('ema200')) drawLineSeries(calcEMA(data, 200), state.indicators.ema200.color, 1.9);
+
+      if (isIndShown('bb')) {
+        const bb = calcBB(data, 20, 2);
+        drawLineSeries(bb.upper, '#818cf8', 1.1);
+        drawLineSeries(bb.mid, 'rgba(129, 140, 248, 0.5)', 1);
+        drawLineSeries(bb.lower, '#818cf8', 1.1);
+      }
+
+      if (isIndShown('supertrend')) {
+        const stObj = calcSuperTrend(data, 10, 3);
+        for (let i = Math.max(1, startIndex); i <= endIndex; i++) {
+          if (stObj.st[i] === null || stObj.st[i - 1] === null) continue;
+          ctx.strokeStyle = stObj.dir[i] === 1 ? '#089981' : '#f23645';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(indexToX(i - 1), priceToY(stObj.st[i - 1]));
+          ctx.lineTo(indexToX(i), priceToY(stObj.st[i]));
+          ctx.stroke();
+        }
+      }
+
+      // Custom DaffaScript Plots
+      state.customPlots.forEach(plot => {
+        if (state.masterIndicatorsHidden || plot.visible === false) return;
+        if (plot.type === 'line' && Array.isArray(plot.values)) {
+          drawLineSeries(plot.values, plot.color || '#22d3ee', plot.width || 1.6);
+        } else if (plot.type === 'markers' && Array.isArray(plot.markers)) {
+          plot.markers.forEach(m => {
+            if (m.index < startIndex || m.index > endIndex) return;
+            const x = indexToX(m.index);
+            const y = priceToY(m.price) + (m.above ? -10 : 14);
+            ctx.fillStyle = m.color || '#10b981';
+            ctx.font = 'bold 9px JetBrains Mono';
+            ctx.textAlign = 'center';
+            ctx.fillText(m.label || '●', x, y);
+          });
+        }
+      });
+
+      // 7. User Technical Drawings (Trendline, Parallel Channel, HLine, Fib, Rect, Long/Short, Text)
+      const allDrawings = state.tempDrawing ? [...state.drawings, state.tempDrawing] : state.drawings;
+      allDrawings.forEach(d => {
+        ctx.save();
+        if (d.type === 'hline') {
+          const y = priceToY(d.p1);
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([5, 3]);
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(plotW, y);
+          ctx.stroke();
+        } else if (d.type === 'trendline') {
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(indexToX(d.i1), priceToY(d.p1));
+          ctx.lineTo(indexToX(d.i2), priceToY(d.p2));
+          ctx.stroke();
+        } else if (d.type === 'channel') {
+          const x1 = indexToX(d.i1), y1 = priceToY(d.p1);
+          const x2 = indexToX(d.i2), y2 = priceToY(d.p2);
+          const off = d.offsetPx || -48;
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.10)';
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.lineTo(x2, y2 + off);
+          ctx.lineTo(x1, y1 + off);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+          ctx.moveTo(x1, y1 + off); ctx.lineTo(x2, y2 + off);
+          ctx.stroke();
+
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(x1, y1 + off / 2); ctx.lineTo(x2, y2 + off / 2);
+          ctx.stroke();
+        } else if (d.type === 'rect') {
+          const x1 = indexToX(d.i1), y1 = priceToY(d.p1);
+          const x2 = indexToX(d.i2), y2 = priceToY(d.p2);
+          ctx.fillStyle = 'rgba(59, 130, 246, 0.15)';
+          ctx.strokeStyle = '#60a5fa';
+          ctx.lineWidth = 1.2;
+          ctx.fillRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1));
+          ctx.strokeRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1));
+        } else if (d.type === 'fib') {
+          const x1 = indexToX(d.i1), x2 = indexToX(d.i2);
+          const levels = [0, 0.382, 0.5, 0.618, 0.786, 1];
+          levels.forEach(lv => {
+            const p = d.p1 + (d.p2 - d.p1) * lv;
+            const y = priceToY(p);
+            ctx.strokeStyle = lv === 0.618 || lv === 0.5 ? '#f59e0b' : 'rgba(163,163,163,0.5)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(x1, y);
+            ctx.lineTo(x2, y);
+            ctx.stroke();
+            ctx.fillStyle = '#d4d4d4';
+            ctx.font = '10px JetBrains Mono';
+            ctx.fillText(`${lv} (${formatPrice(p)})`, Math.min(x1, x2) + 4, y - 3);
+          });
+        } else if (d.type === 'long' || d.type === 'short') {
+          const x1 = indexToX(d.i1), x2 = Math.max(x1 + 40, indexToX(d.i2));
+          const yEntry = priceToY(d.p1);
+          const yTarget = priceToY(d.p2);
+          const diffY = yTarget - yEntry;
+          ctx.fillStyle = 'rgba(8, 153, 129, 0.22)';
+          ctx.fillRect(x1, Math.min(yEntry, yTarget), x2 - x1, Math.abs(diffY));
+          ctx.fillStyle = 'rgba(242, 54, 69, 0.22)';
+          ctx.fillRect(x1, yEntry, x2 - x1, -diffY * 0.5);
+        } else if (d.type === 'text') {
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '600 11px Inter';
+          ctx.fillText(d.label || 'POI', indexToX(d.i1), priceToY(d.p1));
+        }
+        ctx.restore();
+      });
+
+      // 8. Live Price Line & Countdown Timer on Right Price Axis
+      const lastC = data[data.length - 1];
+      const lastY = priceToY(lastC.close);
+      const isLastBull = lastC.close >= lastC.open;
+      const liveColor = isLastBull ? '#089981' : '#f23645';
+
+      ctx.save();
+      ctx.strokeStyle = liveColor;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 2]);
+      ctx.beginPath();
+      ctx.moveTo(0, lastY);
+      ctx.lineTo(plotW, lastY);
+      ctx.stroke();
+      ctx.restore();
+
+      // 9. Optional RSI (14) Bottom Oscillator Pane
+      if (isIndShown('rsi')) {
+        const rsiTop = plotH;
+        ctx.fillStyle = '#050505';
+        ctx.fillRect(0, rsiTop, plotW, rsiPaneH);
+        ctx.strokeStyle = '#1c1c1c';
+        ctx.strokeRect(0, rsiTop, plotW, rsiPaneH);
+
+        const rsiArr = calcRSI(data, 14);
+        const rsiToY = (v) => rsiTop + rsiPaneH - (v / 100) * rsiPaneH;
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+        ctx.setLineDash([3, 3]);
+        [30, 70].forEach(lvl => {
+          ctx.beginPath();
+          ctx.moveTo(0, rsiToY(lvl));
+          ctx.lineTo(plotW, rsiToY(lvl));
+          ctx.stroke();
+        });
+        ctx.setLineDash([]);
+
+        ctx.strokeStyle = '#c084fc';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        let st = false;
+        for (let i = startIndex; i <= endIndex; i++) {
+          if (rsiArr[i] === null) continue;
+          const x = indexToX(i);
+          const y = rsiToY(rsiArr[i]);
+          if (!st) { ctx.moveTo(x, y); st = true; }
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      // 10. Right Price Scale Axis
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(plotW, 0, priceAxisW, H);
+      ctx.strokeStyle = '#1c1c1c';
+      ctx.beginPath();
+      ctx.moveTo(plotW, 0);
+      ctx.lineTo(plotW, H);
+      ctx.stroke();
+
+      ctx.fillStyle = '#737373';
+      ctx.font = '10px JetBrains Mono';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      for (let r = 1; r < gridRows; r++) {
+        const y = (plotH / gridRows) * r;
+        const p = viewMax - (r / gridRows) * (viewMax - viewMin);
+        ctx.fillText(formatPrice(p), plotW + 6, y);
+      }
+
+      // Live Price Tag + Candle Bar Countdown
+      const tfSec = TF_SECONDS[state.timeframe] || 900;
+      const nowSec = Math.floor(Date.now() / 1000);
+      const remSec = Math.max(0, tfSec - (nowSec % tfSec));
+      const mins = String(Math.floor(remSec / 60)).padStart(2, '0');
+      const secs = String(remSec % 60).padStart(2, '0');
+
+      const clampedLastY = Math.max(14, Math.min(plotH - 14, lastY));
+      ctx.fillStyle = liveColor;
+      ctx.fillRect(plotW + 1, clampedLastY - 13, priceAxisW - 2, 26);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 10px JetBrains Mono';
+      ctx.fillText(formatPrice(lastC.close), plotW + 5, clampedLastY - 4);
+      ctx.font = '9px JetBrains Mono';
+      ctx.fillText(`${mins}:${secs}`, plotW + 5, clampedLastY + 7);
+
+      // 11. Bottom Time Axis
+      const timeTop = H - timeAxisH;
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, timeTop, plotW, timeAxisH);
+      ctx.strokeStyle = '#1c1c1c';
+      ctx.beginPath();
+      ctx.moveTo(0, timeTop);
+      ctx.lineTo(W, timeTop);
+      ctx.stroke();
+
+      ctx.fillStyle = '#737373';
+      ctx.font = '10px JetBrains Mono';
+      ctx.textAlign = 'center';
+      const step = Math.max(1, Math.floor(85 / state.barWidth));
+      for (let i = startIndex; i <= endIndex; i += step) {
+        const x = indexToX(i);
+        const dt = new Date(data[i].time * 1000);
+        const label = state.timeframe === '1d'
+          ? dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' })
+          : dt.toTimeString().slice(0, 5);
+        ctx.fillText(label, x, timeTop + 12);
+      }
+
+      // 12. Crosshair Lines & Hover Price Badge
+      if (state.mouseX > 0 && state.mouseX < plotW && state.mouseY > 0 && state.mouseY < plotH) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(state.mouseX, 0); ctx.lineTo(state.mouseX, plotH);
+        ctx.moveTo(0, state.mouseY); ctx.lineTo(plotW, state.mouseY);
+        ctx.stroke();
+        ctx.restore();
+
+        const hoverPrice = viewMin + ((plotH - state.mouseY) / plotH) * (viewMax - viewMin);
+        ctx.fillStyle = '#262626';
+        ctx.fillRect(plotW + 1, state.mouseY - 9, priceAxisW - 2, 18);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '10px JetBrains Mono';
+        ctx.textAlign = 'left';
+        ctx.fillText(formatPrice(hoverPrice), plotW + 5, state.mouseY);
+      }
+    }
+
+    // =========================================================================
+    // 4. CLOCK & LIVE WATCHLIST SYNC (100% REAL QUOTES, ZERO FAKE RANDOM WALK)
+    // =========================================================================
+    setInterval(() => {
+      const now = new Date();
+      document.getElementById('clockWIB').textContent = now.toTimeString().slice(0, 8) + ' (UTC+7)';
+      if (state.candles.length) renderChart(); // Smooth 1-second candle countdown timer update
+    }, 1000);
+
+    async function refreshRealWatchlistQuotes() {
+      for (const a of ASSETS) {
+        if (a.symbol === state.asset.symbol && state.liveBid !== null) {
+          state.watchlistQuotes[a.symbol] = state.liveBid + state.brokerOffset;
+          continue;
+        }
+        if (a.sqPair) {
+          const q = await fetchSwissquoteBBO(a.sqPair);
+          if (q) state.watchlistQuotes[a.symbol] = q.bid;
+        } else if (a.binanceSym) {
+          try {
+            const res = await fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${a.binanceSym}`);
+            const d = await res.json();
+            if (d && d.price) state.watchlistQuotes[a.symbol] = parseFloat(d.price);
+          } catch (e) {}
+        }
+      }
+      updateWatchlistPrices();
+    }
+    setInterval(refreshRealWatchlistQuotes, 5000);
+
+    // =========================================================================
+    // 5. CANVAS MOUSE / TOUCH PAN, ZOOM & DRAWING INTERACTIONS
+    // =========================================================================
+    function getCanvasCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top, W: rect.width, H: rect.height };
+    }
+
+    function coordsToBarAndPrice(x, y, W, H) {
+      const priceAxisW = 74;
+      const timeAxisH = 24;
+      const rsiPaneH = isIndShown('rsi') ? 88 : 0;
+      const plotW = W - priceAxisW;
+      const plotH = H - timeAxisH - rsiPaneH;
+
+      const data = state.candles;
+      const totalBars = data.length || 1;
+      const visibleBars = Math.max(10, Math.floor(plotW / state.barWidth));
+      const endIndex = Math.min(totalBars - 1, Math.floor(totalBars - 1 - state.scrollOffset));
+      const startIndex = Math.max(0, endIndex - visibleBars);
+
+      let minP = Infinity, maxP = -Infinity;
+      for (let i = startIndex; i <= endIndex; i++) {
+        if (!data[i]) continue;
+        if (data[i].low < minP) minP = data[i].low;
+        if (data[i].high > maxP) maxP = data[i].high;
+      }
+      if (!isFinite(minP) || !isFinite(maxP) || minP === maxP) { minP = 0; maxP = 100; }
+
+      const midP = (minP + maxP) / 2;
+      const halfSpan = ((maxP - minP) / 2) * 1.14 / state.priceScaleZoom;
+      const viewMin = midP - halfSpan + state.pricePanOffset;
+      const viewMax = midP + halfSpan + state.pricePanOffset;
+
+      const idx = Math.max(0, Math.min(totalBars - 1, Math.round(endIndex - (plotW - x) / state.barWidth + 1.5)));
+      const price = viewMin + ((plotH - y) / plotH) * (viewMax - viewMin);
+      return { idx, price };
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      const { x, y, W, H } = getCanvasCoords(e);
+      const { idx, price } = coordsToBarAndPrice(x, y, W, H);
+
+      if (state.activeTool !== 'crosshair') {
+        if (state.activeTool === 'hline') {
+          state.drawings.push({ type: 'hline', p1: price });
+          setActiveTool('crosshair');
+          renderChart();
+          return;
+        }
+        if (state.activeTool === 'text') {
+          state.drawings.push({ type: 'text', i1: idx, p1: price, label: 'Liquidity / POI' });
+          setActiveTool('crosshair');
+          renderChart();
+          return;
+        }
+        state.tempDrawing = {
+          type: state.activeTool,
+          i1: idx, p1: price,
+          i2: idx, p2: price,
+          offsetPx: -48
+        };
+        return;
+      }
+
+      state.isDragging = true;
+      state.dragStartX = x;
+      state.dragStartY = y;
+      state.dragStartOffset = state.scrollOffset;
+      state.dragStartPricePan = state.pricePanOffset;
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+      const { x, y, W, H } = getCanvasCoords(e);
+      state.mouseX = x;
+      state.mouseY = y;
+      const { idx, price } = coordsToBarAndPrice(x, y, W, H);
+      state.hoveredIndex = idx;
+      document.getElementById('cursorCoords').textContent = `Bar: ${idx} | P: ${formatPrice(price)}`;
+
+      if (state.candles[idx]) updateReadoutUI(state.candles[idx]);
+
+      if (state.tempDrawing) {
+        state.tempDrawing.i2 = idx;
+        state.tempDrawing.p2 = price;
+        renderChart();
+        return;
+      }
+
+      if (state.isDragging) {
+        const dx = x - state.dragStartX;
+        const barsMoved = dx / state.barWidth;
+        state.scrollOffset = Math.max(0, Math.min(state.candles.length - 15, state.dragStartOffset + barsMoved));
+      }
+      renderChart();
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (state.tempDrawing) {
+        state.drawings.push(state.tempDrawing);
+        state.tempDrawing = null;
+        setActiveTool('crosshair');
+      }
+      state.isDragging = false;
+      renderChart();
+    });
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      if (e.ctrlKey || e.shiftKey) {
+        state.priceScaleZoom = Math.max(0.3, Math.min(4.0, state.priceScaleZoom * (e.deltaY < 0 ? 1.1 : 0.9)));
+      } else {
+        state.barWidth = Math.max(3, Math.min(36, state.barWidth * (e.deltaY < 0 ? 1.12 : 0.89)));
+      }
+      renderChart();
+    }, { passive: false });
+
+    // =========================================================================
+    // 6. CUSTOM INDICATOR SCRIPT ENGINE (DAFFASCRIPT™)
+    // =========================================================================
+    const SCRIPT_TEMPLATES = {
+      triple_ema: `// DaffaScript™ Custom Indicator Engine
+const fast = ema(9);
+const mid  = ema(21);
+const slow = ema(55);
+
+return [
+  { type: 'line', values: fast, color: '#22d3ee', width: 1.5, name: 'EMA 9', visible: true },
+  { type: 'line', values: mid,  color: '#facc15', width: 1.6, name: 'EMA 21', visible: true },
+  { type: 'line', values: slow, color: '#f43f5e', width: 2.0, name: 'EMA 55', visible: true }
+];`,
+      donchian: `// Donchian Breakout Channel (20 Period)
+const period = 20;
+const upper = [], lower = [];
+for (let i = 0; i < candles.length; i++) {
+  if (i < period) { upper.push(null); lower.push(null); continue; }
+  let hi = -Infinity, lo = Infinity;
+  for (let j = 0; j < period; j++) {
+    hi = Math.max(hi, candles[i - j].high);
+    lo = Math.min(lo, candles[i - j].low);
+  }
+  upper.push(hi); lower.push(lo);
+}
+return [
+  { type: 'line', values: upper, color: '#10b981', width: 1.5, name: 'Donchian High', visible: true },
+  { type: 'line', values: lower, color: '#ef4444', width: 1.5, name: 'Donchian Low', visible: true }
+];`,
+      vwap_bands: `// Institutional Rolling VWAP
+const period = 30;
+const vwap = [];
+for (let i = 0; i < candles.length; i++) {
+  let pv = 0, vol = 0;
+  const start = Math.max(0, i - period);
+  for (let j = start; j <= i; j++) {
+    const tp = (candles[j].high + candles[j].low + candles[j].close) / 3;
+    pv += tp * candles[j].volume;
+    vol += candles[j].volume;
+  }
+  vwap.push(pv / (vol || 1));
+}
+return [{ type: 'line', values: vwap, color: '#c084fc', width: 2.2, name: 'Rolling VWAP', visible: true }];`,
+      momentum_pulse: `// DaffaFX Momentum Signal Markers
+const fast = ema(9), slow = ema(21), markers = [];
+for (let i = 1; i < candles.length; i++) {
+  if (fast[i-1] <= slow[i-1] && fast[i] > slow[i]) {
+    markers.push({ index: i, price: candles[i].low, color: '#10b981', label: 'UP', above: false });
+  } else if (fast[i-1] >= slow[i-1] && fast[i] < slow[i]) {
+    markers.push({ index: i, price: candles[i].high, color: '#f43f5e', label: 'DN', above: true });
+  }
+}
+return [{ type: 'markers', markers, name: 'DaffaFX Signals', visible: true }];`
+    };
+
+    const codeArea = document.getElementById('customIndicatorCode');
+    codeArea.value = SCRIPT_TEMPLATES.triple_ema;
+
+    document.getElementById('scriptTemplateSelect').addEventListener('change', (e) => {
+      codeArea.value = SCRIPT_TEMPLATES[e.target.value] || '';
+    });
+
+    document.getElementById('btnRunCustomScript').addEventListener('click', () => {
+      const statusEl = document.getElementById('scriptStatusMsg');
+      try {
+        const smaHelper = (p) => state.candles.map((_, i) => {
+          if (i < p - 1) return null;
+          let s = 0;
+          for (let j = 0; j < p; j++) s += state.candles[i - j].close;
+          return s / p;
+        });
+        const emaHelper = (p) => calcEMA(state.candles, p);
+        const fn = new Function('candles', 'ema', 'sma', codeArea.value);
+        const result = fn(state.candles, emaHelper, smaHelper);
+        if (!Array.isArray(result)) throw new Error('Script harus mengembalikan Array plot.');
+        state.customPlots = result.map(p => ({ ...p, visible: true }));
+        statusEl.textContent = `✓ ${result.length} plot aktif di chart`;
+        updateIndicatorLegend();
+        renderChart();
+        showToast('Custom Indicator berhasil ditambahkan!');
+      } catch (err) {
+        statusEl.textContent = `Error: ${err.message}`;
+      }
+    });
+
+    // =========================================================================
+    // 7. NEUROBRO AI FLOATING ANALYST (REAL GEMINI API + LIVE SMC CONTEXT)
+    // =========================================================================
+    function formatMarkdownSimple(md) {
+      return md
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/^\* (.*$)/gm, '<li>$1</li>')
+        .replace(/^- (.*$)/gm, '<li>$1</li>')
+        .replace(/\n\n/g, '</p><p>')
+        .replace(/\n/g, '<br/>');
+    }
+
+    async function askNeurobroAI(userPrompt) {
+      const chatBox = document.getElementById('aiChatMessages');
+      const sendBtn = document.getElementById('btnSendAI');
+
+      const userDiv = document.createElement('div');
+      userDiv.className = 'bg-blue-600/20 border border-blue-500/30 rounded-xl p-2.5 text-xs text-white ml-6';
+      userDiv.textContent = userPrompt;
+      chatBox.appendChild(userDiv);
+
+      const aiDiv = document.createElement('div');
+      aiDiv.className = 'bg-tv-card border border-tv-border rounded-xl p-3 text-xs leading-relaxed mr-2';
+      aiDiv.innerHTML = `<div class="flex items-center gap-2 text-blue-400 font-semibold">
+        <span class="w-2 h-2 rounded-full bg-blue-400 animate-ping"></span>
+        Neurobro AI sedang menganalisa ${state.asset.symbol}...
+      </div>`;
+      chatBox.appendChild(aiDiv);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      sendBtn.disabled = true;
+
+      const recent = state.candles.slice(-20);
+      const last = recent[recent.length - 1];
+      const smc = computeFullSMC(state.candles);
+      const latestBOS = smc.bos[smc.bos.length - 1];
+      const latestRBS = smc.rbs[smc.rbs.length - 1];
+      const latestSBR = smc.sbr[smc.sbr.length - 1];
+      const ema20Arr = calcEMA(state.candles, 20);
+      const ema50Arr = calcEMA(state.candles, 50);
+      const rsiArr = calcRSI(state.candles, 14);
+
+      const marketContext = `
+DATA CHART REAL-TIME DAFFAFX TERMINAL:
+- Simbol: ${state.asset.symbol} (${state.asset.name} | Pasar: ${state.asset.cat})
+- Timeframe: ${state.timeframe}
+- Harga Live: ${formatPrice(last.close)} (Open: ${formatPrice(last.open)}, High: ${formatPrice(last.high)}, Low: ${formatPrice(last.low)})
+- EMA 20: ${ema20Arr[ema20Arr.length - 1]?.toFixed(state.asset.dec)} | EMA 50: ${ema50Arr[ema50Arr.length - 1]?.toFixed(state.asset.dec)}
+- RSI (14): ${rsiArr[rsiArr.length - 1]?.toFixed(1) || 'N/A'}
+- Struktur SMC Terdeteksi:
+  * BOS Terakhir: ${latestBOS ? `${latestBOS.dir.toUpperCase()} di level ${formatPrice(latestBOS.price)}` : 'Belum terdeteksi'}
+  * Zona RBS (Resistance Become Support): ${latestRBS ? formatPrice(latestRBS.price) : 'Tidak ada'}
+  * Zona SBR (Support Become Resistance): ${latestSBR ? formatPrice(latestSBR.price) : 'Tidak ada'}
+`;
+
+      const systemPrompt = `Kamu adalah Neurobro AI, analis kuantitatif & Smart Money Concepts (SMC) profesional yang tertanam di terminal 'By DaffaFX'.
+Gunakan Bahasa Indonesia yang tajam, terstruktur, dan langsung ke inti. Rujuk harga live aktual, level BOS, RBS, SBR, dan berikan skenario manajemen risiko yang objektif.`;
+
+      try {
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        const payload = {
+          contents: [{ parts: [{ text: `${marketContext}\n\nPertanyaan: ${userPrompt}` }] }],
+          tools: [{ google_search: {} }],
+          systemInstruction: { parts: [{ text: systemPrompt }] }
+        };
+
+        let response = null;
+        for (let attempt = 0; attempt < 3; attempt++) {
+          response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (response.ok) break;
+          await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
+        }
+
+        const result = await response.json();
+        const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) throw new Error('Respon AI kosong.');
+
+        aiDiv.innerHTML = `
+          <div class="flex items-center justify-between text-blue-400 font-semibold mb-1.5 pb-1 border-b border-tv-border">
+            <span>⚡ Neurobro AI · ${state.asset.symbol}</span>
+            <span class="text-[9px] text-emerald-400 font-mono">LIVE SMC SYNC</span>
+          </div>
+          <div class="markdown-body text-neutral-200"><p>${formatMarkdownSimple(text)}</p></div>
+        `;
+      } catch (err) {
+        aiDiv.innerHTML = `<div class="text-rose-400 font-semibold">⚠️ Koneksi Neurobro AI gagal (${err.message}). Silakan coba lagi.</div>`;
+      } finally {
+        sendBtn.disabled = false;
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+    }
+
+    document.getElementById('aiChatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('aiPromptInput');
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+      askNeurobroAI(val);
+    });
+
+    document.querySelectorAll('.ai-quick-btn').forEach(btn => {
+      btn.addEventListener('click', () => askNeurobroAI(btn.getAttribute('data-aiprompt')));
+    });
+
+    // Floating Circular Neurobro AI Button Toggle
+    const neuroWin = document.getElementById('neurobroFloatingWindow');
+    document.getElementById('btnNeurobroFab').addEventListener('click', () => {
+      neuroWin.classList.toggle('hidden');
+      if (!neuroWin.classList.contains('hidden')) {
+        document.getElementById('aiPromptInput').focus();
+      }
+    });
+    document.getElementById('btnCloseNeuroWindow').addEventListener('click', () => {
+      neuroWin.classList.add('hidden');
+    });
+
+    // =========================================================================
+    // 8. HIDEABLE INDICATORS LEGEND, LOGO UPLOADER, MODALS & EXPORT
+    // =========================================================================
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    // Allow custom upload of DaffaFx Logo image at top-left
+    document.getElementById('brandLogoWrapper').addEventListener('click', () => {
+      document.getElementById('customLogoInput').click();
+    });
+    document.getElementById('customLogoInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById('logoDisplayArea').innerHTML = `<img src="${ev.target.result}" alt="DaffaFx Logo" class="w-7 h-7 object-contain rounded invert" />`;
+        showToast('Logo DaffaFx berhasil diperbarui!');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    async function selectAsset(asset) {
+      state.asset = asset;
+      state.scrollOffset = 0;
+      state.priceScaleZoom = 1.0;
+      state.pricePanOffset = 0;
+      state.drawings = [];
+      state.candles = [];
+
+      document.getElementById('activeSymbolLabel').textContent = asset.symbol;
+      document.getElementById('activeCategoryBadge').textContent = asset.cat;
+      document.getElementById('legendTitle').textContent = `${asset.name} · ${state.timeframe} · ${asset.cat}`;
+      closeModal('modalSymbol');
+
+      await connectRealMarketFeed(asset, state.timeframe);
+    }
+
+    function renderSymbolLists(filter = '') {
+      const q = filter.toLowerCase();
+      const filtered = ASSETS.filter(a => a.symbol.toLowerCase().includes(q) || a.name.toLowerCase().includes(q) || a.cat.toLowerCase().includes(q));
+      document.getElementById('symbolModalList').innerHTML = filtered.map(a => `
+        <div onclick='selectAsset(${JSON.stringify(a)})' class="px-4 py-2.5 hover:bg-tv-hover flex items-center justify-between cursor-pointer transition">
+          <div>
+            <div class="font-mono font-bold text-white text-xs">${a.symbol}</div>
+            <div class="text-[11px] text-tv-muted">${a.name}</div>
+          </div>
+          <span class="px-2 py-0.5 rounded bg-black border border-tv-border text-[10px] font-mono text-emerald-400">${a.cat}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderWatchlist() {
+      document.getElementById('watchlistContainer').innerHTML = ASSETS.map(a => `
+        <div onclick='selectAsset(${JSON.stringify(a)})' class="px-3 py-2.5 hover:bg-tv-hover flex items-center justify-between cursor-pointer transition">
+          <div>
+            <div class="font-mono font-bold text-white text-xs">${a.symbol}</div>
+            <div class="text-[10px] text-tv-muted truncate max-w-[130px]">${a.name}</div>
+          </div>
+          <div class="text-right font-mono">
+            <div id="wl-price-${a.symbol.replace('/', '')}" class="text-white font-semibold text-xs">Loading...</div>
+            <div class="text-[9px] text-emerald-400">REAL FEED</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateWatchlistPrices() {
+      ASSETS.forEach(a => {
+        const elP = document.getElementById(`wl-price-${a.symbol.replace('/', '')}`);
+        if (!elP) return;
+        const p = a.symbol === state.asset.symbol && state.liveBid !== null
+          ? (state.liveBid + state.brokerOffset)
+          : state.watchlistQuotes[a.symbol];
+        if (p !== undefined && p !== null) {
+          elP.textContent = Number(p).toLocaleString('en-US', { minimumFractionDigits: a.dec, maximumFractionDigits: a.dec });
+        }
+      });
+    }
+
+    // Indicators Checklist Modal
+    function renderIndicatorsModal() {
+      document.getElementById('indicatorsChecklist').innerHTML = Object.entries(state.indicators).map(([key, ind]) => `
+        <label class="flex items-center justify-between p-2.5 rounded-lg bg-black border border-tv-border hover:border-neutral-600 cursor-pointer">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full" style="background:${ind.color}"></span>
+            <span class="text-white font-medium text-xs">${ind.name}</span>
+          </div>
+          <input type="checkbox" ${ind.active ? 'checked' : ''} onchange="toggleIndicatorActive('${key}')" class="w-4 h-4 accent-white cursor-pointer" />
+        </label>
+      `).join('');
+    }
+
+    window.toggleIndicatorActive = function(key) {
+      state.indicators[key].active = !state.indicators[key].active;
+      state.indicators[key].visible = true;
+      updateIndicatorLegend();
+      renderChart();
+    };
+
+    // Hide / Show Individual Indicator without Removing it (Eye Button)
+    window.toggleIndicatorVisibility = function(key) {
+      state.indicators[key].visible = !state.indicators[key].visible;
+      updateIndicatorLegend();
+      renderChart();
+    };
+
+    window.toggleCustomPlotVisibility = function(idx) {
+      if (state.customPlots[idx]) {
+        state.customPlots[idx].visible = state.customPlots[idx].visible === false ? true : false;
+        updateIndicatorLegend();
+        renderChart();
+      }
+    };
+
+    window.removeCustomPlot = function(idx) {
+      state.customPlots.splice(idx, 1);
+      updateIndicatorLegend();
+      renderChart();
+    };
+
+    document.getElementById('btnToggleAllIndicators').addEventListener('click', () => {
+      state.masterIndicatorsHidden = !state.masterIndicatorsHidden;
+      document.getElementById('masterEyeLabel').textContent = state.masterIndicatorsHidden ? 'Show All' : 'Hide All';
+      updateIndicatorLegend();
+      renderChart();
+    });
+
+    // Broker Offset Calibration Popover Handlers
+    const offsetPop = document.getElementById('brokerOffsetPopover');
+    document.getElementById('btnBrokerOffset').addEventListener('click', () => {
+      offsetPop.classList.toggle('hidden');
+    });
+    document.getElementById('btnCloseOffset').addEventListener('click', () => {
+      offsetPop.classList.add('hidden');
+    });
+    document.getElementById('btnApplyOffset').addEventListener('click', () => {
+      const val = parseFloat(document.getElementById('inputBrokerOffset').value);
+      const newOffset = isNaN(val) ? 0 : val;
+      const diff = newOffset - state.brokerOffset;
+      state.brokerOffset = newOffset;
+      state.candles.forEach(c => {
+        c.open += diff; c.high += diff; c.low += diff; c.close += diff;
+      });
+      updateBidAskHeader();
+      if (state.candles.length) updateReadoutUI(state.candles[state.candles.length - 1]);
+      renderChart();
+      offsetPop.classList.add('hidden');
+      showToast(`MT5 Broker Offset diatur ke ${newOffset >= 0 ? '+' : ''}${newOffset}`);
+    });
+
+    function updateIndicatorLegend() {
+      const activeList = Object.entries(state.indicators).filter(([_, v]) => v.active);
+      document.getElementById('activeIndicatorCount').textContent = activeList.length + state.customPlots.length;
+      const container = document.getElementById('indicatorLegendList');
+
+      const eyeOpenSVG = `<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>`;
+      const eyeClosedSVG = `<svg class="w-3 h-3 text-neutral-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>`;
+
+      container.innerHTML = activeList.map(([key, ind]) => {
+        const shown = !state.masterIndicatorsHidden && ind.visible;
+        return `
+          <div class="px-2 py-0.5 rounded bg-black/85 border border-tv-border flex items-center gap-1.5 text-[10px] ${shown ? 'text-neutral-200' : 'text-neutral-600 line-through'}">
+            <span class="w-1.5 h-1.5 rounded-full" style="background:${shown ? ind.color : '#404040'}"></span>
+            <span>${ind.name}</span>
+            <button onclick="toggleIndicatorVisibility('${key}')" title="${shown ? 'Sembunyikan' : 'Tampilkan'}" class="hover:text-white ml-1 cursor-pointer">
+              ${shown ? eyeOpenSVG : eyeClosedSVG}
+            </button>
+            <button onclick="toggleIndicatorActive('${key}'); renderIndicatorsModal();" title="Hapus Indikator" class="text-neutral-500 hover:text-rose-400 cursor-pointer">×</button>
+          </div>
+        `;
+      }).join('') + state.customPlots.map((p, idx) => {
+        const shown = !state.masterIndicatorsHidden && p.visible !== false;
+        return `
+          <div class="px-2 py-0.5 rounded bg-black/85 border border-tv-border flex items-center gap-1.5 text-[10px] ${shown ? 'text-cyan-300' : 'text-neutral-600 line-through'}">
+            <span>⚡ ${p.name || 'Custom Script #' + (idx + 1)}</span>
+            <button onclick="toggleCustomPlotVisibility(${idx})" class="hover:text-white ml-1 cursor-pointer">${shown ? eyeOpenSVG : eyeClosedSVG}</button>
+            <button onclick="removeCustomPlot(${idx})" class="text-neutral-500 hover:text-rose-400 cursor-pointer">×</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Drawing Tool Selection
+    function setActiveTool(tool) {
+      state.activeTool = tool;
+      document.querySelectorAll('.tool-btn').forEach(btn => {
+        if (btn.getAttribute('data-tool') === tool) {
+          btn.classList.add('bg-tv-hover', 'text-white', 'border', 'border-tv-border');
+          btn.classList.remove('text-tv-muted');
+        } else {
+          btn.classList.remove('bg-tv-hover', 'text-white', 'border', 'border-tv-border');
+          btn.classList.add('text-tv-muted');
+        }
+      });
+      const hint = document.getElementById('activeToolHint');
+      if (tool === 'crosshair') hint.classList.add('hidden');
+      else hint.classList.remove('hidden');
+    }
+
+    document.querySelectorAll('.tool-btn').forEach(btn => {
+      btn.addEventListener('click', () => setActiveTool(btn.getAttribute('data-tool')));
+    });
+
+    document.getElementById('btnClearDrawings').addEventListener('click', () => {
+      state.drawings = [];
+      renderChart();
+      showToast('Semua gambar mapping dihapus.');
+    });
+
+    document.getElementById('btnResetChart').addEventListener('click', () => {
+      state.scrollOffset = 0;
+      state.barWidth = 9.5;
+      state.priceScaleZoom = 1.0;
+      state.pricePanOffset = 0;
+      renderChart();
+    });
+
+    // Timeframes
+    document.querySelectorAll('.tf-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tf-btn').forEach(b => {
+          b.classList.remove('bg-tv-hover', 'text-white', 'font-semibold', 'border', 'border-tv-border');
+          b.classList.add('text-tv-muted');
+        });
+        btn.classList.add('bg-tv-hover', 'text-white', 'font-semibold', 'border', 'border-tv-border');
+        btn.classList.remove('text-tv-muted');
+        state.timeframe = btn.getAttribute('data-tf');
+        selectAsset(state.asset);
+      });
+    });
+
+    // Modals & Drawers
+    document.getElementById('btnSymbolModal').addEventListener('click', () => {
+      renderSymbolLists();
+      openModal('modalSymbol');
+      document.getElementById('symbolSearchInput').focus();
+    });
+    document.getElementById('symbolSearchInput').addEventListener('input', (e) => renderSymbolLists(e.target.value));
+
+    document.getElementById('btnIndicatorsModal').addEventListener('click', () => {
+      renderIndicatorsModal();
+      openModal('modalIndicators');
+    });
+
+    document.getElementById('btnPineEditor').addEventListener('click', () => {
+      document.getElementById('pineEditorDrawer').classList.toggle('hidden');
+    });
+    document.getElementById('btnClosePineEditor').addEventListener('click', () => {
+      document.getElementById('pineEditorDrawer').classList.add('hidden');
+    });
+
+    // Watchlist Sidebar Toggle
+    const wlSidebar = document.getElementById('watchlistSidebar');
+    document.getElementById('btnToggleWatchlist').addEventListener('click', () => {
+      wlSidebar.classList.toggle('hidden');
+      wlSidebar.classList.toggle('flex');
+      resizeCanvas();
+    });
+    document.getElementById('btnCloseWatchlist').addEventListener('click', () => {
+      wlSidebar.classList.add('hidden');
+      wlSidebar.classList.remove('flex');
+      resizeCanvas();
+    });
+
+    // GitHub & Vercel Modal Actions
+    document.getElementById('btnDeployModal').addEventListener('click', () => openModal('modalDeploy'));
+    document.getElementById('btnCopyGitCmd').addEventListener('click', () => {
+      const text = document.getElementById('gitCommandBlock').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Perintah Git berhasil disalin!');
+    });
+
+    document.getElementById('btnDownloadSource').addEventListener('click', () => {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('File index.html siap push ke GitHub & Vercel!');
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+    window.onload = function () {
+      renderWatchlist();
+      updateIndicatorLegend();
+      selectAsset(ASSETS[0]);
+      refreshRealWatchlistQuotes();
+      resizeCanvas();
+    };
+  </script>
+</body>
+</html>
