@@ -144,6 +144,10 @@
         + Garis SNR
       </button>
 
+      <button id="btnDrawZoneBox" title="Gambar Kotak Zona Mapping Terkunci di Candle (atau Shift+Drag di Chart)" class="px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-cyan-300 font-semibold transition cursor-pointer">
+        + Kotak Zona
+      </button>
+
       <button id="btnForceTvSync" title="Sinkronkan ulang feed live sekarang" class="px-2 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[10px] font-mono text-emerald-300 font-semibold transition cursor-pointer">
         ⟳ Sync Live
       </button>
@@ -323,7 +327,7 @@
         <div class="flex items-center gap-3">
           <span class="font-mono text-neutral-300" id="clockWIB">--:--:-- (UTC+7)</span>
           <span class="hidden sm:inline">·</span>
-          <span class="hidden sm:inline text-neutral-400">Scroll = Zoom · Drag = Geser · Double-Click = Garis SNR Auto-Save</span>
+          <span class="hidden sm:inline text-neutral-400">Drag Bebas = Geser X/Y · Scroll = Zoom · Shift+Drag / +Kotak Zona = Box Terkunci · Double-Click = Garis SNR</span>
         </div>
         <div class="flex items-center gap-2 font-mono">
           <span id="cursorCoords">P: --</span>
@@ -436,6 +440,7 @@ git push -u origin main
     const STORAGE_KEY_SMC_AI = 'daffafx_autosave_smc_ai_v2';
     const STORAGE_KEY_PREFS = 'daffafx_autosave_prefs_v2';
     const STORAGE_KEY_LINES = 'daffafx_autosave_lines_v2';
+    const STORAGE_KEY_ZONES = 'daffafx_autosave_zones_v2';
 
     const state = {
       asset: ASSETS[0],
@@ -450,14 +455,23 @@ git push -u origin main
       smcPanelVisible: true,
       savedSmcBySymbol: {},
       savedLinesBySymbol: {},
+      savedZonesBySymbol: {},
       watchlistQuotes: {},
       viewVisibleCount: 85,
-      viewRightOffset: 0,
+      viewRightOffset: -8,
+      viewPricePanOffset: 0,
+      viewPriceZoom: 1.0,
+      zoneDrawMode: false,
+      activeZoneDraft: null,
       mouseX: -1,
       mouseY: -1,
       isDragging: false,
+      isAxisDragging: false,
       dragStartX: 0,
-      dragStartOffset: 0
+      dragStartY: 0,
+      dragStartOffset: 0,
+      dragStartPricePan: 0,
+      dragStartPriceZoom: 1.0
     };
 
     function loadAutoSavedState() {
@@ -468,6 +482,10 @@ git push -u origin main
       try {
         const rawLines = localStorage.getItem(STORAGE_KEY_LINES);
         if (rawLines) state.savedLinesBySymbol = JSON.parse(rawLines) || {};
+      } catch (e) {}
+      try {
+        const rawZones = localStorage.getItem(STORAGE_KEY_ZONES);
+        if (rawZones) state.savedZonesBySymbol = JSON.parse(rawZones) || {};
       } catch (e) {}
       try {
         const rawPrefs = localStorage.getItem(STORAGE_KEY_PREFS);
@@ -494,6 +512,7 @@ git push -u origin main
       try {
         localStorage.setItem(STORAGE_KEY_SMC_AI, JSON.stringify(state.savedSmcBySymbol));
         localStorage.setItem(STORAGE_KEY_LINES, JSON.stringify(state.savedLinesBySymbol));
+        localStorage.setItem(STORAGE_KEY_ZONES, JSON.stringify(state.savedZonesBySymbol));
         localStorage.setItem(STORAGE_KEY_PREFS, JSON.stringify({
           smcPanelVisible: state.smcPanelVisible,
           brokerOffset: state.brokerOffset,
@@ -565,11 +584,22 @@ git push -u origin main
     }
 
     // =========================================================================
-    // 2. PURE HTML5 CANVAS CANDLESTICK ENGINE (INSTANT RENDER + ZOOM + PAN)
+    // 2. PURE HTML5 CANVAS CANDLESTICK ENGINE (TRADINGVIEW FREE PAN/ZOOM + ANCHORED ZONES)
     // =========================================================================
     const chartCanvas = document.getElementById('proCandlestickCanvas');
     const chartCtx = chartCanvas ? chartCanvas.getContext('2d') : null;
-    let lastChartMetrics = { padTop: 55, padBottom: 28, padRight: 78, minP: 0, maxP: 1, plotH: 1, plotW: 1 };
+    let lastChartMetrics = {
+      padTop: 55,
+      padBottom: 28,
+      padRight: 78,
+      minP: 0,
+      maxP: 1,
+      plotH: 1,
+      plotW: 1,
+      firstVisibleTime: 0,
+      tfSec: 900,
+      slotW: 10
+    };
 
     function resizeProCanvas() {
       const wrapper = document.getElementById('tvRealChartWrapper');
@@ -592,8 +622,47 @@ git push -u origin main
 
     function yToPrice(y) {
       const { padTop, minP, maxP, plotH } = lastChartMetrics;
-      const ratio = Math.max(0, Math.min(1, (y - padTop) / Math.max(1, plotH)));
+      const ratio = (y - padTop) / Math.max(1, plotH);
       return maxP - ratio * (maxP - minP);
+    }
+
+    function timeToX(timestamp) {
+      const { firstVisibleTime, tfSec, slotW } = lastChartMetrics;
+      const barOffset = (timestamp - firstVisibleTime) / Math.max(1, tfSec);
+      return barOffset * slotW + slotW / 2;
+    }
+
+    function xToTime(x) {
+      const { firstVisibleTime, tfSec, slotW } = lastChartMetrics;
+      const barOffset = (x - slotW / 2) / Math.max(1, slotW);
+      return Math.round(firstVisibleTime + barOffset * tfSec);
+    }
+
+    function drawAnchoredBox(x1, y1, x2, y2, labelText, fillColor, borderColor, textColor, isDraft = false) {
+      const left = Math.min(x1, x2);
+      const top = Math.min(y1, y2);
+      const width = Math.max(12, Math.abs(x2 - x1));
+      const height = Math.max(14, Math.abs(y2 - y1));
+
+      chartCtx.save();
+      chartCtx.fillStyle = fillColor;
+      chartCtx.fillRect(left, top, width, height);
+
+      if (isDraft) chartCtx.setLineDash([4, 3]);
+      chartCtx.strokeStyle = borderColor;
+      chartCtx.lineWidth = 1.2;
+      chartCtx.strokeRect(left, top, width, height);
+      chartCtx.setLineDash([]);
+
+      // Tulisan zone tepat di tengah kotak (centered horizontally & vertically)
+      const centerX = left + width / 2;
+      const centerY = top + height / 2;
+      chartCtx.fillStyle = textColor;
+      chartCtx.font = 'bold 10px "JetBrains Mono", monospace';
+      chartCtx.textAlign = 'center';
+      chartCtx.textBaseline = 'middle';
+      chartCtx.fillText(labelText, centerX, centerY);
+      chartCtx.restore();
     }
 
     function drawProCandlestickChart() {
@@ -623,34 +692,41 @@ git push -u origin main
       const padRight = 78;
       const plotW = Math.max(50, W - padRight);
       const plotH = Math.max(50, H - padTop - padBottom);
+      const tfSec = TF_SECONDS[state.timeframe] || 900;
 
       const total = data.length;
-      const visCount = Math.min(total, Math.max(15, state.viewVisibleCount));
-      const maxOffset = Math.max(0, total - visCount);
-      state.viewRightOffset = Math.max(0, Math.min(maxOffset, state.viewRightOffset));
+      const visCount = Math.min(260, Math.max(12, state.viewVisibleCount));
+      // Allow free panning past the latest candle (negative offset = empty future space like TradingView)
+      const minOffset = -Math.floor(visCount * 0.75);
+      const maxOffset = Math.max(0, total - 5);
+      state.viewRightOffset = Math.max(minOffset, Math.min(maxOffset, state.viewRightOffset));
 
-      const endIdx = total - state.viewRightOffset;
-      const startIdx = Math.max(0, endIdx - visCount);
-      const visible = data.slice(startIdx, endIdx);
-      if (visible.length === 0) return;
+      const virtualEndIdx = total - state.viewRightOffset;
+      const virtualStartIdx = virtualEndIdx - visCount;
+      const firstVisibleTime = data[0].time + virtualStartIdx * tfSec;
+      const slotW = plotW / visCount;
 
-      let minP = Infinity, maxP = -Infinity;
+      // Determine visible candles for base auto-scale reference
+      const sliceStart = Math.max(0, Math.floor(virtualStartIdx));
+      const sliceEnd = Math.min(total, Math.ceil(virtualEndIdx));
+      const visible = data.slice(sliceStart, Math.max(sliceStart + 1, sliceEnd));
+
+      let baseMin = Infinity, baseMax = -Infinity;
       for (const c of visible) {
-        if (c.low < minP) minP = c.low;
-        if (c.high > maxP) maxP = c.high;
+        if (c.low < baseMin) baseMin = c.low;
+        if (c.high > baseMax) baseMax = c.high;
       }
-      const savedLines = state.savedLinesBySymbol[state.asset.symbol] || [];
-      for (const l of savedLines) {
-        if (Math.abs(l.price - visible[visible.length - 1].close) / Math.max(1e-6, visible[visible.length - 1].close) < 0.03) {
-          if (l.price < minP) minP = l.price;
-          if (l.price > maxP) maxP = l.price;
-        }
+      if (!isFinite(baseMin) || !isFinite(baseMax)) {
+        baseMin = data[data.length - 1].low;
+        baseMax = data[data.length - 1].high;
       }
 
-      const rawRange = Math.max(1e-6, maxP - minP);
-      minP -= rawRange * 0.08;
-      maxP += rawRange * 0.08;
-      lastChartMetrics = { padTop, padBottom, padRight, minP, maxP, plotH, plotW };
+      const baseMid = (baseMax + baseMin) / 2;
+      const baseHalfRange = Math.max(1e-6, ((baseMax - baseMin) / 2) * 1.18) / Math.max(0.2, state.viewPriceZoom);
+      const minP = baseMid - baseHalfRange + state.viewPricePanOffset;
+      const maxP = baseMid + baseHalfRange + state.viewPricePanOffset;
+
+      lastChartMetrics = { padTop, padBottom, padRight, minP, maxP, plotH, plotW, firstVisibleTime, tfSec, slotW };
 
       // 1. Horizontal Price Grid & Right Price Axis
       const gridRows = 6;
@@ -678,42 +754,76 @@ git push -u origin main
       chartCtx.lineTo(plotW, H);
       chartCtx.stroke();
 
-      // 2. SMC Fresh Zones (RBS / SBR / OB) Drawn Directly Behind Candles
+      // Clip chart drawing region so boxes/candles never overlap right price axis
+      chartCtx.save();
+      chartCtx.beginPath();
+      chartCtx.rect(0, 0, plotW, H - padBottom);
+      chartCtx.clip();
+
+      // 2. SMC Fresh Zones (Anchored to exact candle time & price, centered label)
       const smc = computeFullSMC(data);
+      const latestTime = data[data.length - 1].time + tfSec * 4;
       smc.obs.slice(-2).forEach(ob => {
-        const yTop = priceToY(ob.top);
-        const yBot = priceToY(ob.bottom);
-        const boxH = Math.max(4, yBot - yTop);
-        chartCtx.fillStyle = ob.type === 'bull' ? 'rgba(8, 153, 129, 0.14)' : 'rgba(242, 54, 69, 0.14)';
-        chartCtx.fillRect(plotW * 0.35, yTop, plotW * 0.65, boxH);
-        chartCtx.fillStyle = ob.type === 'bull' ? '#34d399' : '#fb7185';
-        chartCtx.font = 'bold 9px "JetBrains Mono", monospace';
-        chartCtx.fillText(`${ob.type === 'bull' ? 'DEMAND / BULL OB' : 'SUPPLY / BEAR OB'} ${formatPrice(ob.bottom)}`, plotW * 0.36, yTop + 8);
+        const startBar = data[ob.startIdx] || data[0];
+        const x1 = timeToX(startBar.time);
+        const x2 = timeToX(latestTime);
+        const y1 = priceToY(ob.top);
+        const y2 = priceToY(ob.bottom);
+        const isBull = ob.type === 'bull';
+        drawAnchoredBox(
+          x1, y1, x2, y2,
+          `${isBull ? 'DEMAND / BULL OB' : 'SUPPLY / BEAR OB'} (${formatPrice(ob.bottom)} - ${formatPrice(ob.top)})`,
+          isBull ? 'rgba(8, 153, 129, 0.16)' : 'rgba(242, 54, 69, 0.16)',
+          isBull ? 'rgba(52, 211, 153, 0.55)' : 'rgba(251, 113, 133, 0.55)',
+          isBull ? '#6ee7b7' : '#fda4af'
+        );
       });
 
-      // 3. Candlesticks + Time Grid
-      const slotW = plotW / visCount;
-      const bodyW = Math.max(2, Math.min(18, slotW * 0.68));
+      // 2B. User Saved Mapping Boxes (Anchored to exact candle timestamp & price, centered text!)
+      const savedZones = state.savedZonesBySymbol[state.asset.symbol] || [];
+      savedZones.forEach(z => {
+        const x1 = timeToX(z.t1);
+        const x2 = timeToX(z.t2);
+        const y1 = priceToY(z.p1);
+        const y2 = priceToY(z.p2);
+        drawAnchoredBox(
+          x1, y1, x2, y2,
+          z.label || 'MAPPING ZONE',
+          'rgba(56, 189, 248, 0.18)',
+          'rgba(56, 189, 248, 0.75)',
+          '#e0f2fe'
+        );
+      });
+
+      // Draft Zone while dragging
+      if (state.activeZoneDraft) {
+        const d = state.activeZoneDraft;
+        drawAnchoredBox(
+          timeToX(d.t1), priceToY(d.p1), timeToX(d.t2), priceToY(d.p2),
+          'ZONA MAPPING',
+          'rgba(56, 189, 248, 0.22)',
+          '#38bdf8',
+          '#ffffff',
+          true
+        );
+      }
+
+      // 3. Candlesticks + Time Grid (Anchored to timestamp so panning is smooth)
+      const bodyW = Math.max(2, Math.min(20, slotW * 0.68));
       const labelStep = Math.max(1, Math.floor(visCount / 6));
 
-      visible.forEach((c, idx) => {
-        const xCenter = idx * slotW + slotW / 2;
+      for (let i = sliceStart; i < sliceEnd; i++) {
+        const c = data[i];
+        const xCenter = timeToX(c.time);
         const isBull = c.close >= c.open;
         const color = isBull ? '#089981' : '#f23645';
 
-        if (idx % labelStep === 0) {
+        if (i % labelStep === 0) {
           chartCtx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
           chartCtx.beginPath();
           chartCtx.moveTo(xCenter, 0);
           chartCtx.lineTo(xCenter, H - padBottom);
           chartCtx.stroke();
-
-          const dt = new Date(c.time * 1000);
-          const hh = String(dt.getHours()).padStart(2, '0');
-          const mm = String(dt.getMinutes()).padStart(2, '0');
-          chartCtx.fillStyle = '#737373';
-          chartCtx.textAlign = 'center';
-          chartCtx.fillText(`${hh}:${mm}`, xCenter, H - 12);
         }
 
         const yHigh = priceToY(c.high);
@@ -721,7 +831,6 @@ git push -u origin main
         const yOpen = priceToY(c.open);
         const yClose = priceToY(c.close);
 
-        // Wick
         chartCtx.strokeStyle = color;
         chartCtx.lineWidth = 1.2;
         chartCtx.beginPath();
@@ -729,17 +838,17 @@ git push -u origin main
         chartCtx.lineTo(xCenter, yLow);
         chartCtx.stroke();
 
-        // Body
         const top = Math.min(yOpen, yClose);
         const height = Math.max(1.5, Math.abs(yClose - yOpen));
         chartCtx.fillStyle = color;
         chartCtx.fillRect(xCenter - bodyW / 2, top, bodyW, height);
-      });
+      }
 
       // 4. Auto-Saved SNR Horizontal Lines
+      const savedLines = state.savedLinesBySymbol[state.asset.symbol] || [];
       savedLines.forEach(l => {
         const y = priceToY(l.price);
-        if (y >= padTop - 10 && y <= H - padBottom + 10) {
+        if (y >= -10 && y <= H - padBottom + 10) {
           chartCtx.save();
           chartCtx.setLineDash([5, 4]);
           chartCtx.strokeStyle = '#f59e0b';
@@ -749,18 +858,11 @@ git push -u origin main
           chartCtx.lineTo(plotW, y);
           chartCtx.stroke();
           chartCtx.restore();
-
-          chartCtx.fillStyle = '#f59e0b';
-          chartCtx.fillRect(plotW + 2, y - 9, padRight - 4, 18);
-          chartCtx.fillStyle = '#000000';
-          chartCtx.font = 'bold 10px "JetBrains Mono", monospace';
-          chartCtx.textAlign = 'left';
-          chartCtx.fillText(formatPrice(l.price), plotW + 6, y);
         }
       });
 
-      // 5. Current Live Price Line & Tag on Right Axis
-      const lastBar = visible[visible.length - 1];
+      // 5. Current Live Price Line
+      const lastBar = data[data.length - 1];
       if (lastBar) {
         const yLive = priceToY(lastBar.close);
         const liveColor = lastBar.close >= lastBar.open ? '#089981' : '#f23645';
@@ -773,23 +875,63 @@ git push -u origin main
         chartCtx.lineTo(plotW, yLive);
         chartCtx.stroke();
         chartCtx.restore();
+      }
 
-        chartCtx.fillStyle = liveColor;
-        chartCtx.fillRect(plotW + 2, yLive - 10, padRight - 4, 20);
-        chartCtx.fillStyle = '#ffffff';
-        chartCtx.font = 'bold 10px "JetBrains Mono", monospace';
-        chartCtx.textAlign = 'left';
-        chartCtx.fillText(formatPrice(lastBar.close), plotW + 6, yLive);
+      chartCtx.restore(); // End clip
+
+      // Time axis labels at bottom
+      const labelStepTime = Math.max(1, Math.floor(visCount / 6));
+      for (let i = sliceStart; i < sliceEnd; i += labelStepTime) {
+        const c = data[i];
+        const xCenter = timeToX(c.time);
+        if (xCenter >= 15 && xCenter <= plotW - 15) {
+          const dt = new Date(c.time * 1000);
+          const hh = String(dt.getHours()).padStart(2, '0');
+          const mm = String(dt.getMinutes()).padStart(2, '0');
+          chartCtx.fillStyle = '#737373';
+          chartCtx.font = '10px "JetBrains Mono", monospace';
+          chartCtx.textAlign = 'center';
+          chartCtx.textBaseline = 'middle';
+          chartCtx.fillText(`${hh}:${mm}`, xCenter, H - 12);
+        }
+      }
+
+      // Right axis tags for SNR lines & Live Price
+      savedLines.forEach(l => {
+        const y = priceToY(l.price);
+        if (y >= 0 && y <= H - padBottom) {
+          chartCtx.fillStyle = '#f59e0b';
+          chartCtx.fillRect(plotW + 2, y - 9, padRight - 4, 18);
+          chartCtx.fillStyle = '#000000';
+          chartCtx.font = 'bold 10px "JetBrains Mono", monospace';
+          chartCtx.textAlign = 'left';
+          chartCtx.textBaseline = 'middle';
+          chartCtx.fillText(formatPrice(l.price), plotW + 6, y);
+        }
+      });
+
+      if (lastBar) {
+        const yLive = priceToY(lastBar.close);
+        if (yLive >= 0 && yLive <= H - padBottom) {
+          const liveColor = lastBar.close >= lastBar.open ? '#089981' : '#f23645';
+          chartCtx.fillStyle = liveColor;
+          chartCtx.fillRect(plotW + 2, yLive - 10, padRight - 4, 20);
+          chartCtx.fillStyle = '#ffffff';
+          chartCtx.font = 'bold 10px "JetBrains Mono", monospace';
+          chartCtx.textAlign = 'left';
+          chartCtx.textBaseline = 'middle';
+          chartCtx.fillText(formatPrice(lastBar.close), plotW + 6, yLive);
+        }
       }
 
       // 6. Interactive Crosshair
-      if (state.mouseX >= 0 && state.mouseX <= plotW && state.mouseY >= padTop && state.mouseY <= H - padBottom) {
+      if (state.mouseX >= 0 && state.mouseX <= plotW && state.mouseY >= 0 && state.mouseY <= H - padBottom) {
         chartCtx.save();
         chartCtx.setLineDash([4, 4]);
         chartCtx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
         chartCtx.lineWidth = 1;
         chartCtx.beginPath();
-        chartCtx.moveTo(state.mouseX, padTop);
+        chartCtx.moveTo(state.mouseX, 0);
         chartCtx.lineTo(state.mouseX, H - padBottom);
         chartCtx.moveTo(0, state.mouseY);
         chartCtx.lineTo(plotW, state.mouseY);
@@ -802,14 +944,207 @@ git push -u origin main
         chartCtx.fillStyle = '#ffffff';
         chartCtx.font = '10px "JetBrains Mono", monospace';
         chartCtx.textAlign = 'left';
+        chartCtx.textBaseline = 'middle';
         chartCtx.fillText(formatPrice(hoverP), plotW + 6, state.mouseY);
 
-        const hoveredIdx = Math.min(visible.length - 1, Math.max(0, Math.floor(state.mouseX / slotW)));
-        if (visible[hoveredIdx]) {
-          updateReadoutUI(visible[hoveredIdx]);
+        const hoverT = xToTime(state.mouseX);
+        const nearestBar = data.reduce((prev, curr) => Math.abs(curr.time - hoverT) < Math.abs(prev.time - hoverT) ? curr : prev, data[0]);
+        if (nearestBar) {
+          updateReadoutUI(nearestBar);
           const coordsEl = document.getElementById('cursorCoords');
-          if (coordsEl) coordsEl.textContent = `P: ${formatPrice(hoverP)} | C: ${formatPrice(visible[hoveredIdx].close)}`;
+          if (coordsEl) coordsEl.textContent = `P: ${formatPrice(hoverP)} | C: ${formatPrice(nearestBar.close)}`;
         }
+      }
+    }
+
+    // Canvas Mouse Interactions (TradingView-like Free Pan X/Y, Axis Price Scale Zoom, Anchored Zone Drawing, Double-Click SNR)
+    if (chartCanvas) {
+      chartCanvas.addEventListener('mousemove', (e) => {
+        const rect = chartCanvas.getBoundingClientRect();
+        state.mouseX = e.clientX - rect.left;
+        state.mouseY = e.clientY - rect.top;
+
+        if (state.activeZoneDraft) {
+          state.activeZoneDraft.t2 = xToTime(state.mouseX);
+          state.activeZoneDraft.p2 = Number(yToPrice(state.mouseY).toFixed(state.asset.dec));
+          drawProCandlestickChart();
+          return;
+        }
+
+        if (state.isAxisDragging) {
+          const dy = e.clientY - state.dragStartY;
+          const factor = Math.exp(-dy * 0.006);
+          state.viewPriceZoom = Math.max(0.2, Math.min(8.0, state.dragStartPriceZoom * factor));
+          drawProCandlestickChart();
+          return;
+        }
+
+        if (state.isDragging) {
+          const dx = e.clientX - state.dragStartX;
+          const dy = e.clientY - state.dragStartY;
+          const slotW = Math.max(3, lastChartMetrics.slotW);
+          const shiftBars = Math.round(dx / slotW);
+          state.viewRightOffset = state.dragStartOffset + shiftBars;
+
+          const pricePerPixel = (lastChartMetrics.maxP - lastChartMetrics.minP) / Math.max(1, lastChartMetrics.plotH);
+          state.viewPricePanOffset = state.dragStartPricePan + dy * pricePerPixel;
+        }
+        drawProCandlestickChart();
+      });
+
+      chartCanvas.addEventListener('mouseleave', () => {
+        state.mouseX = -1;
+        state.mouseY = -1;
+        state.isDragging = false;
+        state.isAxisDragging = false;
+        if (state.candles.length) updateReadoutUI(state.candles[state.candles.length - 1]);
+        drawProCandlestickChart();
+      });
+
+      chartCanvas.addEventListener('mousedown', (e) => {
+        const rect = chartCanvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        if (state.zoneDrawMode || e.shiftKey) {
+          const t1 = xToTime(x);
+          const p1 = Number(yToPrice(y).toFixed(state.asset.dec));
+          state.activeZoneDraft = { t1, p1, t2: t1, p2: p1 };
+          drawProCandlestickChart();
+          return;
+        }
+
+        if (x > lastChartMetrics.plotW) {
+          state.isAxisDragging = true;
+          state.dragStartY = e.clientY;
+          state.dragStartPriceZoom = state.viewPriceZoom;
+          return;
+        }
+
+        state.isDragging = true;
+        state.dragStartX = e.clientX;
+        state.dragStartY = e.clientY;
+        state.dragStartOffset = state.viewRightOffset;
+        state.dragStartPricePan = state.viewPricePanOffset;
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (state.activeZoneDraft) {
+          const d = state.activeZoneDraft;
+          const sym = state.asset.symbol;
+          if (!state.savedZonesBySymbol[sym]) state.savedZonesBySymbol[sym] = [];
+          const highP = Math.max(d.p1, d.p2);
+          const lowP = Math.min(d.p1, d.p2);
+          const tfSec = TF_SECONDS[state.timeframe] || 900;
+          const tStart = Math.min(d.t1, d.t2);
+          const tEnd = Math.abs(d.t2 - d.t1) < tfSec ? tStart + tfSec * 8 : Math.max(d.t1, d.t2);
+
+          state.savedZonesBySymbol[sym].push({
+            id: Date.now() + Math.random(),
+            t1: tStart,
+            t2: tEnd,
+            p1: highP,
+            p2: lowP,
+            label: `ZONA ${formatPrice(lowP)} - ${formatPrice(highP)}`
+          });
+          state.activeZoneDraft = null;
+          state.zoneDrawMode = false;
+          const btnZone = document.getElementById('btnDrawZoneBox');
+          if (btnZone) btnZone.className = 'px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-cyan-300 font-semibold transition cursor-pointer';
+          persistAutoSavedState();
+          renderSavedChartLines();
+          drawProCandlestickChart();
+          showToast('Kotak Zona terkunci di candle & tersimpan otomatis!');
+        }
+        state.isDragging = false;
+        state.isAxisDragging = false;
+      });
+
+      chartCanvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const rect = chartCanvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        if (x > lastChartMetrics.plotW) {
+          const factor = e.deltaY > 0 ? 0.9 : 1.12;
+          state.viewPriceZoom = Math.max(0.2, Math.min(8.0, state.viewPriceZoom * factor));
+        } else {
+          const delta = e.deltaY > 0 ? 8 : -8;
+          state.viewVisibleCount = Math.max(12, Math.min(260, state.viewVisibleCount + delta));
+        }
+        drawProCandlestickChart();
+      }, { passive: false });
+
+      chartCanvas.addEventListener('dblclick', (e) => {
+        const rect = chartCanvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        if (x > lastChartMetrics.plotW) {
+          state.viewPricePanOffset = 0;
+          state.viewPriceZoom = 1.0;
+          drawProCandlestickChart();
+          return;
+        }
+        const p = Number(yToPrice(y).toFixed(state.asset.dec));
+        if (!isNaN(p) && p > 0) addSavedHorizontalLine(p);
+      });
+    }
+
+    function addSavedHorizontalLine(priceVal) {
+      const sym = state.asset.symbol;
+      if (!state.savedLinesBySymbol[sym]) state.savedLinesBySymbol[sym] = [];
+      state.savedLinesBySymbol[sym].push({
+        id: Date.now() + Math.random(),
+        price: priceVal,
+        label: `SNR ${formatPrice(priceVal)}`
+      });
+      persistAutoSavedState();
+      renderSavedChartLines();
+      drawProCandlestickChart();
+      showToast(`Garis SNR ${formatPrice(priceVal)} tersimpan otomatis!`);
+    }
+
+    function removeSavedHorizontalLine(lineId) {
+      const sym = state.asset.symbol;
+      if (!state.savedLinesBySymbol[sym]) return;
+      state.savedLinesBySymbol[sym] = state.savedLinesBySymbol[sym].filter(l => l.id !== lineId);
+      persistAutoSavedState();
+      renderSavedChartLines();
+      drawProCandlestickChart();
+    }
+
+    function removeSavedZoneBox(zoneId) {
+      const sym = state.asset.symbol;
+      if (!state.savedZonesBySymbol[sym]) return;
+      state.savedZonesBySymbol[sym] = state.savedZonesBySymbol[sym].filter(z => z.id !== zoneId);
+      persistAutoSavedState();
+      renderSavedChartLines();
+      drawProCandlestickChart();
+    }
+
+    function renderSavedChartLines() {
+      const sym = state.asset.symbol;
+      const lines = state.savedLinesBySymbol[sym] || [];
+      const zones = state.savedZonesBySymbol[sym] || [];
+      const barEl = document.getElementById('savedLinesBar');
+      if (!barEl) return;
+      if (lines.length === 0 && zones.length === 0) {
+        barEl.classList.add('hidden');
+        barEl.innerHTML = '';
+      } else {
+        barEl.classList.remove('hidden');
+        const lineChips = lines.map(l => `
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-300">
+            <span>SNR ${formatPrice(l.price)}</span>
+            <button onclick="removeSavedHorizontalLine(${l.id})" class="hover:text-white font-bold cursor-pointer">×</button>
+          </span>
+        `).join('');
+        const zoneChips = zones.map(z => `
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/40 text-cyan-300">
+            <span>${z.label}</span>
+            <button onclick="removeSavedZoneBox(${z.id})" class="hover:text-white font-bold cursor-pointer">×</button>
+          </span>
+        `).join('');
+        barEl.innerHTML = lineChips + zoneChips;
       }
     }
 
@@ -1609,7 +1944,9 @@ ATURAN PENTING:
       state.candles = [];
       state.liveBid = null;
       state.liveAsk = null;
-      state.viewRightOffset = 0;
+      state.viewRightOffset = -8;
+      state.viewPricePanOffset = 0;
+      state.viewPriceZoom = 1.0;
 
       document.getElementById('activeSymbolLabel').textContent = asset.symbol;
       document.getElementById('activeCategoryBadge').textContent = asset.cat;
@@ -1689,9 +2026,22 @@ ATURAN PENTING:
       }
     });
 
+    document.getElementById('btnDrawZoneBox').addEventListener('click', () => {
+      state.zoneDrawMode = !state.zoneDrawMode;
+      const btn = document.getElementById('btnDrawZoneBox');
+      if (state.zoneDrawMode) {
+        btn.className = 'px-2 py-1 rounded bg-cyan-500/30 border border-cyan-400 text-[10px] font-mono text-white font-bold transition cursor-pointer';
+        showToast('Klik & tarik (drag) di chart untuk membuat Kotak Zona terkunci!');
+      } else {
+        btn.className = 'px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-cyan-300 font-semibold transition cursor-pointer';
+      }
+    });
+
     document.getElementById('btnResetView').addEventListener('click', () => {
       state.viewVisibleCount = 85;
-      state.viewRightOffset = 0;
+      state.viewRightOffset = -8;
+      state.viewPricePanOffset = 0;
+      state.viewPriceZoom = 1.0;
       drawProCandlestickChart();
     });
 
