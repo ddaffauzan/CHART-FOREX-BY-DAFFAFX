@@ -269,10 +269,21 @@
             </div>
           </div>
           <div class="flex items-center gap-1">
-            <button id="btnToggleApiKeyBox" title="Atur Gemini API Key untuk Vercel" class="px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-amber-400 cursor-pointer">
+            <button id="btnToggleApiKeyBox" title="Pengaturan API Key Opsional" class="hidden px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-amber-400 cursor-pointer">
               🔑 API Key
             </button>
             <button id="btnCloseNeuroWindow" class="w-7 h-7 rounded-lg hover:bg-tv-hover text-tv-muted hover:text-white flex items-center justify-center cursor-pointer">✕</button>
+          </div>
+        </div>
+
+        <!-- Collapsible API Key Config Box (Hidden by default; AI auto-connects without needing any key) -->
+        <div id="neuroApiKeyBox" class="hidden p-2.5 border-b border-tv-border bg-[#0b0b0b] text-[11px] space-y-1.5 shrink-0">
+          <div class="flex items-center justify-between text-neutral-300 font-semibold">
+            <span>Custom Gemini API Key (Opsional)</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input id="inputGeminiApiKey" type="password" placeholder="Opsional: AIzaSy..." class="w-full bg-black border border-tv-border rounded px-2 py-1 text-white font-mono text-xs outline-none focus:border-blue-500" />
+            <button id="btnSaveGeminiKey" class="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white font-bold text-[11px] cursor-pointer">Simpan</button>
           </div>
         </div>
 
@@ -1111,8 +1122,20 @@ git push -u origin main
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
+    async function fetchGeminiWithBackoff(url, payload, maxRetries = 1) {
+      let delay = 600;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
         });
         if (res.ok) return await res.json();
+        // Langsung berhenti tanpa menunggu lama jika API Key kosong/salah (400/403)
+        if (res.status === 400 || res.status === 403 || res.status === 401) {
+          const errText = await res.text();
+          throw new Error(`HTTP ${res.status}: ${errText}`);
+        }
         if ((res.status === 429 || res.status >= 500) && attempt < maxRetries) {
           await new Promise(r => setTimeout(r, delay));
           delay *= 2;
@@ -1145,110 +1168,98 @@ git push -u origin main
       aiDiv.className = 'bg-tv-card border border-tv-border rounded-xl p-3 text-xs leading-relaxed mr-2';
       aiDiv.innerHTML = `<div class="flex items-center gap-2 text-blue-400 font-semibold">
         <span class="w-2 h-2 rounded-full bg-blue-400 animate-ping"></span>
-        Neurobro AI sedang membaca ${imgSnapshotB64 ? 'visual chart & ' : ''}data ${state.asset.symbol}...
+        Neurobro AI sedang menganalisa ${imgSnapshotB64 ? 'visual chart & ' : ''}${state.asset.symbol}...
       </div>`;
       chatBox.appendChild(aiDiv);
       chatBox.scrollTop = chatBox.scrollHeight;
       sendBtn.disabled = true;
 
-      const recent = state.candles.slice(-25);
+      const recent = state.candles.slice(-20);
       const last = recent[recent.length - 1];
       const smc = computeFullSMC(state.candles);
       const latestBOS = smc.bos[smc.bos.length - 1];
-      const latestRBS = smc.rbs[smc.rbs.length - 1];
-      const latestSBR = smc.sbr[smc.sbr.length - 1];
-      const freshOB = smc.obs[smc.obs.length - 1];
-      const freshFVG = smc.fvgs[smc.fvgs.length - 1];
-      const ema20Arr = calcEMA(state.candles, 20);
-      const ema50Arr = calcEMA(state.candles, 50);
-      const rsiArr = calcRSI(state.candles, 14);
-
-      const liveBidText = state.liveBid !== null ? formatPrice(state.liveBid + state.brokerOffset) : formatPrice(last?.close);
-      const liveAskText = state.liveAsk !== null ? formatPrice(state.liveAsk + state.brokerOffset) : '--';
-      const recentOhlcSummary = recent.slice(-8).map(c =>
-        `[O:${formatPrice(c.open)} H:${formatPrice(c.high)} L:${formatPrice(c.low)} C:${formatPrice(c.close)}]`
-      ).join(' -> ');
-
-      const marketTelemetryContext = `
-DATA REAL-TIME TERMINAL DAFFAFX (OANDA SPOT):
-- Instrumen Aktif: ${state.asset.symbol} (${state.asset.name})
-- Timeframe: ${state.timeframe.toUpperCase()}
-- Harga Live Saat Ini: BID ${liveBidText} | ASK ${liveAskText}
-- Indikator Kuantitatif: EMA20 = ${formatPrice(ema20Arr[ema20Arr.length - 1])}, EMA50 = ${formatPrice(ema50Arr[ema50Arr.length - 1])}, RSI(14) = ${(rsiArr[rsiArr.length - 1] || 50).toFixed(1)}
-- Deteksi SMC Otomatis (Fresh-Only):
-  * BOS Terakhir: ${latestBOS ? `${latestBOS.dir.toUpperCase()} di ${formatPrice(latestBOS.price)}` : 'Belum terkonfirmasi'}
-  * Fresh RBS: ${latestRBS ? formatPrice(latestRBS.price) : 'Tidak ada'}
-  * Fresh SBR: ${latestSBR ? formatPrice(latestSBR.price) : 'Tidak ada'}
-  * Fresh Order Block: ${freshOB ? `${freshOB.type.toUpperCase()} (${formatPrice(freshOB.bottom)} - ${formatPrice(freshOB.top)})` : 'Tidak ada'}
-  * Fresh FVG: ${freshFVG ? `${freshFVG.type.toUpperCase()} (${formatPrice(freshFVG.bottom)} - ${formatPrice(freshFVG.top)})` : 'Tidak ada'}
-- 8 Candle Terakhir: ${recentOhlcSummary || 'Menggunakan harga live OANDA di atas'}
-`.trim();
-
-      const systemPrompt = `Anda adalah Neurobro AI, analis kuantitatif & Smart Money Concepts (SMC) profesional di DaffaFx Terminal.
-Tugas Anda:
-1. Jika pengguna melampirkan screenshot chart, baca secara visual posisi candlestick, trendline, liquidity sweep, BOS/CHoCH, RBS, SBR, Order Block, dan FVG pada gambar tersebut, lalu gabungkan dengan harga live OANDA.
-2. Berikan analisa tajam dalam Bahasa Indonesia yang terstruktur, singkat, jelas, dengan level harga spesifik untuk Bias Tren, Struktur SMC, Area Entry (POI), Stop Loss (SL), dan Take Profit (TP1 & TP2).
-3. Gunakan Google Search jika pengguna menanyakan berita ekonomi, rilis data makro (NFP, CPI, FOMC), atau sentimen pasar terbaru.`;
+      const systemPrompt = `Anda adalah Neurobro AI, analis kuantitatif & Smart Money Concepts (SMC) profesional di DaffaFx Terminal (Tahun 2026).
+ATURAN PENTING:
+1. Harga live pada DATA REAL-TIME TERMINAL DAFFAFX di atas adalah harga pasar riil saat ini dari broker OANDA (misal XAU/USD di area 3700-4000+ adalah valid dan nyata). JANGAN PERNAH membantah atau menyebut harga live tersebut salah/tidak wajar.
+2. Jika pengguna melampirkan screenshot chart, baca secara visual posisi candlestick, trendline, liquidity sweep, BOS/CHoCH, RBS, SBR, Order Block, dan FVG pada gambar tersebut, lalu gabungkan dengan harga live OANDA.
+3. Berikan analisa tajam dalam Bahasa Indonesia yang terstruktur, singkat, jelas, dengan level harga spesifik untuk Bias Tren, Struktur SMC, Area Entry (POI), Stop Loss (SL), dan Take Profit (TP1 & TP2).`;
 
       try {
         const savedUserKey = (localStorage.getItem('daffafx_gemini_key') || '').trim();
-        const apiKey = savedUserKey; // Kosong di Preview akan otomatis di-inject runtime; di Vercel gunakan key yang disimpan user
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+        let text = '';
+        let sourcesHtml = '';
 
-        const userParts = [
-          { text: `${marketTelemetryContext}\n\nPertanyaan Trader: ${userPrompt}` }
-        ];
-        if (imgSnapshotB64) {
-          userParts.push({
-            inlineData: {
-              mimeType: imgSnapshotMime,
-              data: imgSnapshotB64
-            }
+        // 1. Coba Gemini API terlebih dahulu (otomatis jalan di Preview & jika ada key tersimpan)
+        try {
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(savedUserKey)}`;
+          const userParts = [{ text: `${marketTelemetryContext}\n\nPertanyaan Trader: ${userPrompt}` }];
+          if (imgSnapshotB64) {
+            userParts.push({ inlineData: { mimeType: imgSnapshotMime, data: imgSnapshotB64 } });
+          }
+          const needsSearch = /berita|news|fundamental|fomc|nfp|cpi|suku bunga|fed|terbaru|hari ini/i.test(userPrompt);
+          const payload = {
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: 'user', parts: userParts }],
+            ...(needsSearch ? { tools: [{ google_search: {} }] } : {})
+          };
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
           });
+          if (res.ok) {
+            const result = await res.json();
+            const candidate = result?.candidates?.[0];
+            text = candidate?.content?.parts?.map(p => p.text || '').join('\n').trim() || '';
+            const attributions = candidate?.groundingMetadata?.groundingAttributions || [];
+            if (attributions.length) {
+              sourcesHtml = `<div class="mt-2 pt-1.5 border-t border-tv-border text-[10px] text-tv-muted">Sumber Web: ${attributions.slice(0, 3).map(a => a.web?.title ? `<a href="${a.web.uri}" target="_blank" rel="noopener" class="text-blue-400 underline mr-2">${a.web.title}</a>` : '').join('')}</div>`;
+            }
+          }
+        } catch (e) {}
+
+        // 2. Fallback Otomatis Tanpa API Key (Langsung Aktif 100% di Vercel.app & Semua Browser)
+        if (!text) {
+          const openUserContent = imgPreviewSrc
+            ? [
+                { type: 'text', text: `${marketTelemetryContext}\n\nPertanyaan Trader: ${userPrompt}` },
+                { type: 'image_url', image_url: { url: imgPreviewSrc } }
+              ]
+            : `${marketTelemetryContext}\n\nPertanyaan Trader: ${userPrompt}`;
+
+          const fallbackRes = await fetch('https://text.pollinations.ai/openai', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              model: 'openai',
+              messages: [
+                { role: 'system', content: systemPrompt },
+                { role: 'user', content: openUserContent }
+              ]
+            })
+          });
+          if (fallbackRes.ok) {
+            const fbJson = await fallbackRes.json();
+            text = fbJson?.choices?.[0]?.message?.content?.trim() || '';
+          }
         }
 
-        const payload = {
-          systemInstruction: {
-            parts: [{ text: systemPrompt }]
-          },
-          contents: [
-            {
-              role: 'user',
-              parts: userParts
-            }
-          ],
-          tools: [{ google_search: {} }]
-        };
-
-        const result = await fetchGeminiWithBackoff(apiUrl, payload, 2);
-        const candidate = result?.candidates?.[0];
-        const text = candidate?.content?.parts?.map(p => p.text || '').join('\n').trim();
-        if (!text) throw new Error('Respon AI kosong.');
-
-        // Ekstrak sumber sitasi Google Search jika tersedia
-        const attributions = candidate?.groundingMetadata?.groundingAttributions || [];
-        const sourcesHtml = attributions.length
-          ? `<div class="mt-2 pt-1.5 border-t border-tv-border text-[10px] text-tv-muted">Sumber Web: ${attributions.slice(0, 3).map(a => a.web?.title ? `<a href="${a.web.uri}" target="_blank" rel="noopener" class="text-blue-400 underline mr-2">${a.web.title}</a>` : '').join('')}</div>`
-          : '';
+        if (!text) throw new Error('Koneksi AI sedang sibuk, silakan kirim ulang.');
 
         aiDiv.innerHTML = `
           <div class="flex items-center justify-between text-blue-400 font-semibold mb-1.5 pb-1 border-b border-tv-border">
             <span>⚡ Neurobro AI · ${state.asset.symbol}</span>
-            <span class="text-[9px] text-emerald-400 font-mono">${imgSnapshotB64 ? 'GEMINI VISION + LIVE' : 'GEMINI 3 FLASH LIVE'}</span>
+            <span class="text-[9px] text-emerald-400 font-mono">${imgSnapshotB64 ? 'AI VISION + LIVE' : 'AUTO-CONNECTED LIVE'}</span>
           </div>
           <div class="markdown-body text-neutral-200"><p>${formatMarkdownSimple(text)}</p></div>
           ${sourcesHtml}
         `;
       } catch (err) {
-        const isInvalidKey = String(err.message).includes('400') || String(err.message).includes('403') || String(err.message).includes('API_KEY');
         aiDiv.innerHTML = `
           <div class="flex items-center justify-between text-amber-400 font-semibold mb-1 pb-1 border-b border-tv-border">
-            <span>⚠️ Koneksi Gemini API Memerlukan API Key Valid</span>
+            <span>⚠️ Gagal Memuat Respon AI</span>
           </div>
-          <div class="text-neutral-300 space-y-1.5 leading-relaxed">
-            <p>Untuk menjalankan Gemini 3 Flash secara langsung di browser/Vercel, pastikan Anda memasukkan <strong>Google AI Studio Gemini API Key</strong> (biasanya berawalan <code>AIzaSy...</code>) di tombol <strong>🔑 API Key</strong> di pojok kanan atas jendela ini.</p>
-            <p class="text-[10px] text-tv-muted font-mono">Detail: ${isInvalidKey ? 'Format atau izin API Key ditolak oleh Google AI Endpoint.' : err.message}</p>
-          </div>
+          <div class="text-neutral-300 text-[11px]">${err.message}</div>
         `;
       } finally {
         sendBtn.disabled = false;
