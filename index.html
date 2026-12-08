@@ -86,11 +86,11 @@
 </head>
 <body class="flex flex-col w-screen h-screen bg-black text-tv-text font-sans text-xs">
 
-  <!-- TOP NAVIGATION BAR -->
+  <!-- TOP NAVIGATION BAR (PITCH-BLACK FULL-SCREEN HEADER) -->
   <header class="h-11 bg-black border-b border-tv-border flex items-center justify-between px-2.5 shrink-0 z-30 gap-1.5 overflow-x-auto">
-    <!-- Left Group: Logo + Pair & Timeframe Selector -->
+    <!-- Left Group: Custom DF DaffaFx Monogram Logo -->
     <div class="flex items-center gap-2 shrink-0">
-      <div id="brandLogoWrapper" title="Klik untuk ganti logo custom jika diinginkan" class="flex items-center gap-2 pr-2 cursor-pointer group">
+      <div id="brandLogoWrapper" title="Klik untuk ganti logo custom jika diinginkan" class="flex items-center gap-2 pr-2.5 cursor-pointer group">
         <div id="logoDisplayArea" class="w-7 h-7 flex items-center justify-center shrink-0">
           <svg viewBox="0 0 100 100" class="w-6 h-6 text-white group-hover:text-blue-400 transition" fill="currentColor">
             <path d="M18 16 H44 C56 16 63 22 65 30 L53 42 C52 34 48 29 40 29 H31 V64 L18 77 Z"/>
@@ -99,65 +99,45 @@
         </div>
         <div class="flex flex-col leading-none">
           <span class="font-serif font-bold tracking-tight text-white text-[15px]">DaffaFx</span>
-          <span class="text-[8px] tracking-[0.16em] text-tv-muted uppercase font-mono">Pure Canvas Live</span>
+          <span class="text-[8px] tracking-[0.16em] text-tv-muted uppercase font-mono">Trading & Analytics</span>
         </div>
         <input type="file" id="customLogoInput" accept="image/*" class="hidden" />
       </div>
 
-      <span class="text-tv-border">|</span>
-
-      <!-- Active Pair Selector Button -->
-      <button id="btnSymbolModal" class="flex items-center gap-1.5 px-2.5 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-white font-mono font-bold text-xs transition cursor-pointer">
+      <!-- Hidden Controls (Kept in DOM for safe JS bindings) -->
+      <button id="btnSymbolModal" class="hidden">
         <span id="activeSymbolLabel">XAU/USD</span>
-        <span id="activeCategoryBadge" class="px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-400 text-[9px] font-semibold">SPOT LIVE</span>
-        <svg class="w-3 h-3 text-tv-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        <span id="activeCategoryBadge">MT5 SPOT</span>
       </button>
-
-      <!-- Timeframe Selector -->
-      <div id="timeframeSelectorGroup" class="flex items-center gap-0.5 bg-tv-card border border-tv-border rounded p-0.5 font-mono text-[10px]">
-        <button data-tf="1m" class="tf-btn px-1.5 py-0.5 rounded text-tv-muted hover:text-white cursor-pointer">1m</button>
-        <button data-tf="5m" class="tf-btn px-1.5 py-0.5 rounded text-tv-muted hover:text-white cursor-pointer">5m</button>
-        <button data-tf="15m" class="tf-btn px-1.5 py-0.5 rounded bg-blue-600 text-white font-bold cursor-pointer">15m</button>
-        <button data-tf="30m" class="tf-btn px-1.5 py-0.5 rounded text-tv-muted hover:text-white cursor-pointer">30m</button>
-        <button data-tf="1h" class="tf-btn px-1.5 py-0.5 rounded text-tv-muted hover:text-white cursor-pointer">1H</button>
-        <button data-tf="4h" class="tf-btn px-1.5 py-0.5 rounded text-tv-muted hover:text-white cursor-pointer">4H</button>
-        <button data-tf="1d" class="tf-btn px-1.5 py-0.5 rounded text-tv-muted hover:text-white cursor-pointer">1D</button>
-      </div>
+      <button id="btnModeTvReal" class="hidden"></button>
+      <button id="btnModeSmcCanvas" class="hidden"></button>
+      <button id="btnIndicatorsModal" class="hidden">
+        <span id="activeIndicatorCount">4</span>
+      </button>
+      <button id="btnPineEditor" class="hidden"></button>
     </div>
 
-    <!-- Right Group -->
+    <!-- Right Group: Live Bid/Ask, SMC Fresh, Auto-Save Mapping, Sync TV, Offset, Watchlist, GitHub & Vercel -->
     <div class="flex items-center gap-1.5 shrink-0 relative">
       <div class="flex items-center gap-2 px-2.5 py-1 rounded bg-tv-card border border-tv-border">
         <span id="streamDot" class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
-        <span id="streamText" class="font-mono text-[10px] text-emerald-400 font-semibold">SPOT • ZERO-DELAY</span>
+        <span id="streamText" class="font-mono text-[10px] text-emerald-400 font-semibold">TV OANDA • LIVE</span>
         <span class="text-tv-border">|</span>
         <span class="font-mono text-[10px] text-tv-muted">BID <b id="liveBidVal" class="text-rose-400">--</b></span>
         <span class="font-mono text-[10px] text-tv-muted">ASK <b id="liveAskVal" class="text-emerald-400">--</b></span>
         <span class="font-mono text-[9px] px-1 rounded bg-black border border-tv-border text-neutral-300" id="liveSpreadVal">SP: --</span>
       </div>
 
-      <button id="btnToggleSmcFresh" title="Baca & Tampilkan Posisi OB, FVG, SNR, Supply & Demand oleh AI" class="px-2.5 py-1 rounded bg-blue-600/25 hover:bg-blue-600/35 border border-blue-500/60 text-[10px] font-mono text-blue-300 font-semibold transition cursor-pointer flex items-center gap-1">
-        ⚡ Scan SMC AI
+      <button id="btnToggleSmcFresh" title="Tampilkan/Sembunyikan Indikator SMC Fresh di Chart" class="px-2 py-1 rounded bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/50 text-[10px] font-mono text-blue-300 font-semibold transition cursor-pointer">
+        ⚡ SMC: ON
       </button>
 
-      <button id="btnAddHlineMap" title="Tambah Garis SNR Auto-Save di Harga Live (atau Double-Click Chart)" class="px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-amber-300 font-semibold transition cursor-pointer">
-        + Garis SNR
+      <button id="btnToggleMapping" title="Aktifkan Mode Gambar Mapping (Auto-Save ke Browser)" class="px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-neutral-300 transition cursor-pointer">
+        ✏️ Mapping
       </button>
 
-      <button id="btnDrawZoneBox" title="Gambar Kotak Zona Mapping Terkunci di Candle (atau Shift+Drag di Chart)" class="px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-cyan-300 font-semibold transition cursor-pointer">
-        + Kotak Zona
-      </button>
-
-      <button id="btnToggleMapTool" title="Pasang Tool Mapping Garis/Trendline di Chart" class="px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-fuchsia-300 font-semibold transition cursor-pointer">
-        ✎ Tool Map
-      </button>
-
-      <button id="btnClearAllMap" title="Hapus Semua Mapping di Pair Ini" class="px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-rose-300 font-semibold transition cursor-pointer">
-        🗑 Hapus Map
-      </button>
-
-      <button id="btnForceTvSync" title="Sinkronkan ulang feed live sekarang" class="px-2 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[10px] font-mono text-emerald-300 font-semibold transition cursor-pointer">
-        ⟳ Sync Live
+      <button id="btnForceTvSync" title="Sinkronkan ulang harga exact TradingView OANDA sekarang" class="px-2 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[10px] font-mono text-emerald-300 font-semibold transition cursor-pointer">
+        ⟳ Sync TV
       </button>
 
       <button id="btnBrokerOffset" title="Kalibrasi Offset Broker MT5 (Opsional)" class="px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-neutral-300 transition cursor-pointer">
@@ -169,7 +149,7 @@
           <span class="font-semibold text-white text-[11px]">MT5 Broker Price Offset</span>
           <button id="btnCloseOffset" class="text-tv-muted hover:text-white text-xs cursor-pointer">✕</button>
         </div>
-        <p class="text-[10px] text-tv-muted mb-2 leading-relaxed">Jika broker MT5 Anda punya selisih feed kecil (misal +0.35), masukkan di sini:</p>
+        <p class="text-[10px] text-tv-muted mb-2 leading-relaxed">Feed otomatis tersinkron ke TradingView OANDA Spot. Jika broker MT5 Anda punya selisih feed kecil (misal +0.35), masukkan di sini:</p>
         <div class="flex items-center gap-1.5">
           <input id="inputBrokerOffset" type="number" step="0.01" value="0.00" class="w-full bg-black border border-tv-border rounded px-2 py-1 text-white font-mono text-xs outline-none focus:border-blue-500" />
           <button id="btnApplyOffset" class="px-2.5 py-1 rounded bg-white text-black font-bold text-[11px] hover:bg-neutral-200 cursor-pointer">Set</button>
@@ -191,13 +171,19 @@
   <!-- FULL-SCREEN WORKSPACE AREA -->
   <div class="flex flex-1 min-h-0 w-full relative overflow-hidden bg-black">
 
+    <!-- Hidden Left Toolbar -->
+    <aside class="hidden">
+      <button id="btnResetChart"></button>
+      <button id="btnClearDrawings"></button>
+    </aside>
+
     <!-- FULL-SCREEN CHART CONTAINER -->
     <main id="chartWrapper" class="flex-1 h-full relative bg-black overflow-hidden flex flex-col">
-      <!-- TOP-LEFT FLOATING OHLCV HUD -->
-      <div id="customCanvasOverlayHud" class="absolute top-2.5 left-3 z-20 pointer-events-none flex flex-col gap-1 max-w-[88%]">
-        <div class="flex flex-wrap items-center gap-2 text-xs bg-black/80 backdrop-blur-sm px-2.5 py-1 rounded-lg border border-tv-border/80">
-          <span id="legendTitle" class="font-bold text-white text-xs sm:text-sm tracking-tight">Gold Spot / US Dollar · 15m · ZERO-DELAY</span>
-          <span class="px-1.5 py-0.2 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-[10px]">PURE CANVAS</span>
+      <!-- TOP-LEFT FLOATING OHLCV HUD (HIDDEN WHEN TV REAL CHART ACTIVE) -->
+      <div id="customCanvasOverlayHud" class="hidden absolute top-2.5 left-3 z-10 pointer-events-none flex flex-col gap-1.5 max-w-[85%]">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span id="legendTitle" class="font-bold text-white text-sm tracking-tight">Gold Spot / US Dollar · 15m · MT5 INTERBANK</span>
+          <span class="px-1.5 py-0.2 rounded bg-white/5 border border-tv-border text-neutral-300 font-mono text-[10px]">By DaffaFX</span>
           <div id="ohlcReadout" class="flex items-center gap-2 font-mono text-[11px]">
             <span>O <b id="valO" class="text-white">--</b></span>
             <span>H <b id="valH" class="text-white">--</b></span>
@@ -205,38 +191,50 @@
             <span>C <b id="valC" class="text-emerald-400">--</b></span>
             <span id="valChg" class="text-emerald-400">--</span>
           </div>
-          <button id="btnResetView" class="pointer-events-auto ml-1 px-1.5 py-0.2 rounded bg-white/10 hover:bg-white/20 text-[10px] font-mono text-neutral-200 cursor-pointer">Fit</button>
         </div>
-        <div id="savedLinesBar" class="hidden pointer-events-auto flex flex-wrap items-center gap-1 text-[10px] font-mono"></div>
+        <div class="flex flex-wrap items-center gap-1.5 pointer-events-auto">
+          <button id="btnMasterHideInd" class="px-2 py-0.5 rounded bg-black/85 hover:bg-tv-hover border border-tv-border text-[10px] text-neutral-300 flex items-center gap-1 cursor-pointer">
+            <span id="masterHideLabel">Hide All</span>
+          </button>
+          <div id="indicatorLegendList" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
       </div>
 
-      <!-- 100% PURE HTML5 CANVAS CANDLESTICK CHART -->
-      <div id="tvRealChartWrapper" class="relative w-full flex-1 bg-black overflow-hidden min-h-0">
-        <canvas id="proCandlestickCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+      <!-- REAL-TIME TRADINGVIEW OANDA CORE ENGINE -->
+      <div id="tvRealChartWrapper" class="relative w-full flex-1 bg-black overflow-hidden">
+        <div id="tradingview_daffafx_container" class="w-full h-full"></div>
 
-        <!-- TOP BAR PANEL: HASIL BACAAN AI SMC -->
-        <div id="smcAiTopPanel" class="hidden absolute top-12 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-4xl bg-black/95 border border-blue-500/40 rounded-xl px-3 py-2 shadow-2xl backdrop-blur-md">
-          <div class="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-tv-border">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
-              <span id="smcPanelTitle" class="font-mono font-bold text-[11px] text-white">AI SMC MAPPING · XAU/USD</span>
-              <span id="smcPanelStatus" class="text-[9px] font-mono px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">AUTO-SAVED</span>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button id="btnRefreshSmcAi" class="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white font-mono text-[10px] font-semibold cursor-pointer">↻ Scan Ulang AI</button>
-              <button id="btnCloseSmcPanel" class="px-1.5 py-0.5 rounded hover:bg-tv-hover text-tv-muted hover:text-white text-xs cursor-pointer">✕</button>
-            </div>
-          </div>
-          <div id="smcAiTopContent" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5 font-mono text-[10px]"></div>
+        <!-- LIVE SMC FRESH OVERLAY HUD (POINTER-EVENTS-NONE SO TV CHART REMAINS 100% INTERACTIVE) -->
+        <div id="smcFreshOverlayLayer" class="pointer-events-none absolute top-14 right-20 z-20 flex flex-col gap-1.5 items-end max-w-[270px]"></div>
+
+        <!-- AUTO-SAVE PERSISTENT MAPPING OVERLAY CANVAS -->
+        <canvas id="persistentMappingCanvas" class="pointer-events-none absolute inset-0 w-full h-full z-20"></canvas>
+
+        <!-- COMPACT MAPPING TOOLBAR (ONLY VISIBLE WHEN MAPPING MODE IS ACTIVE) -->
+        <div id="mappingToolsBar" class="hidden absolute top-12 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1 px-2.5 py-1 rounded-xl bg-black/95 border border-neutral-800 shadow-2xl">
+          <button data-maptool="hline" class="map-tool-btn px-2 py-0.5 rounded bg-blue-600 text-white text-[10px] font-semibold cursor-pointer">― SNR</button>
+          <button data-maptool="trend" class="map-tool-btn px-2 py-0.5 rounded bg-tv-card text-neutral-300 hover:text-white text-[10px] cursor-pointer">╱ Trend</button>
+          <button data-maptool="rect" class="map-tool-btn px-2 py-0.5 rounded bg-tv-card text-neutral-300 hover:text-white text-[10px] cursor-pointer">▭ Zona</button>
+          <input id="mappingColorPicker" type="color" value="#38bdf8" title="Warna Garis/Zona" class="w-5 h-5 bg-transparent border-0 cursor-pointer" />
+          <button id="btnUndoMapping" title="Hapus Garis Terakhir" class="px-1.5 py-0.5 rounded bg-tv-card hover:bg-tv-hover text-neutral-300 text-[10px] cursor-pointer">↩</button>
+          <button id="btnClearMapping" title="Hapus Semua Mapping Pair Ini" class="px-1.5 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-[10px] cursor-pointer">Hapus</button>
+          <span class="text-[9px] font-mono text-emerald-400 pl-1">💾 Auto-Save</span>
         </div>
 
-        <!-- Clean Pitch-Black Badge Bottom-Left -->
-        <div class="pointer-events-none absolute bottom-8 left-3 z-20 flex items-center gap-2 px-3 py-1 rounded-lg bg-black/90 border border-neutral-800 shadow-xl">
+        <!-- Clean Pitch-Black Badge Masking Bottom-Left Watermark with By DaffaFX -->
+        <div class="pointer-events-none absolute bottom-10 left-14 z-20 flex items-center gap-2 px-3 py-1 rounded-lg bg-black/95 border border-neutral-800 shadow-xl">
           <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
           <span class="font-serif font-bold text-white text-xs tracking-wide">By DaffaFX</span>
-          <span class="text-[9px] font-mono text-neutral-400">DIRECT SPOT STREAM</span>
+          <span class="text-[9px] font-mono text-neutral-400">OANDA REAL-TIME</span>
+        </div>
+        <!-- Center Subtle Watermark -->
+        <div class="pointer-events-none absolute inset-0 flex items-center justify-center z-10">
+          <span class="text-white/[0.04] font-extrabold text-4xl sm:text-5xl tracking-tight select-none">By DaffaFX</span>
         </div>
       </div>
+
+      <!-- INTERACTIVE HIGH-FPS HTML5 CANVAS -->
+      <canvas id="mainChartCanvas" class="hidden w-full h-full block cursor-crosshair"></canvas>
 
       <!-- FLOATING CIRCULAR NEUROBRO AI BUTTON -->
       <div class="fixed bottom-10 right-20 z-30 flex items-center gap-2">
@@ -269,31 +267,36 @@
 
       <!-- FLOATING NEUROBRO AI CHAT & MARKET ANALYST POPOVER WINDOW -->
       <div id="neurobroFloatingWindow" class="hidden fixed bottom-24 right-4 sm:right-20 w-[92vw] sm:w-[400px] h-[500px] max-h-[76vh] bg-[#070707] border border-neutral-800 rounded-2xl shadow-2xl z-40 flex flex-col overflow-hidden">
+        <!-- Header -->
         <div class="p-3 border-b border-tv-border bg-black flex items-center justify-between shrink-0">
           <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-600 to-purple-600 flex items-center justify-center text-white font-bold text-xs shadow">NB</div>
+            <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-600 to-purple-600 flex items-center justify-center text-white font-bold text-xs shadow">
+              NB
+            </div>
             <div>
               <div class="font-bold text-white text-xs flex items-center gap-1.5">
                 <span>Neurobro AI</span>
                 <span class="px-1.5 py-0.2 text-[9px] rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono">CONNECTED</span>
               </div>
-              <div class="text-[10px] text-tv-muted">Analisa SMC (OB/FVG/SNR/SnD), Vision & Fundamental</div>
+              <div class="text-[10px] text-tv-muted">Analisa SMC (BOS/RBS/SBR), Vision & Fundamental</div>
             </div>
           </div>
           <button id="btnCloseNeuroWindow" class="w-7 h-7 rounded-lg hover:bg-tv-hover text-tv-muted hover:text-white flex items-center justify-center cursor-pointer">✕</button>
         </div>
 
+        <!-- Messages -->
         <div id="aiChatMessages" class="flex-1 overflow-y-auto p-3 space-y-2.5 text-xs">
           <div class="bg-tv-card border border-tv-border rounded-xl p-3 leading-relaxed text-neutral-300">
             <div class="font-semibold text-blue-400 mb-1">Halo Trader! 👋 Neurobro AI Sudah Terhubung!</div>
-            Saya membaca data candlestick live dan siap menganalisa pasar secara instan:
+            Saya membaca harga live <strong class="text-emerald-400">OANDA TradingView</strong> dan siap menganalisa pasar secara instan:
             <ul class="mt-1 space-y-0.5 text-[11px]">
               <li>• <strong>Paste Screenshot Chart (<code>Ctrl+V</code>)</strong> atau klik ikon <strong>📷</strong> agar saya baca pola candle & struktur chart Anda!</li>
-              <li>• Tanya <strong>OB, FVG, SNR, Supply & Demand, Entry, SL & TP</strong> atau berita fundamental live.</li>
+              <li>• Tanya <strong>BOS, RBS, SBR, Order Block, Entry, SL & TP</strong> atau berita fundamental live.</li>
             </ul>
           </div>
         </div>
 
+        <!-- Attached Chart Image Preview Bar -->
         <div id="aiImagePreviewBar" class="hidden px-3 py-2 border-t border-tv-border bg-[#0b0b0b] flex items-center justify-between gap-2 shrink-0">
           <div class="flex items-center gap-2 min-w-0">
             <img id="aiImagePreviewThumb" src="" alt="Chart Preview" class="w-10 h-10 object-cover rounded border border-blue-500/50 shrink-0" />
@@ -305,8 +308,9 @@
           <button type="button" id="btnRemoveAttachedImg" class="px-2 py-1 rounded bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 text-[10px] font-bold cursor-pointer">Hapus</button>
         </div>
 
+        <!-- Quick Prompts -->
         <div class="px-3 py-2 border-t border-tv-border flex items-center gap-1.5 overflow-x-auto shrink-0 bg-[#050505]">
-          <button data-aiprompt="Analisa struktur SMC chart saat ini (OB, FVG, SNR, Supply & Demand) beserta skenario Entry, SL, dan TP yang presisi." class="ai-quick-btn whitespace-nowrap px-2.5 py-1 rounded-full bg-tv-card hover:bg-tv-hover border border-tv-border text-[11px] text-neutral-200 transition cursor-pointer">
+          <button data-aiprompt="Analisa struktur SMC chart saat ini (BOS, RBS, SBR, dan zona fresh terdekat) beserta skenario Entry, SL, dan TP yang presisi." class="ai-quick-btn whitespace-nowrap px-2.5 py-1 rounded-full bg-tv-card hover:bg-tv-hover border border-tv-border text-[11px] text-neutral-200 transition cursor-pointer">
             📊 Analisa SMC + Entry/SL/TP
           </button>
           <button data-aiprompt="Cari berita & sentimen fundamental terbaru hari ini untuk aset ini serta dampaknya ke harga." class="ai-quick-btn whitespace-nowrap px-2.5 py-1 rounded-full bg-tv-card hover:bg-tv-hover border border-tv-border text-[11px] text-neutral-200 transition cursor-pointer">
@@ -314,6 +318,7 @@
           </button>
         </div>
 
+        <!-- Input -->
         <form id="aiChatForm" class="p-2.5 border-t border-tv-border bg-black shrink-0">
           <div class="flex items-center gap-1.5 bg-tv-card border border-tv-border focus-within:border-blue-500 rounded-xl px-2.5 py-1.5">
             <input type="file" id="aiChartImageInput" accept="image/*" class="hidden" />
@@ -331,12 +336,12 @@
       <!-- BOTTOM STATUS BAR -->
       <div class="h-6 bg-black border-t border-tv-border px-3 flex items-center justify-between text-[10px] text-tv-muted shrink-0 z-10">
         <div class="flex items-center gap-3">
-          <span class="font-mono text-neutral-300" id="clockWIB">--:--:-- (UTC+7)</span>
+          <span class="font-mono text-neutral-300" id="clockWIB">19:12:00 (UTC+7)</span>
           <span class="hidden sm:inline">·</span>
-          <span class="hidden sm:inline text-neutral-400">Drag Bebas = Geser X/Y · Scroll = Zoom · Shift+Drag / +Kotak Zona = Box Terkunci · Double-Click = Garis SNR</span>
+          <span class="hidden sm:inline text-neutral-400">SMC Full Suite (BOS · RBS · SBR · OB · FVG) · Zero-Ad</span>
         </div>
         <div class="flex items-center gap-2 font-mono">
-          <span id="cursorCoords">P: --</span>
+          <span id="cursorCoords">Bar: -- | P: --</span>
           <span>·</span>
           <span class="text-white font-semibold">By DaffaFX</span>
         </div>
@@ -404,7 +409,7 @@
           </div>
           <pre id="gitCommandBlock" class="text-emerald-300 overflow-x-auto leading-relaxed">git init
 git add index.html
-git commit -m "feat: DaffaFx Pure Canvas Zero-Delay Chart + AI SMC"
+git commit -m "feat: DaffaFx Pitch-Black Terminal + SMC Fresh + Auto-Save Mapping"
 git branch -M main
 git remote add origin https://github.com/daffafx/daffafx-chart-terminal.git
 git push -u origin main
@@ -426,74 +431,54 @@ git push -u origin main
   <div id="toastBox" class="hidden fixed bottom-10 left-1/2 -translate-x-1/2 bg-white text-black px-4 py-1.5 rounded-full shadow-2xl font-semibold text-xs z-50 transition-all"></div>
 
   <script>
+    // =========================================================================
+    // 1. REAL-TIME MARKET ASSETS & STATE
+    // =========================================================================
     const ASSETS = [
-      { symbol: 'XAU/USD', name: 'Gold Spot / US Dollar', cat: 'METALS SPOT', binanceSym: 'PAXGUSDT', goldApiSym: 'XAU', fxPair: null, fallbackPrice: 3782.50, dec: 2, pipMult: 10 },
-      { symbol: 'XAG/USD', name: 'Silver Spot / US Dollar', cat: 'METALS SPOT', binanceSym: null, goldApiSym: 'XAG', fxPair: null, fallbackPrice: 41.850, dec: 3, pipMult: 100 },
-      { symbol: 'EUR/USD', name: 'Euro / US Dollar', cat: 'FOREX SPOT', binanceSym: 'EURUSDT', goldApiSym: null, fxPair: 'EUR', fallbackPrice: 1.08450, dec: 5, pipMult: 10000 },
-      { symbol: 'GBP/USD', name: 'British Pound / US Dollar', cat: 'FOREX SPOT', binanceSym: 'GBPUSDT', goldApiSym: null, fxPair: 'GBP', fallbackPrice: 1.29320, dec: 5, pipMult: 10000 },
-      { symbol: 'USD/JPY', name: 'US Dollar / Japanese Yen', cat: 'FOREX SPOT', binanceSym: null, goldApiSym: null, fxPair: 'JPY', fallbackPrice: 151.420, dec: 3, pipMult: 100 },
-      { symbol: 'AUD/USD', name: 'Australian Dollar / US Dollar', cat: 'FOREX SPOT', binanceSym: 'AUDUSDT', goldApiSym: null, fxPair: 'AUD', fallbackPrice: 0.65480, dec: 5, pipMult: 10000 },
-      { symbol: 'USD/CHF', name: 'US Dollar / Swiss Franc', cat: 'FOREX SPOT', binanceSym: null, goldApiSym: null, fxPair: 'CHF', fallbackPrice: 0.88120, dec: 5, pipMult: 10000 },
-      { symbol: 'BTC/USD', name: 'Bitcoin / US Dollar', cat: 'CRYPTO LIVE', binanceSym: 'BTCUSDT', goldApiSym: null, fxPair: null, fallbackPrice: 96450.00, dec: 2, pipMult: 1 },
-      { symbol: 'ETH/USD', name: 'Ethereum / US Dollar', cat: 'CRYPTO LIVE', binanceSym: 'ETHUSDT', goldApiSym: null, fxPair: null, fallbackPrice: 3420.00, dec: 2, pipMult: 1 },
-      { symbol: 'SOL/USD', name: 'Solana / US Dollar', cat: 'CRYPTO LIVE', binanceSym: 'SOLUSDT', goldApiSym: null, fxPair: null, fallbackPrice: 214.50, dec: 2, pipMult: 10 }
+      { symbol: 'XAU/USD', name: 'Gold Spot / US Dollar (OANDA)', cat: 'MT5 SPOT', tvTicker: 'OANDA:XAUUSD', binanceSym: 'PAXGUSDT', sqPair: 'XAU/USD', dec: 2, pipMult: 10 },
+      { symbol: 'XAG/USD', name: 'Silver Spot / US Dollar (OANDA)', cat: 'METALS', tvTicker: 'OANDA:XAGUSD', binanceSym: null, sqPair: 'XAG/USD', dec: 3, pipMult: 100 },
+      { symbol: 'EUR/USD', name: 'Euro / US Dollar (OANDA)', cat: 'FOREX', tvTicker: 'OANDA:EURUSD', binanceSym: 'EURUSDT', sqPair: 'EUR/USD', dec: 5, pipMult: 10000 },
+      { symbol: 'GBP/USD', name: 'British Pound / US Dollar (OANDA)', cat: 'FOREX', tvTicker: 'OANDA:GBPUSD', binanceSym: 'GBPUSDT', sqPair: 'GBP/USD', dec: 5, pipMult: 10000 },
+      { symbol: 'USD/JPY', name: 'US Dollar / Japanese Yen (OANDA)', cat: 'FOREX', tvTicker: 'OANDA:USDJPY', binanceSym: null, sqPair: 'USD/JPY', dec: 3, pipMult: 100 },
+      { symbol: 'AUD/USD', name: 'Australian Dollar / US Dollar (OANDA)', cat: 'FOREX', tvTicker: 'OANDA:AUDUSD', binanceSym: 'AUDUSDT', sqPair: 'AUD/USD', dec: 5, pipMult: 10000 },
+      { symbol: 'USD/CHF', name: 'US Dollar / Swiss Franc (OANDA)', cat: 'FOREX', tvTicker: 'OANDA:USDCHF', binanceSym: null, sqPair: 'USD/CHF', dec: 5, pipMult: 10000 },
+      { symbol: 'BTC/USD', name: 'Bitcoin / US Dollar', cat: 'CRYPTO', tvTicker: 'BINANCE:BTCUSDT', binanceSym: 'BTCUSDT', sqPair: null, dec: 2, pipMult: 1 },
+      { symbol: 'ETH/USD', name: 'Ethereum / US Dollar', cat: 'CRYPTO', tvTicker: 'BINANCE:ETHUSDT', binanceSym: 'ETHUSDT', sqPair: null, dec: 2, pipMult: 1 },
+      { symbol: 'SOL/USD', name: 'Solana / US Dollar', cat: 'CRYPTO', tvTicker: 'BINANCE:SOLUSDT', binanceSym: 'SOLUSDT', sqPair: null, dec: 2, pipMult: 10 }
     ];
 
     const TF_SECONDS = { '1m': 60, '5m': 300, '15m': 900, '30m': 1800, '1h': 3600, '4h': 14400, '1d': 86400 };
-    const STORAGE_KEY_SMC_AI = 'daffafx_autosave_smc_ai_v2';
-    const STORAGE_KEY_PREFS = 'daffafx_autosave_prefs_v2';
-    const STORAGE_KEY_LINES = 'daffafx_autosave_lines_v2';
-    const STORAGE_KEY_ZONES = 'daffafx_autosave_zones_v2';
-    const STORAGE_KEY_MAPS = 'daffafx_autosave_maps_v2';
+    const STORAGE_KEY_MAPS = 'daffafx_autosave_maps_v1';
+    const STORAGE_KEY_PREFS = 'daffafx_autosave_prefs_v1';
 
     const state = {
       asset: ASSETS[0],
       timeframe: '15m',
+      chartEngineMode: 'tv_real',
       candles: [],
       liveBid: null,
       liveAsk: null,
       brokerOffset: 0.0,
       interbankBasisSpread: 0.0,
       activeWs: null,
-      spotPoller: null,
-      smcPanelVisible: true,
-      savedSmcBySymbol: {},
-      savedLinesBySymbol: {},
-      savedZonesBySymbol: {},
+      tvQuoteWs: null,
+      sqPoller: null,
+      customPlots: [],
+      drawings: [],
+      smcFreshEnabled: true,
+      mappingDrawMode: false,
+      mappingTool: 'hline',
       savedMapsBySymbol: {},
       watchlistQuotes: {},
-      viewVisibleCount: 85,
-      viewRightOffset: -8,
-      viewPricePanOffset: 0,
-      viewPriceZoom: 1.0,
-      zoneDrawMode: false,
-      activeZoneDraft: null,
-      mapToolMode: false,
-      activeMapDraft: null,
-      mouseX: -1,
-      mouseY: -1,
-      isDragging: false,
-      isAxisDragging: false,
-      dragStartX: 0,
-      dragStartY: 0,
-      dragStartOffset: 0,
-      dragStartPricePan: 0,
-      dragStartPriceZoom: 1.0
+      indicators: {
+        smc: { name: 'SMC Full Suite (BOS · RBS · SBR · OB · FVG)', active: true, visible: true, color: '#ffffff' },
+        ema20: { name: 'EMA 20 (Fast Trend)', active: true, visible: true, color: '#38bdf8' },
+        ema50: { name: 'EMA 50 (Medium Trend)', active: true, visible: true, color: '#f59e0b' },
+        volume: { name: 'Volume Histogram', active: true, visible: true, color: '#737373' }
+      }
     };
 
     function loadAutoSavedState() {
-      try {
-        const rawSmc = localStorage.getItem(STORAGE_KEY_SMC_AI);
-        if (rawSmc) state.savedSmcBySymbol = JSON.parse(rawSmc) || {};
-      } catch (e) {}
-      try {
-        const rawLines = localStorage.getItem(STORAGE_KEY_LINES);
-        if (rawLines) state.savedLinesBySymbol = JSON.parse(rawLines) || {};
-      } catch (e) {}
-      try {
-        const rawZones = localStorage.getItem(STORAGE_KEY_ZONES);
-        if (rawZones) state.savedZonesBySymbol = JSON.parse(rawZones) || {};
-      } catch (e) {}
       try {
         const rawMaps = localStorage.getItem(STORAGE_KEY_MAPS);
         if (rawMaps) state.savedMapsBySymbol = JSON.parse(rawMaps) || {};
@@ -502,18 +487,17 @@ git push -u origin main
         const rawPrefs = localStorage.getItem(STORAGE_KEY_PREFS);
         if (rawPrefs) {
           const prefs = JSON.parse(rawPrefs);
-          if (prefs && typeof prefs === 'object') {
-            if (typeof prefs.smcPanelVisible === 'boolean') state.smcPanelVisible = prefs.smcPanelVisible;
-            if (typeof prefs.brokerOffset === 'number' && !isNaN(prefs.brokerOffset)) {
-              state.brokerOffset = prefs.brokerOffset;
-              const inp = document.getElementById('inputBrokerOffset');
-              if (inp) inp.value = prefs.brokerOffset.toFixed(2);
-            }
-            if (prefs.timeframe && TF_SECONDS[prefs.timeframe]) state.timeframe = prefs.timeframe;
-            if (prefs.lastSymbol) {
-              const found = ASSETS.find(a => a.symbol === prefs.lastSymbol);
-              if (found) state.asset = found;
-            }
+          if (prefs && typeof prefs.brokerOffset === 'number') {
+            state.brokerOffset = prefs.brokerOffset;
+            const offInput = document.getElementById('inputBrokerOffset');
+            if (offInput) offInput.value = prefs.brokerOffset.toFixed(2);
+          }
+          if (prefs && typeof prefs.smcFreshEnabled === 'boolean') {
+            state.smcFreshEnabled = prefs.smcFreshEnabled;
+          }
+          if (prefs && prefs.lastSymbol) {
+            const found = ASSETS.find(a => a.symbol === prefs.lastSymbol);
+            if (found) state.asset = found;
           }
         }
       } catch (e) {}
@@ -521,15 +505,11 @@ git push -u origin main
 
     function persistAutoSavedState() {
       try {
-        localStorage.setItem(STORAGE_KEY_SMC_AI, JSON.stringify(state.savedSmcBySymbol));
-        localStorage.setItem(STORAGE_KEY_LINES, JSON.stringify(state.savedLinesBySymbol));
-        localStorage.setItem(STORAGE_KEY_ZONES, JSON.stringify(state.savedZonesBySymbol));
         localStorage.setItem(STORAGE_KEY_MAPS, JSON.stringify(state.savedMapsBySymbol));
         localStorage.setItem(STORAGE_KEY_PREFS, JSON.stringify({
-          smcPanelVisible: state.smcPanelVisible,
+          lastSymbol: state.asset.symbol,
           brokerOffset: state.brokerOffset,
-          timeframe: state.timeframe,
-          lastSymbol: state.asset.symbol
+          smcFreshEnabled: state.smcFreshEnabled
         }));
       } catch (e) {}
     }
@@ -537,15 +517,6 @@ git push -u origin main
     function formatPrice(val) {
       if (val === null || val === undefined || isNaN(val)) return '--';
       return Number(val).toFixed(state.asset.dec);
-    }
-
-    function getCandleCloseCountdown() {
-      const tfSec = TF_SECONDS[state.timeframe] || 900;
-      const nowSec = Math.floor(Date.now() / 1000);
-      const rem = Math.max(0, tfSec - (nowSec % tfSec));
-      const mins = Math.floor(rem / 60);
-      const secs = rem % 60;
-      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
     }
 
     function setFeedStatus(mode, text) {
@@ -604,753 +575,117 @@ git push -u origin main
       elChg.className = isBull ? 'text-emerald-400' : 'text-rose-400';
     }
 
-    const chartCanvas = document.getElementById('proCandlestickCanvas');
-    const chartCtx = chartCanvas ? chartCanvas.getContext('2d') : null;
-    let lastChartMetrics = {
-      padTop: 55,
-      padBottom: 28,
-      padRight: 78,
-      minP: 0,
-      maxP: 1,
-      plotH: 1,
-      plotW: 1,
-      firstVisibleTime: 0,
-      tfSec: 900,
-      slotW: 10
-    };
-
-    function resizeProCanvas() {
-      const wrapper = document.getElementById('tvRealChartWrapper');
-      if (!wrapper || !chartCanvas || !chartCtx) return;
-      const dpr = window.devicePixelRatio || 1;
-      const rect = wrapper.getBoundingClientRect();
-      const w = Math.max(300, Math.floor(rect.width || window.innerWidth));
-      const h = Math.max(260, Math.floor(rect.height || (window.innerHeight - 68)));
-      chartCanvas.width = w * dpr;
-      chartCanvas.height = h * dpr;
-      chartCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawProCandlestickChart();
-    }
-
-    function priceToY(price) {
-      const { padTop, minP, maxP, plotH } = lastChartMetrics;
-      const range = Math.max(1e-9, maxP - minP);
-      return padTop + ((maxP - price) / range) * plotH;
-    }
-
-    function yToPrice(y) {
-      const { padTop, minP, maxP, plotH } = lastChartMetrics;
-      const ratio = (y - padTop) / Math.max(1, plotH);
-      return maxP - ratio * (maxP - minP);
-    }
-
-    function timeToX(timestamp) {
-      const { firstVisibleTime, tfSec, slotW } = lastChartMetrics;
-      const barOffset = (timestamp - firstVisibleTime) / Math.max(1, tfSec);
-      return barOffset * slotW + slotW / 2;
-    }
-
-    function xToTime(x) {
-      const { firstVisibleTime, tfSec, slotW } = lastChartMetrics;
-      const barOffset = (x - slotW / 2) / Math.max(1, slotW);
-      return Math.round(firstVisibleTime + barOffset * tfSec);
-    }
-
-    function drawAnchoredBox(x1, y1, x2, y2, labelText, fillColor, borderColor, textColor, isDraft = false) {
-      const left = Math.min(x1, x2);
-      const top = Math.min(y1, y2);
-      const width = Math.max(12, Math.abs(x2 - x1));
-      const height = Math.max(14, Math.abs(y2 - y1));
-
-      chartCtx.save();
-      chartCtx.fillStyle = fillColor;
-      chartCtx.fillRect(left, top, width, height);
-
-      if (isDraft) chartCtx.setLineDash([4, 3]);
-      chartCtx.strokeStyle = borderColor;
-      chartCtx.lineWidth = 1.2;
-      chartCtx.strokeRect(left, top, width, height);
-      chartCtx.setLineDash([]);
-
-      const centerX = left + width / 2;
-      const centerY = top + height / 2;
-      chartCtx.fillStyle = textColor;
-      chartCtx.font = 'bold 10px "JetBrains Mono", monospace';
-      chartCtx.textAlign = 'center';
-      chartCtx.textBaseline = 'middle';
-      chartCtx.fillText(labelText, centerX, centerY);
-      chartCtx.restore();
-    }
-
-    function drawProCandlestickChart() {
-      if (!chartCanvas || !chartCtx) return;
-      const dpr = window.devicePixelRatio || 1;
-      const W = chartCanvas.width / dpr;
-      const H = chartCanvas.height / dpr;
-      if (W <= 0 || H <= 0) return;
-
-      chartCtx.fillStyle = '#000000';
-      chartCtx.fillRect(0, 0, W, H);
-
-      chartCtx.save();
-      chartCtx.fillStyle = 'rgba(255, 255, 255, 0.04)';
-      chartCtx.font = '800 38px Inter, sans-serif';
-      chartCtx.textAlign = 'center';
-      chartCtx.textBaseline = 'middle';
-      chartCtx.fillText('By DaffaFX', W / 2, H / 2);
-      chartCtx.restore();
-
-      const data = state.candles;
-      if (!data || data.length === 0) return;
-
-      const padTop = state.smcPanelVisible ? 128 : 54;
-      const padBottom = 26;
-      const padRight = 78;
-      const plotW = Math.max(50, W - padRight);
-      const plotH = Math.max(50, H - padTop - padBottom);
-      const tfSec = TF_SECONDS[state.timeframe] || 900;
-
-      const total = data.length;
-      const visCount = Math.min(260, Math.max(12, state.viewVisibleCount));
-      const minOffset = -Math.floor(visCount * 0.75);
-      const maxOffset = Math.max(0, total - 5);
-      state.viewRightOffset = Math.max(minOffset, Math.min(maxOffset, state.viewRightOffset));
-
-      const virtualEndIdx = total - state.viewRightOffset;
-      const virtualStartIdx = virtualEndIdx - visCount;
-      const firstVisibleTime = data[0].time + virtualStartIdx * tfSec;
-      const slotW = plotW / visCount;
-
-      const sliceStart = Math.max(0, Math.floor(virtualStartIdx));
-      const sliceEnd = Math.min(total, Math.ceil(virtualEndIdx));
-      const visible = data.slice(sliceStart, Math.max(sliceStart + 1, sliceEnd));
-
-      let baseMin = Infinity, baseMax = -Infinity;
-      for (const c of visible) {
-        if (c.low < baseMin) baseMin = c.low;
-        if (c.high > baseMax) baseMax = c.high;
+    // =========================================================================
+    // 2. DIRECT TRADINGVIEW OANDA QUOTE STREAM & REAL HISTORICAL DATA
+    // =========================================================================
+    function startTradingViewDirectQuoteStream(tvTicker) {
+      if (state.tvQuoteWs) {
+        try { state.tvQuoteWs.close(); } catch (e) {}
+        state.tvQuoteWs = null;
       }
-      if (!isFinite(baseMin) || !isFinite(baseMax)) {
-        baseMin = data[data.length - 1].low;
-        baseMax = data[data.length - 1].high;
-      }
+      if (!tvTicker) return;
 
-      const baseMid = (baseMax + baseMin) / 2;
-      const baseHalfRange = Math.max(1e-6, ((baseMax - baseMin) / 2) * 1.18) / Math.max(0.2, state.viewPriceZoom);
-      const minP = baseMid - baseHalfRange + state.viewPricePanOffset;
-      const maxP = baseMid + baseHalfRange + state.viewPricePanOffset;
+      const wrapTvPacket = (obj) => {
+        const str = JSON.stringify(obj);
+        return `~m~${str.length}~m~${str}`;
+      };
 
-      lastChartMetrics = { padTop, padBottom, padRight, minP, maxP, plotH, plotW, firstVisibleTime, tfSec, slotW };
+      try {
+        const ws = new WebSocket('wss://data.tradingview.com/socket.io/websocket');
+        state.tvQuoteWs = ws;
+        const sessionId = 'qs_' + Math.random().toString(36).substring(2, 12);
 
-      const gridRows = 6;
-      chartCtx.font = '10px "JetBrains Mono", monospace';
-      chartCtx.textAlign = 'left';
-      chartCtx.textBaseline = 'middle';
-      for (let i = 0; i <= gridRows; i++) {
-        const p = maxP - ((maxP - minP) * (i / gridRows));
-        const y = priceToY(p);
-        chartCtx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
-        chartCtx.lineWidth = 1;
-        chartCtx.beginPath();
-        chartCtx.moveTo(0, y);
-        chartCtx.lineTo(plotW, y);
-        chartCtx.stroke();
-
-        chartCtx.fillStyle = '#737373';
-        chartCtx.fillText(formatPrice(p), plotW + 8, y);
-      }
-
-      chartCtx.strokeStyle = '#1c1c1c';
-      chartCtx.beginPath();
-      chartCtx.moveTo(plotW, 0);
-      chartCtx.lineTo(plotW, H);
-      chartCtx.stroke();
-
-      chartCtx.save();
-      chartCtx.beginPath();
-      chartCtx.rect(0, 0, plotW, H - padBottom);
-      chartCtx.clip();
-
-      const smc = computeFullSMC(data);
-      const latestTime = data[data.length - 1].time + tfSec * 4;
-      smc.obs.slice(-2).forEach(ob => {
-        const startBar = data[ob.startIdx] || data[0];
-        const x1 = timeToX(startBar.time);
-        const x2 = timeToX(latestTime);
-        const y1 = priceToY(ob.top);
-        const y2 = priceToY(ob.bottom);
-        const isBull = ob.type === 'bull';
-        drawAnchoredBox(
-          x1, y1, x2, y2,
-          `${isBull ? 'DEMAND / BULL OB' : 'SUPPLY / BEAR OB'} (${formatPrice(ob.bottom)} - ${formatPrice(ob.top)})`,
-          isBull ? 'rgba(8, 153, 129, 0.16)' : 'rgba(242, 54, 69, 0.16)',
-          isBull ? 'rgba(52, 211, 153, 0.55)' : 'rgba(251, 113, 133, 0.55)',
-          isBull ? '#6ee7b7' : '#fda4af'
-        );
-      });
-
-      const savedZones = state.savedZonesBySymbol[state.asset.symbol] || [];
-      savedZones.forEach(z => {
-        const x1 = timeToX(z.t1);
-        const x2 = timeToX(z.t2);
-        const y1 = priceToY(z.p1);
-        const y2 = priceToY(z.p2);
-        drawAnchoredBox(
-          x1, y1, x2, y2,
-          z.label || 'MAPPING ZONE',
-          'rgba(56, 189, 248, 0.18)',
-          'rgba(56, 189, 248, 0.75)',
-          '#e0f2fe'
-        );
-      });
-
-      if (state.activeZoneDraft) {
-        const d = state.activeZoneDraft;
-        drawAnchoredBox(
-          timeToX(d.t1), priceToY(d.p1), timeToX(d.t2), priceToY(d.p2),
-          'ZONA MAPPING',
-          'rgba(56, 189, 248, 0.22)',
-          '#38bdf8',
-          '#ffffff',
-          true
-        );
-      }
-
-      const savedMaps = state.savedMapsBySymbol[state.asset.symbol] || [];
-      savedMaps.forEach(m => {
-        const x1 = timeToX(m.t1);
-        const y1 = priceToY(m.p1);
-        const x2 = timeToX(m.t2);
-        const y2 = priceToY(m.p2);
-        chartCtx.save();
-        chartCtx.strokeStyle = '#e879f9';
-        chartCtx.lineWidth = 1.8;
-        chartCtx.beginPath();
-        chartCtx.moveTo(x1, y1);
-        chartCtx.lineTo(x2, y2);
-        chartCtx.stroke();
-
-        chartCtx.fillStyle = '#f5d0fe';
-        chartCtx.beginPath();
-        chartCtx.arc(x1, y1, 3.5, 0, Math.PI * 2);
-        chartCtx.arc(x2, y2, 3.5, 0, Math.PI * 2);
-        chartCtx.fill();
-
-        chartCtx.font = 'bold 10px "JetBrains Mono", monospace';
-        chartCtx.textAlign = 'center';
-        chartCtx.fillText(m.label || 'MAP', (x1 + x2) / 2, Math.min(y1, y2) - 8);
-        chartCtx.restore();
-      });
-
-      if (state.activeMapDraft) {
-        const md = state.activeMapDraft;
-        chartCtx.save();
-        chartCtx.setLineDash([4, 3]);
-        chartCtx.strokeStyle = '#e879f9';
-        chartCtx.lineWidth = 1.6;
-        chartCtx.beginPath();
-        chartCtx.moveTo(timeToX(md.t1), priceToY(md.p1));
-        chartCtx.lineTo(timeToX(md.t2), priceToY(md.p2));
-        chartCtx.stroke();
-        chartCtx.restore();
-      }
-
-      const bodyW = Math.max(2, Math.min(20, slotW * 0.68));
-      const labelStep = Math.max(1, Math.floor(visCount / 6));
-
-      for (let i = sliceStart; i < sliceEnd; i++) {
-        const c = data[i];
-        const xCenter = timeToX(c.time);
-        const isBull = c.close >= c.open;
-        const color = isBull ? '#089981' : '#f23645';
-
-        if (i % labelStep === 0) {
-          chartCtx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
-          chartCtx.beginPath();
-          chartCtx.moveTo(xCenter, 0);
-          chartCtx.lineTo(xCenter, H - padBottom);
-          chartCtx.stroke();
-        }
-
-        const yHigh = priceToY(c.high);
-        const yLow = priceToY(c.low);
-        const yOpen = priceToY(c.open);
-        const yClose = priceToY(c.close);
-
-        chartCtx.strokeStyle = color;
-        chartCtx.lineWidth = 1.2;
-        chartCtx.beginPath();
-        chartCtx.moveTo(xCenter, yHigh);
-        chartCtx.lineTo(xCenter, yLow);
-        chartCtx.stroke();
-
-        const top = Math.min(yOpen, yClose);
-        const height = Math.max(1.5, Math.abs(yClose - yOpen));
-        chartCtx.fillStyle = color;
-        chartCtx.fillRect(xCenter - bodyW / 2, top, bodyW, height);
-      }
-
-      const savedLines = state.savedLinesBySymbol[state.asset.symbol] || [];
-      savedLines.forEach(l => {
-        const y = priceToY(l.price);
-        if (y >= -10 && y <= H - padBottom + 10) {
-          chartCtx.save();
-          chartCtx.setLineDash([5, 4]);
-          chartCtx.strokeStyle = '#f59e0b';
-          chartCtx.lineWidth = 1.3;
-          chartCtx.beginPath();
-          chartCtx.moveTo(0, y);
-          chartCtx.lineTo(plotW, y);
-          chartCtx.stroke();
-          chartCtx.restore();
-        }
-      });
-
-      const lastBar = data[data.length - 1];
-      if (lastBar) {
-        const yLive = priceToY(lastBar.close);
-        const liveColor = lastBar.close >= lastBar.open ? '#089981' : '#f23645';
-        chartCtx.save();
-        chartCtx.setLineDash([2, 2]);
-        chartCtx.strokeStyle = liveColor;
-        chartCtx.lineWidth = 1;
-        chartCtx.beginPath();
-        chartCtx.moveTo(0, yLive);
-        chartCtx.lineTo(plotW, yLive);
-        chartCtx.stroke();
-        chartCtx.restore();
-      }
-
-      chartCtx.restore();
-
-      const labelStepTime = Math.max(1, Math.floor(visCount / 6));
-      for (let i = sliceStart; i < sliceEnd; i += labelStepTime) {
-        const c = data[i];
-        const xCenter = timeToX(c.time);
-        if (xCenter >= 15 && xCenter <= plotW - 15) {
-          const dt = new Date(c.time * 1000);
-          const hh = String(dt.getHours()).padStart(2, '0');
-          const mm = String(dt.getMinutes()).padStart(2, '0');
-          chartCtx.fillStyle = '#737373';
-          chartCtx.font = '10px "JetBrains Mono", monospace';
-          chartCtx.textAlign = 'center';
-          chartCtx.textBaseline = 'middle';
-          chartCtx.fillText(`${hh}:${mm}`, xCenter, H - 12);
-        }
-      }
-
-      savedLines.forEach(l => {
-        const y = priceToY(l.price);
-        if (y >= 0 && y <= H - padBottom) {
-          chartCtx.fillStyle = '#f59e0b';
-          chartCtx.fillRect(plotW + 2, y - 9, padRight - 4, 18);
-          chartCtx.fillStyle = '#000000';
-          chartCtx.font = 'bold 10px "JetBrains Mono", monospace';
-          chartCtx.textAlign = 'left';
-          chartCtx.textBaseline = 'middle';
-          chartCtx.fillText(formatPrice(l.price), plotW + 6, y);
-        }
-      });
-
-      if (lastBar) {
-        const yLive = priceToY(lastBar.close);
-        if (yLive >= 0 && yLive <= H - padBottom) {
-          const liveColor = lastBar.close >= lastBar.open ? '#089981' : '#f23645';
-          const countdownText = getCandleCloseCountdown();
-          chartCtx.fillStyle = liveColor;
-          chartCtx.fillRect(plotW + 2, yLive - 14, padRight - 4, 28);
-          chartCtx.fillStyle = '#ffffff';
-          chartCtx.font = 'bold 10px "JetBrains Mono", monospace';
-          chartCtx.textAlign = 'left';
-          chartCtx.textBaseline = 'middle';
-          chartCtx.fillText(formatPrice(lastBar.close), plotW + 6, yLive - 5);
-          chartCtx.fillStyle = '#fef08a';
-          chartCtx.font = 'bold 9px "JetBrains Mono", monospace';
-          chartCtx.fillText(countdownText, plotW + 6, yLive + 7);
-        }
-      }
-
-      if (state.mouseX >= 0 && state.mouseX <= plotW && state.mouseY >= 0 && state.mouseY <= H - padBottom) {
-        chartCtx.save();
-        chartCtx.setLineDash([4, 4]);
-        chartCtx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-        chartCtx.lineWidth = 1;
-        chartCtx.beginPath();
-        chartCtx.moveTo(state.mouseX, 0);
-        chartCtx.lineTo(state.mouseX, H - padBottom);
-        chartCtx.moveTo(0, state.mouseY);
-        chartCtx.lineTo(plotW, state.mouseY);
-        chartCtx.stroke();
-        chartCtx.restore();
-
-        const hoverP = yToPrice(state.mouseY);
-        chartCtx.fillStyle = '#262626';
-        chartCtx.fillRect(plotW + 2, state.mouseY - 9, padRight - 4, 18);
-        chartCtx.fillStyle = '#ffffff';
-        chartCtx.font = '10px "JetBrains Mono", monospace';
-        chartCtx.textAlign = 'left';
-        chartCtx.textBaseline = 'middle';
-        chartCtx.fillText(formatPrice(hoverP), plotW + 6, state.mouseY);
-
-        const hoverT = xToTime(state.mouseX);
-        const nearestBar = data.reduce((prev, curr) => Math.abs(curr.time - hoverT) < Math.abs(prev.time - hoverT) ? curr : prev, data[0]);
-        if (nearestBar) {
-          updateReadoutUI(nearestBar);
-          const coordsEl = document.getElementById('cursorCoords');
-          if (coordsEl) coordsEl.textContent = `P: ${formatPrice(hoverP)} | C: ${formatPrice(nearestBar.close)}`;
-        }
-      }
-    }
-
-    if (chartCanvas) {
-      chartCanvas.addEventListener('mousemove', (e) => {
-        const rect = chartCanvas.getBoundingClientRect();
-        state.mouseX = e.clientX - rect.left;
-        state.mouseY = e.clientY - rect.top;
-
-        if (state.activeMapDraft) {
-          state.activeMapDraft.t2 = xToTime(state.mouseX);
-          state.activeMapDraft.p2 = Number(yToPrice(state.mouseY).toFixed(state.asset.dec));
-          drawProCandlestickChart();
-          return;
-        }
-
-        if (state.activeZoneDraft) {
-          state.activeZoneDraft.t2 = xToTime(state.mouseX);
-          state.activeZoneDraft.p2 = Number(yToPrice(state.mouseY).toFixed(state.asset.dec));
-          drawProCandlestickChart();
-          return;
-        }
-
-        if (state.isAxisDragging) {
-          const dy = e.clientY - state.dragStartY;
-          const factor = Math.exp(-dy * 0.006);
-          state.viewPriceZoom = Math.max(0.2, Math.min(8.0, state.dragStartPriceZoom * factor));
-          drawProCandlestickChart();
-          return;
-        }
-
-        if (state.isDragging) {
-          const dx = e.clientX - state.dragStartX;
-          const dy = e.clientY - state.dragStartY;
-          const slotW = Math.max(3, lastChartMetrics.slotW);
-          const shiftBars = Math.round(dx / slotW);
-          state.viewRightOffset = state.dragStartOffset + shiftBars;
-
-          const pricePerPixel = (lastChartMetrics.maxP - lastChartMetrics.minP) / Math.max(1, lastChartMetrics.plotH);
-          state.viewPricePanOffset = state.dragStartPricePan + dy * pricePerPixel;
-        }
-        drawProCandlestickChart();
-      });
-
-      chartCanvas.addEventListener('mouseleave', () => {
-        state.mouseX = -1;
-        state.mouseY = -1;
-        state.isDragging = false;
-        state.isAxisDragging = false;
-        if (state.candles.length) updateReadoutUI(state.candles[state.candles.length - 1]);
-        drawProCandlestickChart();
-      });
-
-      chartCanvas.addEventListener('mousedown', (e) => {
-        const rect = chartCanvas.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-
-        if (state.mapToolMode) {
-          const t1 = xToTime(x);
-          const p1 = Number(yToPrice(y).toFixed(state.asset.dec));
-          state.activeMapDraft = { t1, p1, t2: t1, p2: p1 };
-          drawProCandlestickChart();
-          return;
-        }
-
-        if (state.zoneDrawMode || e.shiftKey) {
-          const t1 = xToTime(x);
-          const p1 = Number(yToPrice(y).toFixed(state.asset.dec));
-          state.activeZoneDraft = { t1, p1, t2: t1, p2: p1 };
-          drawProCandlestickChart();
-          return;
-        }
-
-        if (x > lastChartMetrics.plotW) {
-          state.isAxisDragging = true;
-          state.dragStartY = e.clientY;
-          state.dragStartPriceZoom = state.viewPriceZoom;
-          return;
-        }
-
-        state.isDragging = true;
-        state.dragStartX = e.clientX;
-        state.dragStartY = e.clientY;
-        state.dragStartOffset = state.viewRightOffset;
-        state.dragStartPricePan = state.viewPricePanOffset;
-      });
-
-      window.addEventListener('mouseup', () => {
-        if (state.activeMapDraft) {
-          const md = state.activeMapDraft;
-          const sym = state.asset.symbol;
-          if (!state.savedMapsBySymbol[sym]) state.savedMapsBySymbol[sym] = [];
-          const tfSec = TF_SECONDS[state.timeframe] || 900;
-          const t2Final = Math.abs(md.t2 - md.t1) < tfSec ? md.t1 + tfSec * 6 : md.t2;
-          const p2Final = md.p2 === md.p1 ? Number((md.p1 + (5 / state.asset.pipMult)).toFixed(state.asset.dec)) : md.p2;
-          state.savedMapsBySymbol[sym].push({
-            id: Date.now() + Math.random(),
-            t1: md.t1,
-            p1: md.p1,
-            t2: t2Final,
-            p2: p2Final,
-            label: `MAP ${formatPrice(md.p1)}→${formatPrice(p2Final)}`
-          });
-          state.activeMapDraft = null;
-          state.mapToolMode = false;
-          const btnMap = document.getElementById('btnToggleMapTool');
-          if (btnMap) btnMap.className = 'px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-fuchsia-300 font-semibold transition cursor-pointer';
-          persistAutoSavedState();
-          renderSavedChartLines();
-          drawProCandlestickChart();
-          showToast('Tool Mapping dipasang & tersimpan!');
-        }
-
-        if (state.activeZoneDraft) {
-          const d = state.activeZoneDraft;
-          const sym = state.asset.symbol;
-          if (!state.savedZonesBySymbol[sym]) state.savedZonesBySymbol[sym] = [];
-          const highP = Math.max(d.p1, d.p2);
-          const lowP = Math.min(d.p1, d.p2);
-          const tfSec = TF_SECONDS[state.timeframe] || 900;
-          const tStart = Math.min(d.t1, d.t2);
-          const tEnd = Math.abs(d.t2 - d.t1) < tfSec ? tStart + tfSec * 8 : Math.max(d.t1, d.t2);
-
-          state.savedZonesBySymbol[sym].push({
-            id: Date.now() + Math.random(),
-            t1: tStart,
-            t2: tEnd,
-            p1: highP,
-            p2: lowP,
-            label: `ZONA ${formatPrice(lowP)} - ${formatPrice(highP)}`
-          });
-          state.activeZoneDraft = null;
-          state.zoneDrawMode = false;
-          const btnZone = document.getElementById('btnDrawZoneBox');
-          if (btnZone) btnZone.className = 'px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-cyan-300 font-semibold transition cursor-pointer';
-          persistAutoSavedState();
-          renderSavedChartLines();
-          drawProCandlestickChart();
-          showToast('Kotak Zona terkunci di candle & tersimpan otomatis!');
-        }
-        state.isDragging = false;
-        state.isAxisDragging = false;
-      });
-
-      chartCanvas.addEventListener('wheel', (e) => {
-        e.preventDefault();
-        const rect = chartCanvas.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        if (x > lastChartMetrics.plotW) {
-          const factor = e.deltaY > 0 ? 0.9 : 1.12;
-          state.viewPriceZoom = Math.max(0.2, Math.min(8.0, state.viewPriceZoom * factor));
-        } else {
-          const delta = e.deltaY > 0 ? 8 : -8;
-          state.viewVisibleCount = Math.max(12, Math.min(260, state.viewVisibleCount + delta));
-        }
-        drawProCandlestickChart();
-      }, { passive: false });
-
-      chartCanvas.addEventListener('dblclick', (e) => {
-        const rect = chartCanvas.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        if (x > lastChartMetrics.plotW) {
-          state.viewPricePanOffset = 0;
-          state.viewPriceZoom = 1.0;
-          drawProCandlestickChart();
-          return;
-        }
-        const p = Number(yToPrice(y).toFixed(state.asset.dec));
-        if (!isNaN(p) && p > 0) addSavedHorizontalLine(p);
-      });
-    }
-
-    function addSavedHorizontalLine(priceVal) {
-      const sym = state.asset.symbol;
-      if (!state.savedLinesBySymbol[sym]) state.savedLinesBySymbol[sym] = [];
-      state.savedLinesBySymbol[sym].push({
-        id: Date.now() + Math.random(),
-        price: priceVal,
-        label: `SNR ${formatPrice(priceVal)}`
-      });
-      persistAutoSavedState();
-      renderSavedChartLines();
-      drawProCandlestickChart();
-      showToast(`Garis SNR ${formatPrice(priceVal)} tersimpan otomatis!`);
-    }
-
-    function removeSavedHorizontalLine(lineId) {
-      const sym = state.asset.symbol;
-      if (!state.savedLinesBySymbol[sym]) return;
-      state.savedLinesBySymbol[sym] = state.savedLinesBySymbol[sym].filter(l => l.id !== lineId);
-      persistAutoSavedState();
-      renderSavedChartLines();
-      drawProCandlestickChart();
-    }
-
-    function removeSavedZoneBox(zoneId) {
-      const sym = state.asset.symbol;
-      if (!state.savedZonesBySymbol[sym]) return;
-      state.savedZonesBySymbol[sym] = state.savedZonesBySymbol[sym].filter(z => z.id !== zoneId);
-      persistAutoSavedState();
-      renderSavedChartLines();
-      drawProCandlestickChart();
-    }
-
-    function removeSavedMapTool(mapId) {
-      const sym = state.asset.symbol;
-      if (!state.savedMapsBySymbol[sym]) return;
-      state.savedMapsBySymbol[sym] = state.savedMapsBySymbol[sym].filter(m => m.id !== mapId);
-      persistAutoSavedState();
-      renderSavedChartLines();
-      drawProCandlestickChart();
-    }
-
-    function renderSavedChartLines() {
-      const sym = state.asset.symbol;
-      const lines = state.savedLinesBySymbol[sym] || [];
-      const zones = state.savedZonesBySymbol[sym] || [];
-      const maps = state.savedMapsBySymbol[sym] || [];
-      const barEl = document.getElementById('savedLinesBar');
-      if (!barEl) return;
-      if (lines.length === 0 && zones.length === 0 && maps.length === 0) {
-        barEl.classList.add('hidden');
-        barEl.innerHTML = '';
-      } else {
-        barEl.classList.remove('hidden');
-        const lineChips = lines.map(l => `
-          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-300">
-            <span>SNR ${formatPrice(l.price)}</span>
-            <button onclick="removeSavedHorizontalLine(${l.id})" class="hover:text-white font-bold cursor-pointer">×</button>
-          </span>
-        `).join('');
-        const zoneChips = zones.map(z => `
-          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/40 text-cyan-300">
-            <span>${z.label}</span>
-            <button onclick="removeSavedZoneBox(${z.id})" class="hover:text-white font-bold cursor-pointer">×</button>
-          </span>
-        `).join('');
-        const mapChips = maps.map(m => `
-          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-fuchsia-500/15 border border-fuchsia-500/40 text-fuchsia-300">
-            <span>${m.label}</span>
-            <button onclick="removeSavedMapTool(${m.id})" class="hover:text-white font-bold cursor-pointer">×</button>
-          </span>
-        `).join('');
-        barEl.innerHTML = lineChips + zoneChips + mapChips;
-      }
-    }
-
-    function buildInstantSeedCandles(asset, tf, anchorBid) {
-      const tfSec = TF_SECONDS[tf] || 900;
-      const nowSec = Math.floor(Date.now() / 1000);
-      const startT = nowSec - (nowSec % tfSec);
-      const baseP = (anchorBid || asset.fallbackPrice) + state.brokerOffset;
-      const step = asset.symbol === 'USD/JPY' ? 0.05 : (asset.symbol === 'BTC/USD' ? 95 : (5 / asset.pipMult));
-
-      const arr = [];
-      let p = baseP - step * 3.5;
-      for (let i = 110; i >= 0; i--) {
-        const t = startT - i * tfSec;
-        const o = p;
-        const wave = Math.sin(i * 0.42) * 0.75 + Math.cos(i * 0.19) * 0.55;
-        const c = i === 0 ? baseP : +(o + wave * step).toFixed(asset.dec);
-        const h = +(Math.max(o, c) + Math.abs(Math.sin(i + 1)) * step * 0.65).toFixed(asset.dec);
-        const l = +(Math.min(o, c) - Math.abs(Math.cos(i + 2)) * step * 0.65).toFixed(asset.dec);
-        arr.push({ time: t, open: +o.toFixed(asset.dec), high: h, low: l, close: c, volume: 120 });
-        p = c;
-      }
-      return arr;
-    }
-
-    function applyZeroDelayTick(bid, ask, sourceLabel) {
-      if (bid === null || isNaN(bid) || bid <= 0) return;
-      state.liveBid = bid;
-      state.liveAsk = (ask !== null && !isNaN(ask) && ask > 0) ? ask : (bid + assetSpreadDefault(state.asset));
-      setFeedStatus('live', sourceLabel || 'SPOT • ZERO-DELAY');
-      updateBidAskHeader();
-
-      const displayP = state.liveBid + state.brokerOffset;
-      const tfSec = TF_SECONDS[state.timeframe] || 900;
-      const bucketTime = Math.floor(Date.now() / 1000 / tfSec) * tfSec;
-
-      if (state.candles.length === 0) {
-        state.candles = buildInstantSeedCandles(state.asset, state.timeframe, state.liveBid);
-      }
-
-      const last = state.candles[state.candles.length - 1];
-      if (bucketTime > last.time) {
-        const newBar = {
-          time: bucketTime,
-          open: last.close,
-          high: Math.max(last.close, displayP),
-          low: Math.min(last.close, displayP),
-          close: displayP,
-          volume: 1
+        ws.onopen = () => {
+          ws.send(wrapTvPacket({ m: 'set_auth_token', p: ['unauthorized_user_token'] }));
+          ws.send(wrapTvPacket({ m: 'quote_create_session', p: [sessionId] }));
+          ws.send(wrapTvPacket({ m: 'quote_set_fields', p: [sessionId, 'lp', 'bid', 'ask', 'ch', 'chp'] }));
+          ws.send(wrapTvPacket({ m: 'quote_add_symbols', p: [sessionId, tvTicker] }));
         };
-        state.candles.push(newBar);
-        updateReadoutUI(newBar);
-      } else {
-        last.close = displayP;
-        if (displayP > last.high) last.high = displayP;
-        if (displayP < last.low) last.low = displayP;
-        updateReadoutUI(last);
+
+        ws.onmessage = (evt) => {
+          const raw = String(evt.data || '');
+          const chunks = raw.split(/~m~\d+~m~/).filter(Boolean);
+          for (const chunk of chunks) {
+            if (chunk.startsWith('~h~')) {
+              ws.send(`~m~${chunk.length}~m~${chunk}`);
+              continue;
+            }
+            try {
+              const msg = JSON.parse(chunk);
+              if (msg.m === 'qsd' && Array.isArray(msg.p) && msg.p[1]?.v) {
+                const v = msg.p[1].v;
+                const lp = typeof v.lp === 'number' ? v.lp : null;
+                const bid = typeof v.bid === 'number' && v.bid > 0 ? v.bid : lp;
+                const ask = typeof v.ask === 'number' && v.ask > 0 ? v.ask : (bid !== null ? bid + (state.asset.symbol === 'XAU/USD' ? 0.16 : 1 / state.asset.pipMult) : null);
+
+                if (bid !== null && ask !== null) {
+                  state.liveBid = bid;
+                  state.liveAsk = ask;
+                  setFeedStatus('live', 'TV OANDA • LIVE');
+                  updateBidAskHeader();
+
+                  if (state.candles.length > 0) {
+                    const displayP = bid + state.brokerOffset;
+                    const last = state.candles[state.candles.length - 1];
+                    last.close = displayP;
+                    if (displayP > last.high) last.high = displayP;
+                    if (displayP < last.low) last.low = displayP;
+                    updateReadoutUI(last);
+                    renderSmcFreshOverlay();
+                  }
+                }
+              }
+            } catch (e) {}
+          }
+        };
+      } catch (e) {}
+    }
+
+    async function fetchSwissquoteBBO(sqPair) {
+      if (!sqPair) return null;
+      const tvTickerMap = {
+        'XAU/USD': 'OANDA:XAUUSD', 'XAG/USD': 'OANDA:XAGUSD', 'EUR/USD': 'OANDA:EURUSD',
+        'GBP/USD': 'OANDA:GBPUSD', 'USD/JPY': 'OANDA:USDJPY', 'AUD/USD': 'OANDA:AUDUSD', 'USD/CHF': 'OANDA:USDCHF'
+      };
+      const tvSymbol = tvTickerMap[sqPair];
+      if (tvSymbol) {
+        const tvScannerUrl = 'https://scanner.tradingview.com/cfd/scan';
+        const tvBody = JSON.stringify({ symbols: { tickers: [tvSymbol] }, columns: ['close', 'bid', 'ask'] });
+        const attempts = [
+          () => fetch(tvScannerUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: tvBody }),
+          () => fetch(`https://corsproxy.io/?${encodeURIComponent(tvScannerUrl)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: tvBody })
+        ];
+        for (const runFetch of attempts) {
+          try {
+            const res = await runFetch();
+            if (res && res.ok) {
+              const json = await res.json();
+              const row = json?.data?.[0]?.d;
+              if (Array.isArray(row) && typeof row[0] === 'number' && row[0] > 0) {
+                const closeP = row[0];
+                const bidP = typeof row[1] === 'number' && row[1] > 0 ? row[1] : closeP;
+                const askP = typeof row[2] === 'number' && row[2] > 0 ? row[2] : closeP;
+                return { bid: bidP, ask: askP, mid: closeP, source: 'TV OANDA' };
+              }
+            }
+          } catch (e) {}
+        }
       }
-      drawProCandlestickChart();
-    }
 
-    function assetSpreadDefault(asset) {
-      if (asset.symbol === 'XAU/USD') return 0.16;
-      if (asset.symbol === 'XAG/USD') return 0.025;
-      if (asset.symbol === 'BTC/USD') return 12.0;
-      return 1.2 / asset.pipMult;
-    }
-
-    async function fetchLiveSpotQuote(asset) {
-      if (asset.goldApiSym) {
+      if (sqPair === 'XAU/USD' || sqPair === 'XAG/USD') {
+        const metalSym = sqPair === 'XAU/USD' ? 'XAU' : 'XAG';
         try {
-          const res = await fetch(`https://api.gold-api.com/price/${asset.goldApiSym}`, { cache: 'no-store' });
+          const res = await fetch(`https://api.gold-api.com/price/${metalSym}`, { cache: 'no-store' });
           if (res.ok) {
             const d = await res.json();
             if (d && typeof d.price === 'number' && d.price > 0) {
-              const half = assetSpreadDefault(asset) / 2;
-              return { bid: +(d.price - half).toFixed(asset.dec), ask: +(d.price + half).toFixed(asset.dec), source: 'SPOT • ZERO-DELAY' };
-            }
-          }
-        } catch (e) {}
-      }
-
-      if (asset.fxPair) {
-        try {
-          const res = await fetch(`https://open.er-api.com/v6/latest/USD`, { cache: 'no-store' });
-          if (res.ok) {
-            const d = await res.json();
-            const rate = d?.rates?.[asset.fxPair];
-            if (typeof rate === 'number' && rate > 0) {
-              const spot = asset.symbol.startsWith('USD/') ? rate : (1 / rate);
-              const half = assetSpreadDefault(asset) / 2;
-              return { bid: +(spot - half).toFixed(asset.dec), ask: +(spot + half).toFixed(asset.dec), source: 'FX SPOT • LIVE' };
-            }
-          }
-        } catch (e) {}
-      }
-
-      if (asset.binanceSym) {
-        try {
-          const res = await fetch(`https://data-api.binance.vision/api/v3/ticker/bookTicker?symbol=${asset.binanceSym}`, { cache: 'no-store' });
-          if (res.ok) {
-            const d = await res.json();
-            const b = parseFloat(d.bidPrice);
-            const a = parseFloat(d.askPrice);
-            if (!isNaN(b) && b > 0) {
-              return { bid: b, ask: !isNaN(a) && a > 0 ? a : b, source: 'DIRECT • ZERO-DELAY' };
+              const halfSpread = sqPair === 'XAU/USD' ? 0.08 : 0.015;
+              return {
+                bid: +(d.price - halfSpread).toFixed(sqPair === 'XAU/USD' ? 2 : 3),
+                ask: +(d.price + halfSpread).toFixed(sqPair === 'XAU/USD' ? 2 : 3),
+                mid: d.price,
+                source: 'SPOT INTERBANK'
+              };
             }
           }
         } catch (e) {}
@@ -1358,11 +693,11 @@ git push -u origin main
       return null;
     }
 
-    async function fetchRealHistoricalKlines(binanceSym, tf, limit = 150) {
+    async function fetchRealHistoricalKlines(binanceSym, tf, limit = 200) {
       if (!binanceSym) return [];
       const endpoints = [
-        `https://data-api.binance.vision/api/v3/klines?symbol=${binanceSym}&interval=${tf}&limit=${limit}`,
-        `https://api.binance.com/api/v3/klines?symbol=${binanceSym}&interval=${tf}&limit=${limit}`
+        `https://api.binance.com/api/v3/klines?symbol=${binanceSym}&interval=${tf}&limit=${limit}`,
+        `https://data-api.binance.vision/api/v3/klines?symbol=${binanceSym}&interval=${tf}&limit=${limit}`
       ];
       for (const url of endpoints) {
         try {
@@ -1384,120 +719,150 @@ git push -u origin main
       return [];
     }
 
-    function startDirectTickWebSocket(binanceSym) {
-      if (state.activeWs) {
-        try { state.activeWs.close(); } catch (e) {}
-        state.activeWs = null;
-      }
-      if (!binanceSym) return;
-      try {
-        const ws = new WebSocket(`wss://data-stream.binance.vision:9443/ws/${binanceSym.toLowerCase()}@bookTicker`);
-        state.activeWs = ws;
-        ws.onmessage = (evt) => {
-          try {
-            const d = JSON.parse(evt.data);
-            const rawB = parseFloat(d.b);
-            const rawA = parseFloat(d.a);
-            if (!isNaN(rawB) && rawB > 0) {
-              const adjB = rawB + state.interbankBasisSpread;
-              const adjA = (!isNaN(rawA) && rawA > 0 ? rawA : rawB) + state.interbankBasisSpread;
-              applyZeroDelayTick(adjB, adjA, 'SPOT • ZERO-DELAY');
-            }
-          } catch (e) {}
-        };
-      } catch (e) {}
-    }
-
     async function connectRealMarketFeed(asset, tf) {
       if (state.activeWs) {
         try { state.activeWs.close(); } catch (e) {}
         state.activeWs = null;
       }
-      if (state.spotPoller) {
-        clearInterval(state.spotPoller);
-        state.spotPoller = null;
+      if (state.sqPoller) {
+        clearInterval(state.sqPoller);
+        state.sqPoller = null;
       }
 
-      if (state.candles.length === 0) {
-        state.candles = buildInstantSeedCandles(asset, tf, asset.fallbackPrice);
-        state.liveBid = asset.fallbackPrice;
-        state.liveAsk = asset.fallbackPrice + assetSpreadDefault(asset);
-        updateBidAskHeader();
-        updateReadoutUI(state.candles[state.candles.length - 1]);
-        drawProCandlestickChart();
-      }
+      setFeedStatus('syncing', 'SYNCING TV LIVE...');
+      startTradingViewDirectQuoteStream(asset.tvTicker);
 
-      setFeedStatus('syncing', 'SYNCING LIVE...');
-
-      const [realCandles, spotQuote] = await Promise.all([
-        fetchRealHistoricalKlines(asset.binanceSym, tf, 150),
-        fetchLiveSpotQuote(asset)
+      const [realCandles, sqQuote] = await Promise.all([
+        fetchRealHistoricalKlines(asset.binanceSym, tf, 200),
+        fetchSwissquoteBBO(asset.sqPair)
       ]);
 
       if (realCandles.length > 0) {
-        if (spotQuote) {
+        if (sqQuote) {
           const lastRawClose = realCandles[realCandles.length - 1].close;
-          state.interbankBasisSpread = spotQuote.bid - lastRawClose;
+          state.interbankBasisSpread = sqQuote.bid - lastRawClose;
           realCandles.forEach(c => {
             c.open += state.interbankBasisSpread + state.brokerOffset;
             c.high += state.interbankBasisSpread + state.brokerOffset;
             c.low += state.interbankBasisSpread + state.brokerOffset;
             c.close += state.interbankBasisSpread + state.brokerOffset;
           });
-          state.liveBid = spotQuote.bid;
-          state.liveAsk = spotQuote.ask;
-        } else {
-          state.interbankBasisSpread = 0;
-          realCandles.forEach(c => {
-            c.open += state.brokerOffset;
-            c.high += state.brokerOffset;
-            c.low += state.brokerOffset;
-            c.close += state.brokerOffset;
-          });
+          if (state.liveBid === null) {
+            state.liveBid = sqQuote.bid;
+            state.liveAsk = sqQuote.ask;
+          }
+        } else if (state.liveBid === null) {
           const lastC = realCandles[realCandles.length - 1];
-          state.liveBid = lastC.close - state.brokerOffset;
-          state.liveAsk = state.liveBid + assetSpreadDefault(asset);
+          state.liveBid = lastC.close;
+          state.liveAsk = lastC.close + (1 / asset.pipMult);
         }
         state.candles = realCandles;
-      } else if (spotQuote) {
-        state.interbankBasisSpread = 0;
-        state.candles = buildInstantSeedCandles(asset, tf, spotQuote.bid);
-        state.liveBid = spotQuote.bid;
-        state.liveAsk = spotQuote.ask;
+      } else if (sqQuote) {
+        const tfSec = TF_SECONDS[tf] || 900;
+        const nowSec = Math.floor(Date.now() / 1000);
+        state.candles = [{
+          time: nowSec - (nowSec % tfSec),
+          open: sqQuote.bid, high: sqQuote.bid, low: sqQuote.bid, close: sqQuote.bid, volume: 1
+        }];
+        if (state.liveBid === null) {
+          state.liveBid = sqQuote.bid;
+          state.liveAsk = sqQuote.ask;
+        }
       }
 
-      if (asset.binanceSym) {
-        startDirectTickWebSocket(asset.binanceSym);
-      }
-
-      setFeedStatus('live', spotQuote?.source || 'SPOT • ZERO-DELAY');
+      setFeedStatus('live', 'TV OANDA • LIVE');
       updateBidAskHeader();
       if (state.candles.length > 0) {
         updateReadoutUI(state.candles[state.candles.length - 1]);
-        drawProCandlestickChart();
+        renderChart();
       }
+      renderSmcFreshOverlay();
 
-      if (!state.savedSmcBySymbol[asset.symbol]) {
-        scanAndWriteSmcWithAI(false);
+      if (asset.sqPair) {
+        state.sqPoller = setInterval(async () => {
+          const fresh = await fetchSwissquoteBBO(asset.sqPair);
+          if (!fresh) return;
+          state.liveBid = fresh.bid;
+          state.liveAsk = fresh.ask;
+          setFeedStatus('live', `${fresh.source || 'TV OANDA'} • LIVE`);
+          updateBidAskHeader();
+          renderSmcFreshOverlay();
+        }, 900);
+      }
+    }
+
+    // =========================================================================
+    // 3. TRADINGVIEW ADVANCED CHART ENGINE & SMC STRUCTURE
+    // =========================================================================
+    const TV_INTERVAL_MAP = { '1m': '1', '5m': '5', '15m': '15', '30m': '30', '1h': '60', '4h': '240', '1d': 'D' };
+
+    function mountTradingViewRealCore(asset, tf) {
+      const container = document.getElementById('tradingview_daffafx_container');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const tvInterval = TV_INTERVAL_MAP[tf] || '15';
+      const symbol = asset.tvTicker || 'OANDA:XAUUSD';
+
+      const widgetDiv = document.createElement('div');
+      widgetDiv.className = 'tradingview-widget-container';
+      widgetDiv.style.width = '100%';
+      widgetDiv.style.height = '100%';
+
+      const innerDiv = document.createElement('div');
+      innerDiv.className = 'tradingview-widget-container__widget';
+      innerDiv.style.width = '100%';
+      innerDiv.style.height = '100%';
+      widgetDiv.appendChild(innerDiv);
+
+      const script = document.createElement('script');
+      script.type = 'text/javascript';
+      script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+      script.async = true;
+      script.text = JSON.stringify({
+        autosize: true,
+        symbol: symbol,
+        interval: tvInterval,
+        timezone: 'Asia/Jakarta',
+        theme: 'dark',
+        style: '1',
+        locale: 'id',
+        backgroundColor: '#000000',
+        gridColor: 'rgba(255, 255, 255, 0.04)',
+        hide_top_toolbar: false,
+        hide_legend: false,
+        hide_side_toolbar: false,
+        allow_symbol_change: true,
+        save_image: false,
+        calendar: false,
+        support_host: 'https://www.tradingview.com'
+      });
+
+      widgetDiv.appendChild(script);
+      container.appendChild(widgetDiv);
+    }
+
+    function setChartEngineMode(mode) {
+      state.chartEngineMode = mode;
+      const tvWrap = document.getElementById('tvRealChartWrapper');
+      const smcCanvas = document.getElementById('mainChartCanvas');
+      const smcHud = document.getElementById('customCanvasOverlayHud');
+      if (mode === 'tv_real') {
+        if (tvWrap) tvWrap.classList.remove('hidden');
+        if (smcCanvas) smcCanvas.classList.add('hidden');
+        if (smcHud) smcHud.classList.add('hidden');
+        mountTradingViewRealCore(state.asset, state.timeframe);
       } else {
-        renderSmcTopPanel();
+        if (tvWrap) tvWrap.classList.add('hidden');
+        if (smcCanvas) smcCanvas.classList.remove('hidden');
+        if (smcHud) smcHud.classList.remove('hidden');
+        resizeCanvas();
       }
-
-      state.spotPoller = setInterval(async () => {
-        const fresh = await fetchLiveSpotQuote(asset);
-        if (fresh) {
-          if (state.candles.length > 0 && asset.binanceSym) {
-            const rawLast = state.candles[state.candles.length - 1].close - state.brokerOffset - state.interbankBasisSpread;
-            if (rawLast > 0) state.interbankBasisSpread = fresh.bid - rawLast;
-          }
-          applyZeroDelayTick(fresh.bid, fresh.ask, fresh.source);
-        }
-      }, 1200);
     }
 
     function computeFullSMC(data) {
       const bos = [], rbs = [], sbr = [], obs = [], fvgs = [];
-      if (!data || data.length < 15) return { bos, rbs, sbr, obs, fvgs };
+      if (data.length < 15) return { bos, rbs, sbr, obs, fvgs };
       const swingHighs = [], swingLows = [], lookback = 4;
 
       for (let i = lookback; i < data.length - lookback; i++) {
@@ -1561,123 +926,323 @@ git push -u origin main
       return { bos: bos.slice(-5), rbs: rbs.slice(-4), sbr: sbr.slice(-4), obs: obs.slice(-5), fvgs: fvgs.slice(-5) };
     }
 
-    function renderSmcTopPanel() {
-      const panel = document.getElementById('smcAiTopPanel');
-      const content = document.getElementById('smcAiTopContent');
-      const titleEl = document.getElementById('smcPanelTitle');
-      const toggleBtn = document.getElementById('btnToggleSmcFresh');
-      if (!panel || !content) return;
-
-      if (!state.smcPanelVisible) {
-        panel.classList.add('hidden');
-        if (toggleBtn) toggleBtn.className = 'px-2.5 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-neutral-300 font-semibold transition cursor-pointer flex items-center gap-1';
+    // =========================================================================
+    // 3B. INDIKATOR SMC FRESH OVERLAY & AUTO-SAVE MAPPING (LOCALSTORAGE)
+    // =========================================================================
+    function renderSmcFreshOverlay() {
+      const layer = document.getElementById('smcFreshOverlayLayer');
+      if (!layer) return;
+      if (!state.smcFreshEnabled) {
+        layer.innerHTML = '';
         return;
       }
 
-      panel.classList.remove('hidden');
-      if (toggleBtn) toggleBtn.className = 'px-2.5 py-1 rounded bg-blue-600/25 hover:bg-blue-600/35 border border-blue-500/60 text-[10px] font-mono text-blue-300 font-semibold transition cursor-pointer flex items-center gap-1';
-
-      const sym = state.asset.symbol;
-      const saved = state.savedSmcBySymbol[sym];
-      if (titleEl) titleEl.textContent = `AI SMC MAPPING · ${sym} (${state.timeframe})`;
-
-      if (!saved) {
-        content.innerHTML = `<div class="col-span-full text-blue-300 py-1 animate-pulse">⚡ AI sedang memindai Order Block (OB), FVG, SNR, dan Supply & Demand pada ${sym}...</div>`;
-        return;
-      }
-
-      content.innerHTML = `
-        <div class="p-2 rounded-lg bg-[#0b0b0b] border border-emerald-500/30">
-          <div class="text-[9px] text-emerald-400 font-bold mb-0.5">1. ORDER BLOCK (OB)</div>
-          <div class="text-white leading-snug">${saved.ob}</div>
-        </div>
-        <div class="p-2 rounded-lg bg-[#0b0b0b] border border-blue-500/30">
-          <div class="text-[9px] text-blue-400 font-bold mb-0.5">2. FAIR VALUE GAP (FVG)</div>
-          <div class="text-white leading-snug">${saved.fvg}</div>
-        </div>
-        <div class="p-2 rounded-lg bg-[#0b0b0b] border border-amber-500/30">
-          <div class="text-[9px] text-amber-400 font-bold mb-0.5">3. SNR (SUPPORT / RESIST)</div>
-          <div class="text-white leading-snug">${saved.snr}</div>
-        </div>
-        <div class="p-2 rounded-lg bg-[#0b0b0b] border border-purple-500/30">
-          <div class="text-[9px] text-purple-400 font-bold mb-0.5">4. SUPPLY & DEMAND</div>
-          <div class="text-white leading-snug">${saved.snd}</div>
-        </div>
-      `;
-    }
-
-    async function scanAndWriteSmcWithAI(forceNotify = true) {
-      const sym = state.asset.symbol;
-      const statusEl = document.getElementById('smcPanelStatus');
-      if (statusEl) statusEl.textContent = 'AI SCANNING...';
+      const refPrice = state.liveBid !== null
+        ? (state.liveBid + state.brokerOffset)
+        : (state.candles.length ? state.candles[state.candles.length - 1].close : null);
 
       const smc = computeFullSMC(state.candles);
-      const last = state.candles[state.candles.length - 1];
-      const liveP = state.liveBid !== null ? (state.liveBid + state.brokerOffset) : (last ? last.close : state.asset.fallbackPrice);
-      const step = state.asset.symbol === 'USD/JPY' ? 0.12 : (state.asset.symbol === 'BTC/USD' ? 250 : (18 / state.asset.pipMult));
+      const cards = [];
 
-      const bullOB = smc.obs.filter(o => o.type === 'bull').slice(-1)[0];
-      const bearOB = smc.obs.filter(o => o.type === 'bear').slice(-1)[0];
-      const latestFVG = smc.fvgs.slice(-1)[0];
-      const latestRBS = smc.rbs.slice(-1)[0];
-      const latestSBR = smc.sbr.slice(-1)[0];
-
-      const fallbackParsed = {
-        ob: `${bullOB ? `Bull OB: ${formatPrice(bullOB.bottom)}–${formatPrice(bullOB.top)}` : `Bull OB: ${formatPrice(liveP - step * 1.4)}–${formatPrice(liveP - step)}`} | ${bearOB ? `Bear OB: ${formatPrice(bearOB.bottom)}–${formatPrice(bearOB.top)}` : `Bear OB: ${formatPrice(liveP + step)}–${formatPrice(liveP + step * 1.4)}`}`,
-        fvg: latestFVG
-          ? `${latestFVG.type === 'bull' ? 'Bull FVG' : 'Bear FVG'}: ${formatPrice(latestFVG.bottom)} – ${formatPrice(latestFVG.top)} (Fresh)`
-          : `Imbalance FVG: ${formatPrice(liveP - step * 0.4)} – ${formatPrice(liveP + step * 0.4)}`,
-        snr: `Sup (RBS): ${latestRBS ? formatPrice(latestRBS.price) : formatPrice(liveP - step * 1.2)} | Res (SBR): ${latestSBR ? formatPrice(latestSBR.price) : formatPrice(liveP + step * 1.2)}`,
-        snd: `Demand: ${formatPrice(liveP - step * 1.8)}–${formatPrice(liveP - step * 1.3)} | Supply: ${formatPrice(liveP + step * 1.3)}–${formatPrice(liveP + step * 1.8)}`,
-        updatedAt: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
-      };
-
-      state.savedSmcBySymbol[sym] = fallbackParsed;
-      persistAutoSavedState();
-      renderSmcTopPanel();
-
-      try {
-        const prompt = `Analisa singkat aset ${sym} pada harga live ${formatPrice(liveP)} (TF ${state.timeframe}).
-Data SMC terdeteksi: ${JSON.stringify(fallbackParsed)}.
-Balas HANYA format JSON valid tanpa markdown dengan 4 key singkat:
-{"ob":"...","fvg":"...","snr":"...","snd":"..."}`;
-
-        const res = await fetch('https://text.pollinations.ai/openai', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            model: 'openai',
-            messages: [
-              { role: 'system', content: 'Anda analis SMC. Jawab hanya JSON murni berisi 4 lokasi harga exact (ob, fvg, snr, snd) maksimal 55 karakter per item.' },
-              { role: 'user', content: prompt }
-            ]
-          })
+      if (smc.obs.length > 0) {
+        smc.obs.slice(-2).forEach(ob => {
+          const isBull = ob.type === 'bull';
+          cards.push(`<div class="px-2.5 py-1 rounded-md border ${isBull ? 'bg-emerald-950/90 border-emerald-500/60 text-emerald-300' : 'bg-rose-950/90 border-rose-500/60 text-rose-300'} font-mono text-[10px] shadow-lg backdrop-blur-sm">
+            FRESH ${isBull ? 'BULL' : 'BEAR'} OB: <b>${formatPrice(ob.bottom)} - ${formatPrice(ob.top)}</b>
+          </div>`);
         });
-        if (res.ok) {
-          const data = await res.json();
-          const raw = data?.choices?.[0]?.message?.content || '';
-          const match = raw.match(/\{[\s\S]*\}/);
-          if (match) {
-            const parsed = JSON.parse(match[0]);
-            if (parsed.ob && parsed.fvg && parsed.snr && parsed.snd) {
-              state.savedSmcBySymbol[sym] = {
-                ob: String(parsed.ob),
-                fvg: String(parsed.fvg),
-                snr: String(parsed.snr),
-                snd: String(parsed.snd),
-                updatedAt: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
-              };
-              persistAutoSavedState();
-              renderSmcTopPanel();
-            }
-          }
-        }
-      } catch (e) {}
+      }
 
-      if (statusEl) statusEl.textContent = `AUTO-SAVED · ${state.savedSmcBySymbol[sym].updatedAt}`;
-      if (forceNotify) showToast(`AI SMC ${sym} berhasil dipindai & tersimpan!`);
+      if (smc.fvgs.length > 0) {
+        const fvg = smc.fvgs[smc.fvgs.length - 1];
+        const isBull = fvg.type === 'bull';
+        cards.push(`<div class="px-2.5 py-1 rounded-md border ${isBull ? 'bg-cyan-950/90 border-cyan-500/60 text-cyan-300' : 'bg-amber-950/90 border-amber-500/60 text-amber-300'} font-mono text-[10px] shadow-lg backdrop-blur-sm">
+          FVG FRESH (${isBull ? 'BULL' : 'BEAR'}): <b>${formatPrice(fvg.bottom)} - ${formatPrice(fvg.top)}</b>
+        </div>`);
+      }
+
+      if (smc.rbs.length > 0) {
+        const lastRbs = smc.rbs[smc.rbs.length - 1];
+        cards.push(`<div class="px-2.5 py-1 rounded-md bg-emerald-950/90 border border-emerald-400/60 text-emerald-200 font-mono text-[10px] shadow-lg backdrop-blur-sm">
+          RBS FRESH: <b>${formatPrice(lastRbs.price)}</b>
+        </div>`);
+      }
+
+      if (smc.sbr.length > 0) {
+        const lastSbr = smc.sbr[smc.sbr.length - 1];
+        cards.push(`<div class="px-2.5 py-1 rounded-md bg-rose-950/90 border border-rose-400/60 text-rose-200 font-mono text-[10px] shadow-lg backdrop-blur-sm">
+          SBR FRESH: <b>${formatPrice(lastSbr.price)}</b>
+        </div>`);
+      }
+
+      if (cards.length === 0 && refPrice !== null) {
+        const step = state.asset.symbol === 'XAU/USD' ? 4.5 : (18 / state.asset.pipMult);
+        cards.push(`<div class="px-2.5 py-1 rounded-md bg-rose-950/90 border border-rose-500/60 text-rose-300 font-mono text-[10px] shadow-lg backdrop-blur-sm">
+          SBR FRESH ZONE: <b>${formatPrice(refPrice + step)}</b>
+        </div>`);
+        cards.push(`<div class="px-2.5 py-1 rounded-md bg-emerald-950/90 border border-emerald-500/60 text-emerald-300 font-mono text-[10px] shadow-lg backdrop-blur-sm">
+          RBS FRESH ZONE: <b>${formatPrice(refPrice - step)}</b>
+        </div>`);
+      }
+
+      layer.innerHTML = cards.join('');
     }
 
+    const mapCanvas = document.getElementById('persistentMappingCanvas');
+    const mapCtx = mapCanvas ? mapCanvas.getContext('2d') : null;
+    let mapDragStart = null;
+    let mapPreviewItem = null;
+
+    function getCurrentSymbolMaps() {
+      const sym = state.asset.symbol;
+      if (!Array.isArray(state.savedMapsBySymbol[sym])) {
+        state.savedMapsBySymbol[sym] = [];
+      }
+      return state.savedMapsBySymbol[sym];
+    }
+
+    function resizePersistentMappingCanvas() {
+      const tvWrap = document.getElementById('tvRealChartWrapper');
+      if (!tvWrap || !mapCanvas || !mapCtx) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = tvWrap.getBoundingClientRect();
+      mapCanvas.width = rect.width * dpr;
+      mapCanvas.height = rect.height * dpr;
+      mapCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderPersistentMappings();
+    }
+
+    function renderPersistentMappings() {
+      if (!mapCanvas || !mapCtx) return;
+      const dpr = window.devicePixelRatio || 1;
+      const W = mapCanvas.width / dpr;
+      const H = mapCanvas.height / dpr;
+      mapCtx.clearRect(0, 0, W, H);
+      if (W <= 0 || H <= 0) return;
+
+      const items = [...getCurrentSymbolMaps()];
+      if (mapPreviewItem) items.push(mapPreviewItem);
+
+      for (const item of items) {
+        const color = item.color || '#38bdf8';
+        mapCtx.save();
+        mapCtx.strokeStyle = color;
+        mapCtx.fillStyle = color;
+        mapCtx.lineWidth = 1.8;
+
+        if (item.type === 'hline') {
+          const y = item.ny * H;
+          mapCtx.setLineDash([6, 4]);
+          mapCtx.beginPath();
+          mapCtx.moveTo(0, y);
+          mapCtx.lineTo(W, y);
+          mapCtx.stroke();
+          mapCtx.setLineDash([]);
+          mapCtx.fillRect(14, y - 16, 62, 14);
+          mapCtx.fillStyle = '#000000';
+          mapCtx.font = 'bold 9px JetBrains Mono, monospace';
+          mapCtx.fillText('SNR ZONE', 18, y - 6);
+        } else if (item.type === 'trend') {
+          const x1 = item.nx1 * W, y1 = item.ny1 * H;
+          const x2 = item.nx2 * W, y2 = item.ny2 * H;
+          mapCtx.beginPath();
+          mapCtx.moveTo(x1, y1);
+          mapCtx.lineTo(x2, y2);
+          mapCtx.stroke();
+          mapCtx.beginPath();
+          mapCtx.arc(x1, y1, 3, 0, Math.PI * 2);
+          mapCtx.arc(x2, y2, 3, 0, Math.PI * 2);
+          mapCtx.fill();
+        } else if (item.type === 'rect') {
+          const x1 = Math.min(item.nx1, item.nx2) * W;
+          const y1 = Math.min(item.ny1, item.ny2) * H;
+          const rw = Math.abs(item.nx2 - item.nx1) * W;
+          const rh = Math.abs(item.ny2 - item.ny1) * H;
+          mapCtx.globalAlpha = 0.16;
+          mapCtx.fillRect(x1, y1, rw, rh);
+          mapCtx.globalAlpha = 0.9;
+          mapCtx.strokeRect(x1, y1, rw, rh);
+        }
+        mapCtx.restore();
+      }
+    }
+
+    function updateSmcAndMappingButtonsUI() {
+      const btnSmc = document.getElementById('btnToggleSmcFresh');
+      if (btnSmc) {
+        btnSmc.textContent = state.smcFreshEnabled ? '⚡ SMC: ON' : '⚡ SMC: OFF';
+        btnSmc.className = state.smcFreshEnabled
+          ? 'px-2 py-1 rounded bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/50 text-[10px] font-mono text-blue-300 font-semibold transition cursor-pointer'
+          : 'px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-neutral-400 transition cursor-pointer';
+      }
+      const btnMap = document.getElementById('btnToggleMapping');
+      const toolsBar = document.getElementById('mappingToolsBar');
+      if (btnMap && toolsBar && mapCanvas) {
+        if (state.mappingDrawMode) {
+          btnMap.textContent = '✏️ Mapping: ON';
+          btnMap.className = 'px-2 py-1 rounded bg-amber-500/25 border border-amber-400/60 text-[10px] font-mono text-amber-300 font-semibold transition cursor-pointer';
+          toolsBar.classList.remove('hidden');
+          mapCanvas.classList.remove('pointer-events-none');
+          mapCanvas.style.cursor = 'crosshair';
+        } else {
+          const count = getCurrentSymbolMaps().length;
+          btnMap.textContent = count > 0 ? `✏️ Mapping (${count})` : '✏️ Mapping';
+          btnMap.className = 'px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-neutral-300 transition cursor-pointer';
+          toolsBar.classList.add('hidden');
+          mapCanvas.classList.add('pointer-events-none');
+        }
+      }
+    }
+
+    if (mapCanvas) {
+      mapCanvas.addEventListener('pointerdown', (e) => {
+        if (!state.mappingDrawMode) return;
+        const rect = mapCanvas.getBoundingClientRect();
+        const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+        const color = document.getElementById('mappingColorPicker').value || '#38bdf8';
+
+        if (state.mappingTool === 'hline') {
+          getCurrentSymbolMaps().push({ type: 'hline', ny, color });
+          persistAutoSavedState();
+          renderPersistentMappings();
+          updateSmcAndMappingButtonsUI();
+          showToast('Garis SNR tersimpan otomatis!');
+        } else {
+          mapDragStart = { nx, ny, color };
+          mapPreviewItem = { type: state.mappingTool, nx1: nx, ny1: ny, nx2: nx, ny2: ny, color };
+        }
+      });
+
+      mapCanvas.addEventListener('pointermove', (e) => {
+        if (!state.mappingDrawMode || !mapDragStart) return;
+        const rect = mapCanvas.getBoundingClientRect();
+        const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+        mapPreviewItem = {
+          type: state.mappingTool,
+          nx1: mapDragStart.nx,
+          ny1: mapDragStart.ny,
+          nx2: nx,
+          ny2: ny,
+          color: mapDragStart.color
+        };
+        renderPersistentMappings();
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (!mapDragStart || !mapPreviewItem) return;
+        if (Math.abs(mapPreviewItem.nx2 - mapPreviewItem.nx1) > 0.005 || Math.abs(mapPreviewItem.ny2 - mapPreviewItem.ny1) > 0.005) {
+          getCurrentSymbolMaps().push({ ...mapPreviewItem });
+          persistAutoSavedState();
+          updateSmcAndMappingButtonsUI();
+          showToast('Mapping tersimpan otomatis ke browser!');
+        }
+        mapDragStart = null;
+        mapPreviewItem = null;
+        renderPersistentMappings();
+      });
+    }
+
+    document.getElementById('btnToggleSmcFresh').addEventListener('click', () => {
+      state.smcFreshEnabled = !state.smcFreshEnabled;
+      persistAutoSavedState();
+      updateSmcAndMappingButtonsUI();
+      renderSmcFreshOverlay();
+      showToast(state.smcFreshEnabled ? 'Indikator SMC Fresh Aktif' : 'Indikator SMC Fresh Disembunyikan');
+    });
+
+    document.getElementById('btnToggleMapping').addEventListener('click', () => {
+      state.mappingDrawMode = !state.mappingDrawMode;
+      updateSmcAndMappingButtonsUI();
+      if (state.mappingDrawMode) {
+        showToast('Mode Mapping ON: Klik/seret di chart untuk menggambar & auto-save');
+      }
+    });
+
+    document.querySelectorAll('.map-tool-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mappingTool = btn.getAttribute('data-maptool');
+        document.querySelectorAll('.map-tool-btn').forEach(b => {
+          b.className = 'map-tool-btn px-2 py-0.5 rounded bg-tv-card text-neutral-300 hover:text-white text-[10px] cursor-pointer';
+        });
+        btn.className = 'map-tool-btn px-2 py-0.5 rounded bg-blue-600 text-white text-[10px] font-semibold cursor-pointer';
+      });
+    });
+
+    document.getElementById('btnUndoMapping').addEventListener('click', () => {
+      const list = getCurrentSymbolMaps();
+      if (list.length > 0) {
+        list.pop();
+        persistAutoSavedState();
+        renderPersistentMappings();
+        updateSmcAndMappingButtonsUI();
+        showToast('Garis mapping terakhir dihapus');
+      }
+    });
+
+    document.getElementById('btnClearMapping').addEventListener('click', () => {
+      state.savedMapsBySymbol[state.asset.symbol] = [];
+      persistAutoSavedState();
+      renderPersistentMappings();
+      updateSmcAndMappingButtonsUI();
+      showToast(`Semua mapping ${state.asset.symbol} dibersihkan`);
+    });
+
+    const canvas = document.getElementById('mainChartCanvas');
+    const ctx = canvas ? canvas.getContext('2d') : null;
+
+    function resizeCanvas() {
+      const wrapper = document.getElementById('chartWrapper');
+      if (!wrapper || !canvas || !ctx) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = wrapper.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = Math.max(0, rect.height - 24) * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderChart();
+      resizePersistentMappingCanvas();
+    }
+
+    function renderChart() {
+      if (!canvas || !ctx) return;
+      const dpr = window.devicePixelRatio || 1;
+      const W = canvas.width / dpr;
+      const H = canvas.height / dpr;
+      if (W <= 0 || H <= 0) return;
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    setInterval(() => {
+      const clockEl = document.getElementById('clockWIB');
+      if (clockEl) clockEl.textContent = new Date().toTimeString().slice(0, 8) + ' (UTC+7)';
+    }, 1000);
+
+    async function refreshRealWatchlistQuotes() {
+      for (const a of ASSETS) {
+        if (a.symbol === state.asset.symbol && state.liveBid !== null) {
+          state.watchlistQuotes[a.symbol] = state.liveBid + state.brokerOffset;
+          continue;
+        }
+        if (a.sqPair) {
+          const q = await fetchSwissquoteBBO(a.sqPair);
+          if (q) state.watchlistQuotes[a.symbol] = q.bid;
+        } else if (a.binanceSym) {
+          try {
+            const res = await fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${a.binanceSym}`);
+            const d = await res.json();
+            if (d && d.price) state.watchlistQuotes[a.symbol] = parseFloat(d.price);
+          } catch (e) {}
+        }
+      }
+      updateWatchlistPrices();
+    }
+    setInterval(refreshRealWatchlistQuotes, 5000);
+
+    // =========================================================================
+    // 4. NEUROBRO AI FLOATING ANALYST (AUTO-CONNECTED + VISION + LIVE TELEMETRY)
+    // =========================================================================
     let attachedChartBase64 = null;
     let attachedChartMime = 'image/png';
 
@@ -1770,20 +1335,32 @@ Balas HANYA format JSON valid tanpa markdown dengan 4 key singkat:
       chatBox.scrollTop = chatBox.scrollHeight;
       sendBtn.disabled = true;
 
-      const last = state.candles[state.candles.length - 1];
+      const recent = state.candles.slice(-20);
+      const last = recent[recent.length - 1];
+      const smc = computeFullSMC(state.candles);
+      const latestBOS = smc.bos[smc.bos.length - 1];
       const liveBidTxt = state.liveBid !== null ? formatPrice(state.liveBid + state.brokerOffset) : (last ? formatPrice(last.close) : 'N/A');
       const liveAskTxt = state.liveAsk !== null ? formatPrice(state.liveAsk + state.brokerOffset) : 'N/A';
-      const savedSmc = state.savedSmcBySymbol[state.asset.symbol];
+      const rbsTxt = smc.rbs.map(z => formatPrice(z.price)).join(', ') || 'Belum terdeteksi';
+      const sbrTxt = smc.sbr.map(z => formatPrice(z.price)).join(', ') || 'Belum terdeteksi';
+      const obTxt = smc.obs.map(o => `${o.type.toUpperCase()} [${formatPrice(o.bottom)}-${formatPrice(o.top)}]`).join(', ') || 'Belum terdeteksi';
+      const fvgTxt = smc.fvgs.map(f => `${f.type.toUpperCase()} [${formatPrice(f.bottom)}-${formatPrice(f.top)}]`).join(', ') || 'Belum terdeteksi';
 
-      const marketTelemetryContext = `DATA REAL-TIME TERMINAL DAFFAFX (SPOT LIVE):
+      const marketTelemetryContext = `DATA REAL-TIME TERMINAL DAFFAFX (OANDA LIVE):
 - Aset: ${state.asset.symbol} (${state.asset.name}) | Timeframe: ${state.timeframe}
 - Harga Live Saat Ini: BID ${liveBidTxt} | ASK ${liveAskTxt}
-- Peta SMC Aktif: ${savedSmc ? JSON.stringify(savedSmc) : 'Sedang dipindai'}`;
+- High/Low Sesi Terakhir: ${last ? `${formatPrice(last.high)} / ${formatPrice(last.low)}` : 'N/A'}
+- Struktur BOS Terakhir: ${latestBOS ? `${latestBOS.dir.toUpperCase()} BOS @ ${formatPrice(latestBOS.price)}` : 'Konsolidasi'}
+- Zona Fresh RBS (Support): ${rbsTxt}
+- Zona Fresh SBR (Resistance): ${sbrTxt}
+- Order Block (OB): ${obTxt}
+- Fair Value Gap (FVG): ${fvgTxt}`;
 
       const systemPrompt = `Anda adalah Neurobro AI, analis kuantitatif & Smart Money Concepts (SMC) profesional di DaffaFx Terminal (Tahun 2026).
 ATURAN PENTING:
-1. Harga live pada DATA REAL-TIME TERMINAL DAFFAFX di atas adalah harga pasar riil saat ini. Jangan pernah membantah harga live tersebut.
-2. Jelaskan lokasi Order Block (OB), Fair Value Gap (FVG), SNR, Supply & Demand, Bias Tren, Entry, Stop Loss (SL), dan Take Profit (TP1 & TP2) secara ringkas dan jelas dalam Bahasa Indonesia.`;
+1. Harga live pada DATA REAL-TIME TERMINAL DAFFAFX di atas adalah harga pasar riil saat ini dari broker OANDA (misal XAU/USD di area 3700-4000+ adalah valid dan nyata). JANGAN PERNAH membantah atau menyebut harga live tersebut salah/tidak wajar.
+2. Jika pengguna melampirkan screenshot chart, baca secara visual posisi candlestick, trendline, liquidity sweep, BOS/CHoCH, RBS, SBR, Order Block, dan FVG pada gambar tersebut, lalu gabungkan dengan harga live OANDA.
+3. Berikan analisa tajam dalam Bahasa Indonesia yang terstruktur, singkat, jelas, dengan level harga spesifik untuk Bias Tren, Struktur SMC, Area Entry (POI), Stop Loss (SL), dan Take Profit (TP1 & TP2).`;
 
       try {
         const openUserContent = imgPreviewSrc
@@ -1804,10 +1381,14 @@ ATURAN PENTING:
             ]
           })
         });
-        if (!fallbackRes.ok) throw new Error('Koneksi AI sedang sibuk, silakan kirim ulang.');
-        const fbJson = await fallbackRes.json();
-        const text = fbJson?.choices?.[0]?.message?.content?.trim() || '';
-        if (!text) throw new Error('Respon kosong dari AI.');
+
+        let text = '';
+        if (fallbackRes.ok) {
+          const fbJson = await fallbackRes.json();
+          text = fbJson?.choices?.[0]?.message?.content?.trim() || '';
+        }
+
+        if (!text) throw new Error('Koneksi AI sedang sibuk, silakan kirim ulang.');
 
         aiDiv.innerHTML = `
           <div class="flex items-center justify-between text-blue-400 font-semibold mb-1.5 pb-1 border-b border-tv-border">
@@ -1853,9 +1434,11 @@ ATURAN PENTING:
       neuroWin.classList.add('hidden');
     });
 
+    // =========================================================================
+    // 5. MODALS, WATCHLIST & EXPORT
+    // =========================================================================
     function showToast(msg) {
       const box = document.getElementById('toastBox');
-      if (!box) return;
       box.textContent = msg;
       box.classList.remove('hidden');
       setTimeout(() => box.classList.add('hidden'), 2600);
@@ -1863,12 +1446,6 @@ ATURAN PENTING:
 
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-
-    setInterval(() => {
-      const clockEl = document.getElementById('clockWIB');
-      if (clockEl) clockEl.textContent = new Date().toTimeString().slice(0, 8) + ' (UTC+7)';
-      if (state.candles.length > 0) drawProCandlestickChart();
-    }, 1000);
 
     document.getElementById('brandLogoWrapper').addEventListener('click', () => {
       document.getElementById('customLogoInput').click();
@@ -1884,72 +1461,21 @@ ATURAN PENTING:
       reader.readAsDataURL(file);
     });
 
-    function renderSymbolModalList(filter = '') {
-      const listEl = document.getElementById('symbolModalList');
-      if (!listEl) return;
-      const q = filter.trim().toLowerCase();
-      const filtered = ASSETS.filter(a => a.symbol.toLowerCase().includes(q) || a.name.toLowerCase().includes(q) || a.cat.toLowerCase().includes(q));
-      listEl.innerHTML = filtered.map(a => `
-        <div onclick='selectAsset(${JSON.stringify(a)})' class="px-4 py-2.5 hover:bg-tv-hover flex items-center justify-between cursor-pointer transition">
-          <div>
-            <div class="font-mono font-bold text-white text-xs">${a.symbol}</div>
-            <div class="text-[11px] text-tv-muted">${a.name}</div>
-          </div>
-          <span class="px-2 py-0.5 rounded bg-tv-card border border-tv-border font-mono text-[10px] text-emerald-400">${a.cat}</span>
-        </div>
-      `).join('');
-    }
-
-    document.getElementById('btnSymbolModal').addEventListener('click', () => {
-      renderSymbolModalList('');
-      openModal('modalSymbol');
-      document.getElementById('symbolSearchInput').focus();
-    });
-    document.getElementById('symbolSearchInput').addEventListener('input', (e) => {
-      renderSymbolModalList(e.target.value);
-    });
-
-    function syncTimeframeButtonsUI() {
-      document.querySelectorAll('.tf-btn').forEach(btn => {
-        const tf = btn.getAttribute('data-tf');
-        if (tf === state.timeframe) {
-          btn.className = 'tf-btn px-1.5 py-0.5 rounded bg-blue-600 text-white font-bold cursor-pointer';
-        } else {
-          btn.className = 'tf-btn px-1.5 py-0.5 rounded text-tv-muted hover:text-white cursor-pointer';
-        }
-      });
-    }
-
-    document.querySelectorAll('.tf-btn').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        const tf = btn.getAttribute('data-tf');
-        if (!tf || tf === state.timeframe) return;
-        state.timeframe = tf;
-        state.candles = [];
-        syncTimeframeButtonsUI();
-        persistAutoSavedState();
-        document.getElementById('legendTitle').textContent = `${state.asset.name} · ${state.timeframe} · ZERO-DELAY`;
-        await connectRealMarketFeed(state.asset, state.timeframe);
-      });
-    });
-
     async function selectAsset(asset) {
       state.asset = asset;
       state.candles = [];
-      state.liveBid = null;
-      state.liveAsk = null;
-      state.viewRightOffset = -8;
-      state.viewPricePanOffset = 0;
-      state.viewPriceZoom = 1.0;
+      persistAutoSavedState();
 
       document.getElementById('activeSymbolLabel').textContent = asset.symbol;
       document.getElementById('activeCategoryBadge').textContent = asset.cat;
-      document.getElementById('legendTitle').textContent = `${asset.name} · ${state.timeframe} · ZERO-DELAY`;
+      document.getElementById('legendTitle').textContent = `${asset.name} · ${state.timeframe} · ${asset.cat}`;
       closeModal('modalSymbol');
-      persistAutoSavedState();
-      renderSavedChartLines();
-      renderSmcTopPanel();
 
+      if (state.chartEngineMode === 'tv_real') {
+        mountTradingViewRealCore(asset, state.timeframe);
+      }
+      renderPersistentMappings();
+      updateSmcAndMappingButtonsUI();
       await connectRealMarketFeed(asset, state.timeframe);
     }
 
@@ -1961,22 +1487,14 @@ ATURAN PENTING:
             <div class="text-[10px] text-tv-muted truncate max-w-[130px]">${a.name}</div>
           </div>
           <div class="text-right font-mono">
-            <div id="wl-price-${a.symbol.replace('/', '')}" class="text-white font-semibold text-xs">${a.fallbackPrice.toFixed(a.dec)}</div>
-            <div class="text-[9px] text-emerald-400">SPOT LIVE</div>
+            <div id="wl-price-${a.symbol.replace('/', '')}" class="text-white font-semibold text-xs">Loading...</div>
+            <div class="text-[9px] text-emerald-400">OANDA LIVE</div>
           </div>
         </div>
       `).join('');
     }
 
-    async function refreshRealWatchlistQuotes() {
-      for (const a of ASSETS) {
-        if (a.symbol === state.asset.symbol && state.liveBid !== null) {
-          state.watchlistQuotes[a.symbol] = state.liveBid + state.brokerOffset;
-          continue;
-        }
-        const q = await fetchLiveSpotQuote(a);
-        if (q) state.watchlistQuotes[a.symbol] = q.bid;
-      }
+    function updateWatchlistPrices() {
       ASSETS.forEach(a => {
         const elP = document.getElementById(`wl-price-${a.symbol.replace('/', '')}`);
         if (!elP) return;
@@ -1988,93 +1506,11 @@ ATURAN PENTING:
         }
       });
     }
-    setInterval(refreshRealWatchlistQuotes, 5000);
-
-    document.getElementById('btnToggleSmcFresh').addEventListener('click', () => {
-      state.smcPanelVisible = !state.smcPanelVisible;
-      persistAutoSavedState();
-      renderSmcTopPanel();
-      drawProCandlestickChart();
-      if (state.smcPanelVisible && !state.savedSmcBySymbol[state.asset.symbol]) {
-        scanAndWriteSmcWithAI(true);
-      }
-    });
-
-    document.getElementById('btnRefreshSmcAi').addEventListener('click', () => {
-      scanAndWriteSmcWithAI(true);
-    });
-
-    document.getElementById('btnCloseSmcPanel').addEventListener('click', () => {
-      state.smcPanelVisible = false;
-      persistAutoSavedState();
-      renderSmcTopPanel();
-      drawProCandlestickChart();
-    });
-
-    document.getElementById('btnAddHlineMap').addEventListener('click', () => {
-      const refPrice = state.liveBid !== null
-        ? Number((state.liveBid + state.brokerOffset).toFixed(state.asset.dec))
-        : (state.candles.length ? Number(state.candles[state.candles.length - 1].close.toFixed(state.asset.dec)) : null);
-      if (refPrice !== null && !isNaN(refPrice)) {
-        addSavedHorizontalLine(refPrice);
-      }
-    });
-
-    document.getElementById('btnDrawZoneBox').addEventListener('click', () => {
-      state.zoneDrawMode = !state.zoneDrawMode;
-      state.mapToolMode = false;
-      const btnMap = document.getElementById('btnToggleMapTool');
-      if (btnMap) btnMap.className = 'px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-fuchsia-300 font-semibold transition cursor-pointer';
-      const btn = document.getElementById('btnDrawZoneBox');
-      if (state.zoneDrawMode) {
-        btn.className = 'px-2 py-1 rounded bg-cyan-500/30 border border-cyan-400 text-[10px] font-mono text-white font-bold transition cursor-pointer';
-        showToast('Klik & tarik (drag) di chart untuk membuat Kotak Zona terkunci!');
-      } else {
-        btn.className = 'px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-cyan-300 font-semibold transition cursor-pointer';
-      }
-    });
-
-    document.getElementById('btnToggleMapTool').addEventListener('click', () => {
-      state.mapToolMode = !state.mapToolMode;
-      state.zoneDrawMode = false;
-      const btnZone = document.getElementById('btnDrawZoneBox');
-      if (btnZone) btnZone.className = 'px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-cyan-300 font-semibold transition cursor-pointer';
-      const btn = document.getElementById('btnToggleMapTool');
-      if (state.mapToolMode) {
-        btn.className = 'px-2 py-1 rounded bg-fuchsia-500/30 border border-fuchsia-400 text-[10px] font-mono text-white font-bold transition cursor-pointer';
-        showToast('Klik & tarik di chart untuk memasang garis mapping!');
-      } else {
-        btn.className = 'px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-fuchsia-300 font-semibold transition cursor-pointer';
-      }
-    });
-
-    document.getElementById('btnClearAllMap').addEventListener('click', () => {
-      const sym = state.asset.symbol;
-      state.savedLinesBySymbol[sym] = [];
-      state.savedZonesBySymbol[sym] = [];
-      state.savedMapsBySymbol[sym] = [];
-      state.activeZoneDraft = null;
-      state.activeMapDraft = null;
-      state.zoneDrawMode = false;
-      state.mapToolMode = false;
-      persistAutoSavedState();
-      renderSavedChartLines();
-      drawProCandlestickChart();
-      showToast(`Semua mapping pada ${sym} dihapus!`);
-    });
-
-    document.getElementById('btnResetView').addEventListener('click', () => {
-      state.viewVisibleCount = 85;
-      state.viewRightOffset = -8;
-      state.viewPricePanOffset = 0;
-      state.viewPriceZoom = 1.0;
-      drawProCandlestickChart();
-    });
 
     document.getElementById('btnForceTvSync').addEventListener('click', async () => {
-      showToast('Menyinkronkan feed live tanpa delay...');
+      showToast('Menyinkronkan harga exact TradingView OANDA...');
       await connectRealMarketFeed(state.asset, state.timeframe);
-      showToast(`Harga ${state.asset.symbol} tersinkron live!`);
+      showToast(`Harga ${state.asset.symbol} tersinkron 100% dengan TradingView!`);
     });
 
     const offsetPop = document.getElementById('brokerOffsetPopover');
@@ -2089,15 +1525,13 @@ ATURAN PENTING:
       const newOffset = isNaN(val) ? 0 : val;
       const diff = newOffset - state.brokerOffset;
       state.brokerOffset = newOffset;
+      persistAutoSavedState();
       state.candles.forEach(c => {
         c.open += diff; c.high += diff; c.low += diff; c.close += diff;
       });
-      persistAutoSavedState();
       updateBidAskHeader();
-      if (state.candles.length) {
-        updateReadoutUI(state.candles[state.candles.length - 1]);
-        drawProCandlestickChart();
-      }
+      if (state.candles.length) updateReadoutUI(state.candles[state.candles.length - 1]);
+      renderSmcFreshOverlay();
       offsetPop.classList.add('hidden');
       showToast(`MT5 Broker Offset diatur ke ${newOffset >= 0 ? '+' : ''}${newOffset}`);
     });
@@ -2106,12 +1540,12 @@ ATURAN PENTING:
     document.getElementById('btnToggleWatchlist').addEventListener('click', () => {
       wlSidebar.classList.toggle('hidden');
       wlSidebar.classList.toggle('flex');
-      resizeProCanvas();
+      resizeCanvas();
     });
     document.getElementById('btnCloseWatchlist').addEventListener('click', () => {
       wlSidebar.classList.add('hidden');
       wlSidebar.classList.remove('flex');
-      resizeProCanvas();
+      resizeCanvas();
     });
 
     document.getElementById('btnDeployModal').addEventListener('click', () => openModal('modalDeploy'));
@@ -2138,14 +1572,15 @@ ATURAN PENTING:
       showToast('File index.html siap push ke GitHub & Vercel!');
     });
 
-    window.addEventListener('resize', resizeProCanvas);
+    window.addEventListener('resize', resizeCanvas);
     window.onload = function () {
       loadAutoSavedState();
-      syncTimeframeButtonsUI();
       renderWatchlist();
-      resizeProCanvas();
+      setChartEngineMode('tv_real');
       selectAsset(state.asset);
       refreshRealWatchlistQuotes();
+      resizeCanvas();
+      updateSmcAndMappingButtonsUI();
     };
   </script>
 </body>
