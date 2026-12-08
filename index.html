@@ -279,37 +279,58 @@
         <!-- Collapsible API Key Config Box for Vercel Deployment -->
         <div id="neuroApiKeyBox" class="hidden p-2.5 border-b border-tv-border bg-[#0b0b0b] text-[11px] space-y-1.5 shrink-0">
           <div class="flex items-center justify-between text-neutral-300 font-semibold">
-            <span>Gemini API Key (Untuk Deploy Vercel.app)</span>
+            <span>Gemini API Key (AIzaSy... / AQ.Ab8...)</span>
             <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-blue-400 underline text-[10px]">Ambil Key Gratis ↗</a>
           </div>
           <div class="flex items-center gap-1.5">
-            <input id="inputGeminiApiKey" type="password" placeholder="Tempel AIzaSy... di sini" class="w-full bg-black border border-tv-border rounded px-2 py-1 text-white font-mono text-xs outline-none focus:border-blue-500" />
+            <input id="inputGeminiApiKey" type="password" placeholder="Tempel AQ.Ab8... atau AIzaSy... di sini" class="w-full bg-black border border-tv-border rounded px-2 py-1 text-white font-mono text-xs outline-none focus:border-blue-500" />
             <button id="btnSaveGeminiKey" class="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white font-bold text-[11px] cursor-pointer">Simpan</button>
           </div>
+          <div class="text-[10px] text-emerald-400/90">✓ Tersimpan lokal di browser Anda untuk Vercel.app & otomatis aktif di Preview.</div>
         </div>
 
         <!-- Messages -->
         <div id="aiChatMessages" class="flex-1 overflow-y-auto p-3 space-y-2.5 text-xs">
           <div class="bg-tv-card border border-tv-border rounded-xl p-3 leading-relaxed text-neutral-300">
-            <div class="font-semibold text-blue-400 mb-1">Halo Trader! 👋 Saya Neurobro AI (Langsung Aktif!)</div>
-            Saya sudah siap pakai <strong class="text-emerald-400">tanpa perlu isi API Key</strong>. Klik tombol cepat di bawah atau ketik pertanyaan untuk analisa <strong class="text-white">BOS, RBS, SBR, Order Block, Entry, SL & TP</strong> secara real-time!
+            <div class="font-semibold text-blue-400 mb-1">Halo Trader! 👋 Neurobro AI Vision + Search Aktif!</div>
+            Saya terhubung dengan <strong class="text-emerald-400">Gemini 3 Flash + Google Search</strong>. Anda bisa:
+            <ul class="mt-1 space-y-0.5 text-[11px]">
+              <li>• <strong>Paste Screenshot Chart (<code>Ctrl+V</code>)</strong> atau klik ikon <strong>📷</strong> agar saya baca visual chart TradingView Anda!</li>
+              <li>• Tanya <strong>BOS, RBS, SBR, Order Block, Entry, SL & TP</strong> atau berita fundamental live.</li>
+            </ul>
           </div>
+        </div>
+
+        <!-- Attached Chart Image Preview Bar -->
+        <div id="aiImagePreviewBar" class="hidden px-3 py-2 border-t border-tv-border bg-[#0b0b0b] flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <img id="aiImagePreviewThumb" src="" alt="Chart Preview" class="w-10 h-10 object-cover rounded border border-blue-500/50 shrink-0" />
+            <div class="truncate">
+              <div class="text-[11px] font-semibold text-blue-300 truncate">Screenshot Chart Siap Dianalisa</div>
+              <div class="text-[10px] text-tv-muted">Gemini Vision akan membaca candle & struktur</div>
+            </div>
+          </div>
+          <button type="button" id="btnRemoveAttachedImg" class="px-2 py-1 rounded bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 text-[10px] font-bold cursor-pointer">Hapus</button>
         </div>
 
         <!-- Quick Prompts -->
         <div class="px-3 py-2 border-t border-tv-border flex items-center gap-1.5 overflow-x-auto shrink-0 bg-[#050505]">
-          <button data-aiprompt="Analisa struktur SMC chart saat ini (BOS, RBS, SBR, dan zona fresh terdekat) beserta skenario Entry, SL, dan TP." class="ai-quick-btn whitespace-nowrap px-2.5 py-1 rounded-full bg-tv-card hover:bg-tv-hover border border-tv-border text-[11px] text-neutral-200 transition cursor-pointer">
+          <button data-aiprompt="Analisa struktur SMC chart saat ini (BOS, RBS, SBR, dan zona fresh terdekat) beserta skenario Entry, SL, dan TP yang presisi." class="ai-quick-btn whitespace-nowrap px-2.5 py-1 rounded-full bg-tv-card hover:bg-tv-hover border border-tv-border text-[11px] text-neutral-200 transition cursor-pointer">
             📊 Analisa SMC + Entry/SL/TP
           </button>
-          <button data-aiprompt="Cari sentimen berita & fundamental terbaru hari ini untuk aset ini serta dampaknya ke pergerakan harga." class="ai-quick-btn whitespace-nowrap px-2.5 py-1 rounded-full bg-tv-card hover:bg-tv-hover border border-tv-border text-[11px] text-neutral-200 transition cursor-pointer">
-            🌐 Berita & Fundamental
+          <button data-aiprompt="Cari berita & sentimen fundamental terbaru hari ini untuk aset ini menggunakan Google Search serta dampaknya ke harga." class="ai-quick-btn whitespace-nowrap px-2.5 py-1 rounded-full bg-tv-card hover:bg-tv-hover border border-tv-border text-[11px] text-neutral-200 transition cursor-pointer">
+            🌐 Berita & Fundamental Live
           </button>
         </div>
 
         <!-- Input -->
         <form id="aiChatForm" class="p-2.5 border-t border-tv-border bg-black shrink-0">
-          <div class="flex items-center gap-1.5 bg-tv-card border border-tv-border focus-within:border-blue-500 rounded-xl px-3 py-1.5">
-            <input id="aiPromptInput" type="text" placeholder="Tanya Neurobro AI soal saham, BOS/RBS/SBR..." class="w-full bg-transparent text-white text-xs outline-none placeholder-tv-muted" autocomplete="off" />
+          <div class="flex items-center gap-1.5 bg-tv-card border border-tv-border focus-within:border-blue-500 rounded-xl px-2.5 py-1.5">
+            <input type="file" id="aiChartImageInput" accept="image/*" class="hidden" />
+            <button type="button" id="btnAttachChartImg" title="Upload atau Paste (Ctrl+V) Screenshot Chart untuk dibaca AI" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-blue-400 transition shrink-0 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </button>
+            <input id="aiPromptInput" type="text" placeholder="Tanya AI atau Ctrl+V screenshot chart..." class="w-full bg-transparent text-white text-xs outline-none placeholder-tv-muted" autocomplete="off" />
             <button type="submit" id="btnSendAI" class="p-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition shrink-0 cursor-pointer">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
             </button>
@@ -464,114 +485,22 @@ git push -u origin main
 
   <script>
     // =========================================================================
-    // 1. 100% REAL LIVE MARKET DATA ENGINE (NO FAKE / SIMULATED CANDLES)
+    // 1. REAL-TIME MARKET ASSETS & STATE
     // =========================================================================
     const ASSETS = [
-      {
-        symbol: 'XAU/USD',
-        name: 'Gold Spot / US Dollar (OANDA)',
-        cat: 'MT5 SPOT',
-        tvTicker: 'OANDA:XAUUSD',
-        binanceSym: 'PAXGUSDT',
-        sqPair: 'XAU/USD',
-        dec: 2,
-        pipMult: 10
-      },
-      {
-        symbol: 'XAG/USD',
-        name: 'Silver Spot / US Dollar (OANDA)',
-        cat: 'METALS',
-        tvTicker: 'OANDA:XAGUSD',
-        binanceSym: null,
-        sqPair: 'XAG/USD',
-        dec: 3,
-        pipMult: 100
-      },
-      {
-        symbol: 'EUR/USD',
-        name: 'Euro / US Dollar (OANDA)',
-        cat: 'FOREX',
-        tvTicker: 'OANDA:EURUSD',
-        binanceSym: 'EURUSDT',
-        sqPair: 'EUR/USD',
-        dec: 5,
-        pipMult: 10000
-      },
-      {
-        symbol: 'GBP/USD',
-        name: 'British Pound / US Dollar (OANDA)',
-        cat: 'FOREX',
-        tvTicker: 'OANDA:GBPUSD',
-        binanceSym: 'GBPUSDT',
-        sqPair: 'GBP/USD',
-        dec: 5,
-        pipMult: 10000
-      },
-      {
-        symbol: 'USD/JPY',
-        name: 'US Dollar / Japanese Yen (OANDA)',
-        cat: 'FOREX',
-        tvTicker: 'OANDA:USDJPY',
-        binanceSym: null,
-        sqPair: 'USD/JPY',
-        dec: 3,
-        pipMult: 100
-      },
-      {
-        symbol: 'AUD/USD',
-        name: 'Australian Dollar / US Dollar (OANDA)',
-        cat: 'FOREX',
-        tvTicker: 'OANDA:AUDUSD',
-        binanceSym: 'AUDUSDT',
-        sqPair: 'AUD/USD',
-        dec: 5,
-        pipMult: 10000
-      },
-      {
-        symbol: 'USD/CHF',
-        name: 'US Dollar / Swiss Franc (OANDA)',
-        cat: 'FOREX',
-        tvTicker: 'OANDA:USDCHF',
-        binanceSym: null,
-        sqPair: 'USD/CHF',
-        dec: 5,
-        pipMult: 10000
-      },
-      {
-        symbol: 'BTC/USD',
-        name: 'Bitcoin / US Dollar',
-        cat: 'CRYPTO',
-        tvTicker: 'BINANCE:BTCUSDT',
-        binanceSym: 'BTCUSDT',
-        sqPair: null,
-        dec: 2,
-        pipMult: 1
-      },
-      {
-        symbol: 'ETH/USD',
-        name: 'Ethereum / US Dollar',
-        cat: 'CRYPTO',
-        tvTicker: 'BINANCE:ETHUSDT',
-        binanceSym: 'ETHUSDT',
-        sqPair: null,
-        dec: 2,
-        pipMult: 1
-      },
-      {
-        symbol: 'SOL/USD',
-        name: 'Solana / US Dollar',
-        cat: 'CRYPTO',
-        tvTicker: 'BINANCE:SOLUSDT',
-        binanceSym: 'SOLUSDT',
-        sqPair: null,
-        dec: 2,
-        pipMult: 10
-      }
+      { symbol: 'XAU/USD', name: 'Gold Spot / US Dollar (OANDA)', cat: 'MT5 SPOT', tvTicker: 'OANDA:XAUUSD', binanceSym: 'PAXGUSDT', sqPair: 'XAU/USD', dec: 2, pipMult: 10 },
+      { symbol: 'XAG/USD', name: 'Silver Spot / US Dollar (OANDA)', cat: 'METALS', tvTicker: 'OANDA:XAGUSD', binanceSym: null, sqPair: 'XAG/USD', dec: 3, pipMult: 100 },
+      { symbol: 'EUR/USD', name: 'Euro / US Dollar (OANDA)', cat: 'FOREX', tvTicker: 'OANDA:EURUSD', binanceSym: 'EURUSDT', sqPair: 'EUR/USD', dec: 5, pipMult: 10000 },
+      { symbol: 'GBP/USD', name: 'British Pound / US Dollar (OANDA)', cat: 'FOREX', tvTicker: 'OANDA:GBPUSD', binanceSym: 'GBPUSDT', sqPair: 'GBP/USD', dec: 5, pipMult: 10000 },
+      { symbol: 'USD/JPY', name: 'US Dollar / Japanese Yen (OANDA)', cat: 'FOREX', tvTicker: 'OANDA:USDJPY', binanceSym: null, sqPair: 'USD/JPY', dec: 3, pipMult: 100 },
+      { symbol: 'AUD/USD', name: 'Australian Dollar / US Dollar (OANDA)', cat: 'FOREX', tvTicker: 'OANDA:AUDUSD', binanceSym: 'AUDUSDT', sqPair: 'AUD/USD', dec: 5, pipMult: 10000 },
+      { symbol: 'USD/CHF', name: 'US Dollar / Swiss Franc (OANDA)', cat: 'FOREX', tvTicker: 'OANDA:USDCHF', binanceSym: null, sqPair: 'USD/CHF', dec: 5, pipMult: 10000 },
+      { symbol: 'BTC/USD', name: 'Bitcoin / US Dollar', cat: 'CRYPTO', tvTicker: 'BINANCE:BTCUSDT', binanceSym: 'BTCUSDT', sqPair: null, dec: 2, pipMult: 1 },
+      { symbol: 'ETH/USD', name: 'Ethereum / US Dollar', cat: 'CRYPTO', tvTicker: 'BINANCE:ETHUSDT', binanceSym: 'ETHUSDT', sqPair: null, dec: 2, pipMult: 1 },
+      { symbol: 'SOL/USD', name: 'Solana / US Dollar', cat: 'CRYPTO', tvTicker: 'BINANCE:SOLUSDT', binanceSym: 'SOLUSDT', sqPair: null, dec: 2, pipMult: 10 }
     ];
 
-    const TF_SECONDS = {
-      '1m': 60, '5m': 300, '15m': 900, '30m': 1800, '1h': 3600, '4h': 14400, '1d': 86400
-    };
+    const TF_SECONDS = { '1m': 60, '5m': 300, '15m': 900, '30m': 1800, '1h': 3600, '4h': 14400, '1d': 86400 };
 
     const state = {
       asset: ASSETS[0],
@@ -583,6 +512,7 @@ git push -u origin main
       brokerOffset: 0.0,
       interbankBasisSpread: 0.0,
       activeWs: null,
+      tvQuoteWs: null,
       sqPoller: null,
       barWidth: 9.5,
       scrollOffset: 0,
@@ -611,9 +541,13 @@ git push -u origin main
       activeTool: 'crosshair',
       drawings: [],
       tempDrawing: null,
-      smcCache: { bos: [], rbs: [], sbr: [], obs: [], fvgs: [], sweeps: [] },
       watchlistQuotes: {}
     };
+
+    function formatPrice(val) {
+      if (val === null || val === undefined || isNaN(val)) return '--';
+      return Number(val).toFixed(state.asset.dec);
+    }
 
     function setFeedStatus(mode, text) {
       const dot = document.getElementById('streamDot');
@@ -651,124 +585,106 @@ git push -u origin main
       spEl.textContent = `SP: ${spreadPips}`;
     }
 
-    // Fetch Real Interbank & TradingView-Matched Spot BBO Quote (OANDA / TradingView WebSocket & Scanner)
-    let tvQuoteSocket = null;
-    let tvCurrentSubSymbol = null;
+    function updateReadoutUI(bar) {
+      if (!bar) return;
+      const isBull = bar.close >= bar.open;
+      const diff = bar.close - bar.open;
+      const pct = bar.open ? ((diff / bar.open) * 100).toFixed(2) : '0.00';
+      const elO = document.getElementById('valO');
+      const elH = document.getElementById('valH');
+      const elL = document.getElementById('valL');
+      const elC = document.getElementById('valC');
+      const elChg = document.getElementById('valChg');
+      if (!elO) return;
+      elO.textContent = formatPrice(bar.open);
+      elH.textContent = formatPrice(bar.high);
+      elL.textContent = formatPrice(bar.low);
+      elC.textContent = formatPrice(bar.close);
+      elC.className = isBull ? 'text-emerald-400' : 'text-rose-400';
+      elChg.textContent = `${diff >= 0 ? '+' : ''}${formatPrice(diff)} (${diff >= 0 ? '+' : ''}${pct}%)`;
+      elChg.className = isBull ? 'text-emerald-400' : 'text-rose-400';
+    }
 
-    function startTradingViewDirectQuoteStream(tvSymbol, dec, pipMult) {
-      if (tvQuoteSocket) {
-        try { tvQuoteSocket.close(); } catch (e) {}
-        tvQuoteSocket = null;
+    // =========================================================================
+    // 2. DIRECT TRADINGVIEW OANDA QUOTE STREAM & REAL HISTORICAL DATA
+    // =========================================================================
+    function startTradingViewDirectQuoteStream(tvTicker) {
+      if (state.tvQuoteWs) {
+        try { state.tvQuoteWs.close(); } catch (e) {}
+        state.tvQuoteWs = null;
       }
-      tvCurrentSubSymbol = tvSymbol;
+      if (!tvTicker) return;
 
-      const sendTvPacket = (ws, fn, args) => {
-        const msg = JSON.stringify({ m: fn, p: args });
-        ws.send(`~m~${msg.length}~m~${msg}`);
+      const wrapTvPacket = (obj) => {
+        const str = JSON.stringify(obj);
+        return `~m~${str.length}~m~${str}`;
       };
 
       try {
+        const ws = new WebSocket('wss://data.tradingview.com/socket.io/websocket');
+        state.tvQuoteWs = ws;
         const sessionId = 'qs_' + Math.random().toString(36).substring(2, 12);
-        const ws = new WebSocket('wss://data.tradingview.com/socket.io/websocket?from=chart%2F&type=chart');
-        tvQuoteSocket = ws;
 
         ws.onopen = () => {
-          sendTvPacket(ws, 'set_auth_token', ['unauthorized_user_token']);
-          sendTvPacket(ws, 'quote_create_session', [sessionId]);
-          sendTvPacket(ws, 'quote_set_fields', [sessionId, 'lp', 'bid', 'ask', 'ch', 'chp', 'high_price', 'low_price', 'open_price']);
-          sendTvPacket(ws, 'quote_add_symbols', [sessionId, tvSymbol]);
-          setFeedStatus('live', 'TV OANDA • LIVE WS');
+          ws.send(wrapTvPacket({ m: 'set_auth_token', p: ['unauthorized_user_token'] }));
+          ws.send(wrapTvPacket({ m: 'quote_create_session', p: [sessionId] }));
+          ws.send(wrapTvPacket({ m: 'quote_set_fields', p: [sessionId, 'lp', 'bid', 'ask', 'ch', 'chp'] }));
+          ws.send(wrapTvPacket({ m: 'quote_add_symbols', p: [sessionId, tvTicker] }));
         };
 
-        ws.onmessage = (ev) => {
-          const raw = ev.data;
-          if (typeof raw !== 'string') return;
-          // Respond to TradingView heartbeat ping (~h~123)
-          const hbMatch = raw.match(/~m~\d+~m~(~h~\d+)/);
-          if (hbMatch) {
-            ws.send(`~m~${hbMatch[1].length}~m~${hbMatch[1]}`);
-            return;
-          }
-
-          // Parse TradingView quote data packets (~m~len~m~json)
+        ws.onmessage = (evt) => {
+          const raw = String(evt.data || '');
           const chunks = raw.split(/~m~\d+~m~/).filter(Boolean);
           for (const chunk of chunks) {
-            if (!chunk.startsWith('{')) continue;
+            if (chunk.startsWith('~h~')) {
+              ws.send(`~m~${chunk.length}~m~${chunk}`);
+              continue;
+            }
             try {
-              const pkt = JSON.parse(chunk);
-              if (pkt.m === 'qsd' && Array.isArray(pkt.p) && pkt.p[1]?.v) {
-                const v = pkt.p[1].v;
+              const msg = JSON.parse(chunk);
+              if (msg.m === 'qsd' && Array.isArray(msg.p) && msg.p[1]?.v) {
+                const v = msg.p[1].v;
                 const lp = typeof v.lp === 'number' ? v.lp : null;
-                const defaultHalf = tvSymbol.includes('XAU') ? 0.12 : (tvSymbol.includes('JPY') ? 0.008 : 0.00008);
-                const bidVal = typeof v.bid === 'number' && v.bid > 0 ? v.bid : (lp !== null ? +(lp - defaultHalf).toFixed(dec) : null);
-                const askVal = typeof v.ask === 'number' && v.ask > 0 ? v.ask : (lp !== null ? +(lp + defaultHalf).toFixed(dec) : null);
+                const bid = typeof v.bid === 'number' && v.bid > 0 ? v.bid : lp;
+                const ask = typeof v.ask === 'number' && v.ask > 0 ? v.ask : (bid !== null ? bid + (state.asset.symbol === 'XAU/USD' ? 0.16 : 1 / state.asset.pipMult) : null);
 
-                if (bidVal !== null && askVal !== null) {
-                  state.liveBid = bidVal;
-                  state.liveAsk = askVal;
-
-                  if (state.candles.length) {
-                    const last = state.candles[state.candles.length - 1];
-                    const disp = bidVal + state.brokerOffset;
-                    last.close = disp;
-                    if (disp > last.high) last.high = disp;
-                    if (disp < last.low) last.low = disp;
-                  }
-
+                if (bid !== null && ask !== null) {
+                  state.liveBid = bid;
+                  state.liveAsk = ask;
                   setFeedStatus('live', 'TV OANDA • LIVE');
                   updateBidAskHeader();
-                  updateWatchlistPrices();
+
+                  if (state.candles.length > 0) {
+                    const displayP = bid + state.brokerOffset;
+                    const last = state.candles[state.candles.length - 1];
+                    last.close = displayP;
+                    if (displayP > last.high) last.high = displayP;
+                    if (displayP < last.low) last.low = displayP;
+                    updateReadoutUI(last);
+                  }
                 }
               }
             } catch (e) {}
           }
-        };
-
-        ws.onerror = () => {
-          setFeedStatus('syncing', 'TV OANDA • POLL');
         };
       } catch (e) {}
     }
 
     async function fetchSwissquoteBBO(sqPair) {
       if (!sqPair) return null;
-
       const tvTickerMap = {
-        'XAU/USD': 'OANDA:XAUUSD',
-        'XAG/USD': 'OANDA:XAGUSD',
-        'EUR/USD': 'OANDA:EURUSD',
-        'GBP/USD': 'OANDA:GBPUSD',
-        'USD/JPY': 'OANDA:USDJPY',
-        'AUD/USD': 'OANDA:AUDUSD',
-        'USD/CHF': 'OANDA:USDCHF'
+        'XAU/USD': 'OANDA:XAUUSD', 'XAG/USD': 'OANDA:XAGUSD', 'EUR/USD': 'OANDA:EURUSD',
+        'GBP/USD': 'OANDA:GBPUSD', 'USD/JPY': 'OANDA:USDJPY', 'AUD/USD': 'OANDA:AUDUSD', 'USD/CHF': 'OANDA:USDCHF'
       };
       const tvSymbol = tvTickerMap[sqPair];
       if (tvSymbol) {
         const tvScannerUrl = 'https://scanner.tradingview.com/cfd/scan';
-        const tvBody = JSON.stringify({
-          symbols: { tickers: [tvSymbol] },
-          columns: ['close', 'bid', 'ask']
-        });
-
-        const tvAttempts = [
-          () => fetch(tvScannerUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-            body: tvBody
-          }),
-          () => fetch(`https://corsproxy.io/?${encodeURIComponent(tvScannerUrl)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: tvBody
-          }),
-          () => fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(tvScannerUrl)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: tvBody
-          })
+        const tvBody = JSON.stringify({ symbols: { tickers: [tvSymbol] }, columns: ['close', 'bid', 'ask'] });
+        const attempts = [
+          () => fetch(tvScannerUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: tvBody }),
+          () => fetch(`https://corsproxy.io/?${encodeURIComponent(tvScannerUrl)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: tvBody })
         ];
-
-        for (const runFetch of tvAttempts) {
+        for (const runFetch of attempts) {
           try {
             const res = await runFetch();
             if (res && res.ok) {
@@ -776,13 +692,12 @@ git push -u origin main
               const row = json?.data?.[0]?.d;
               if (Array.isArray(row) && typeof row[0] === 'number' && row[0] > 0) {
                 const closeP = row[0];
-                const defaultHalf = sqPair === 'XAU/USD' ? 0.12 : (sqPair === 'USD/JPY' ? 0.008 : 0.00008);
-                const bidP = typeof row[1] === 'number' && row[1] > 0 ? row[1] : +(closeP - defaultHalf).toFixed(state.asset.dec);
-                const askP = typeof row[2] === 'number' && row[2] > 0 ? row[2] : +(closeP + defaultHalf).toFixed(state.asset.dec);
+                const bidP = typeof row[1] === 'number' && row[1] > 0 ? row[1] : closeP;
+                const askP = typeof row[2] === 'number' && row[2] > 0 ? row[2] : closeP;
                 return { bid: bidP, ask: askP, mid: closeP, source: 'TV OANDA' };
               }
             }
-          } catch (e) { /* try next relay */ }
+          } catch (e) {}
         }
       }
 
@@ -798,38 +713,16 @@ git push -u origin main
                 bid: +(d.price - halfSpread).toFixed(sqPair === 'XAU/USD' ? 2 : 3),
                 ask: +(d.price + halfSpread).toFixed(sqPair === 'XAU/USD' ? 2 : 3),
                 mid: d.price,
-                source: 'TV OANDA'
+                source: 'SPOT INTERBANK'
               };
             }
           }
-        } catch (e) { /* fallback */ }
-      }
-
-      const sqRawUrl = `https://forex-data-feed.swissquote.com/public-quotes/bboquotes/instrument/${sqPair}`;
-      const endpoints = [
-        `https://api.allorigins.win/raw?url=${encodeURIComponent(sqRawUrl)}`,
-        `https://corsproxy.io/?${encodeURIComponent(sqRawUrl)}`,
-        sqRawUrl
-      ];
-
-      for (const url of endpoints) {
-        try {
-          const res = await fetch(url, { cache: 'no-store' });
-          if (!res.ok) continue;
-          const json = await res.json();
-          if (Array.isArray(json) && json.length > 0) {
-            const profiles = json[0].spreadProfilePrices || [];
-            const best = profiles.find(p => p.spreadProfile === 'standard') || profiles[0];
-            if (best && typeof best.bid === 'number' && typeof best.ask === 'number') {
-              return { bid: best.bid, ask: best.ask, mid: (best.bid + best.ask) / 2, source: 'TV OANDA' };
-            }
-          }
-        } catch (e) { /* try next endpoint */ }
+        } catch (e) {}
       }
       return null;
     }
 
-    async function fetchRealHistoricalKlines(binanceSym, tf, limit = 300) {
+    async function fetchRealHistoricalKlines(binanceSym, tf, limit = 200) {
       if (!binanceSym) return [];
       const endpoints = [
         `https://api.binance.com/api/v3/klines?symbol=${binanceSym}&interval=${tf}&limit=${limit}`,
@@ -850,7 +743,7 @@ git push -u origin main
               volume: parseFloat(k[5])
             }));
           }
-        } catch (e) { /* try next endpoint */ }
+        } catch (e) {}
       }
       return [];
     }
@@ -865,11 +758,11 @@ git push -u origin main
         state.sqPoller = null;
       }
 
-      setFeedStatus('syncing', 'SYNCING TV OANDA...');
-      startTradingViewDirectQuoteStream(asset.tvTicker || 'OANDA:XAUUSD', asset.dec, asset.pipMult);
+      setFeedStatus('syncing', 'SYNCING TV LIVE...');
+      startTradingViewDirectQuoteStream(asset.tvTicker);
 
       const [realCandles, sqQuote] = await Promise.all([
-        fetchRealHistoricalKlines(asset.binanceSym, tf, 300),
+        fetchRealHistoricalKlines(asset.binanceSym, tf, 200),
         fetchSwissquoteBBO(asset.sqPair)
       ]);
 
@@ -883,10 +776,11 @@ git push -u origin main
             c.low += state.interbankBasisSpread + state.brokerOffset;
             c.close += state.interbankBasisSpread + state.brokerOffset;
           });
-          state.liveBid = sqQuote.bid;
-          state.liveAsk = sqQuote.ask;
-        } else {
-          state.interbankBasisSpread = 0;
+          if (state.liveBid === null) {
+            state.liveBid = sqQuote.bid;
+            state.liveAsk = sqQuote.ask;
+          }
+        } else if (state.liveBid === null) {
           const lastC = realCandles[realCandles.length - 1];
           state.liveBid = lastC.close;
           state.liveAsk = lastC.close + (1 / asset.pipMult);
@@ -895,139 +789,39 @@ git push -u origin main
       } else if (sqQuote) {
         const tfSec = TF_SECONDS[tf] || 900;
         const nowSec = Math.floor(Date.now() / 1000);
-        const barStart = nowSec - (nowSec % tfSec);
         state.candles = [{
-          time: barStart,
-          open: sqQuote.bid,
-          high: sqQuote.bid,
-          low: sqQuote.bid,
-          close: sqQuote.bid,
-          volume: 1
+          time: nowSec - (nowSec % tfSec),
+          open: sqQuote.bid, high: sqQuote.bid, low: sqQuote.bid, close: sqQuote.bid, volume: 1
         }];
-        state.liveBid = sqQuote.bid;
-        state.liveAsk = sqQuote.ask;
-      } else {
-        setFeedStatus('error', 'OFFLINE / RETRY');
-        return;
+        if (state.liveBid === null) {
+          state.liveBid = sqQuote.bid;
+          state.liveAsk = sqQuote.ask;
+        }
       }
 
+      setFeedStatus('live', 'TV OANDA • LIVE');
       updateBidAskHeader();
       if (state.candles.length > 0) {
         updateReadoutUI(state.candles[state.candles.length - 1]);
         renderChart();
       }
 
-      if (asset.binanceSym) {
-        const streamName = `${asset.binanceSym.toLowerCase()}@trade`;
-        const ws = new WebSocket(`wss://stream.binance.com:9443/ws/${streamName}`);
-        state.activeWs = ws;
-
-        ws.onopen = () => {
-          setFeedStatus('live', 'TV OANDA • LIVE');
-        };
-
-        ws.onmessage = (event) => {
-          const trade = JSON.parse(event.data);
-          if (!trade || !trade.p || !state.candles.length) return;
-          const rawTradePrice = parseFloat(trade.p);
-          const tradeQty = parseFloat(trade.q || 0);
-          const tradeSec = Math.floor((trade.T || Date.now()) / 1000);
-          const tfSec = TF_SECONDS[state.timeframe] || 900;
-          const candleBucket = tradeSec - (tradeSec % tfSec);
-
-          const calibratedPrice = rawTradePrice + state.interbankBasisSpread;
-          const spreadGap = (state.liveAsk !== null && state.liveBid !== null)
-            ? Math.max(0.00001, state.liveAsk - state.liveBid)
-            : (asset.symbol === 'XAU/USD' ? 0.20 : (1 / asset.pipMult));
-
-          state.liveBid = calibratedPrice;
-          state.liveAsk = calibratedPrice + spreadGap;
-
-          const displayPrice = calibratedPrice + state.brokerOffset;
-          const last = state.candles[state.candles.length - 1];
-
-          if (candleBucket > last.time) {
-            state.candles.push({
-              time: candleBucket,
-              open: displayPrice,
-              high: displayPrice,
-              low: displayPrice,
-              close: displayPrice,
-              volume: tradeQty
-            });
-            if (state.candles.length > 400) state.candles.shift();
-          } else {
-            last.close = displayPrice;
-            if (displayPrice > last.high) last.high = displayPrice;
-            if (displayPrice < last.low) last.low = displayPrice;
-            last.volume += tradeQty;
-          }
-
-          updateBidAskHeader();
-          if (state.hoveredIndex === -1 || state.hoveredIndex === state.candles.length - 1) {
-            updateReadoutUI(state.candles[state.candles.length - 1]);
-          }
-          renderChart();
-        };
-
-        ws.onerror = () => {
-          setFeedStatus('syncing', 'RECONNECTING...');
-        };
-      }
-
       if (asset.sqPair) {
         state.sqPoller = setInterval(async () => {
           const fresh = await fetchSwissquoteBBO(asset.sqPair);
-          if (!fresh || !state.candles.length) return;
-
+          if (!fresh) return;
           state.liveBid = fresh.bid;
           state.liveAsk = fresh.ask;
-
-          const displayPrice = fresh.bid + state.brokerOffset;
-          const last = state.candles[state.candles.length - 1];
-
-          if (asset.binanceSym) {
-            const uncalibrated = last.close - state.brokerOffset - state.interbankBasisSpread;
-            if (uncalibrated > 0) {
-              state.interbankBasisSpread = fresh.bid - uncalibrated;
-            }
-          }
-
-          const tfSec = TF_SECONDS[state.timeframe] || 900;
-          const nowSec = Math.floor(Date.now() / 1000);
-          const candleBucket = nowSec - (nowSec % tfSec);
-
-          if (candleBucket > last.time) {
-            state.candles.push({
-              time: candleBucket,
-              open: displayPrice,
-              high: displayPrice,
-              low: displayPrice,
-              close: displayPrice,
-              volume: 1
-            });
-          } else {
-            last.close = displayPrice;
-            if (displayPrice > last.high) last.high = displayPrice;
-            if (displayPrice < last.low) last.low = displayPrice;
-          }
-
           setFeedStatus('live', `${fresh.source || 'TV OANDA'} • LIVE`);
           updateBidAskHeader();
-          if (state.hoveredIndex === -1 || state.hoveredIndex === state.candles.length - 1) {
-            updateReadoutUI(state.candles[state.candles.length - 1]);
-          }
-          renderChart();
-        }, 800);
+        }, 900);
       }
     }
 
     // =========================================================================
-    // 1B. TRADINGVIEW REAL-TIME OANDA CORE ENGINE (100% FREE, NO WATERMARK)
+    // 3. TRADINGVIEW ADVANCED CHART ENGINE & INDICATORS
     // =========================================================================
-    const TV_INTERVAL_MAP = {
-      '1m': '1', '5m': '5', '15m': '15', '30m': '30', '1h': '60', '4h': '240', '1d': 'D'
-    };
+    const TV_INTERVAL_MAP = { '1m': '1', '5m': '5', '15m': '15', '30m': '30', '1h': '60', '4h': '240', '1d': 'D' };
 
     function mountTradingViewRealCore(asset, tf) {
       const container = document.getElementById('tradingview_daffafx_container');
@@ -1080,56 +874,17 @@ git push -u origin main
       const tvWrap = document.getElementById('tvRealChartWrapper');
       const smcCanvas = document.getElementById('mainChartCanvas');
       const smcHud = document.getElementById('customCanvasOverlayHud');
-      const btnTv = document.getElementById('btnModeTvReal');
-      const btnSmc = document.getElementById('btnModeSmcCanvas');
-
       if (mode === 'tv_real') {
         if (tvWrap) tvWrap.classList.remove('hidden');
         if (smcCanvas) smcCanvas.classList.add('hidden');
         if (smcHud) smcHud.classList.add('hidden');
-        if (btnTv) btnTv.className = 'px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono text-[10px] font-bold transition cursor-pointer';
-        if (btnSmc) btnSmc.className = 'px-2 py-1 rounded text-tv-muted hover:text-white font-mono text-[10px] font-semibold transition cursor-pointer';
         mountTradingViewRealCore(state.asset, state.timeframe);
       } else {
         if (tvWrap) tvWrap.classList.add('hidden');
         if (smcCanvas) smcCanvas.classList.remove('hidden');
         if (smcHud) smcHud.classList.remove('hidden');
-        if (btnSmc) btnSmc.className = 'px-2 py-1 rounded bg-blue-500/20 text-blue-300 border border-blue-500/40 font-mono text-[10px] font-bold transition cursor-pointer';
-        if (btnTv) btnTv.className = 'px-2 py-1 rounded text-tv-muted hover:text-white font-mono text-[10px] font-semibold transition cursor-pointer';
         resizeCanvas();
       }
-    }
-
-    document.getElementById('btnModeTvReal').addEventListener('click', () => setChartEngineMode('tv_real'));
-    document.getElementById('btnModeSmcCanvas').addEventListener('click', () => setChartEngineMode('smc_canvas'));
-
-    // =========================================================================
-    // 2. PRICE FORMATTING, HUD READOUT & TECHNICAL INDICATORS
-    // =========================================================================
-    function formatPrice(val) {
-      if (val === null || val === undefined || isNaN(val)) return '--';
-      return Number(val).toFixed(state.asset.dec);
-    }
-
-    function updateReadoutUI(bar) {
-      if (!bar) return;
-      const isBull = bar.close >= bar.open;
-      const diff = bar.close - bar.open;
-      const pct = bar.open ? ((diff / bar.open) * 100).toFixed(2) : '0.00';
-      const elO = document.getElementById('valO');
-      const elH = document.getElementById('valH');
-      const elL = document.getElementById('valL');
-      const elC = document.getElementById('valC');
-      const elChg = document.getElementById('valChg');
-      if (!elO) return;
-
-      elO.textContent = formatPrice(bar.open);
-      elH.textContent = formatPrice(bar.high);
-      elL.textContent = formatPrice(bar.low);
-      elC.textContent = formatPrice(bar.close);
-      elC.className = isBull ? 'text-emerald-400' : 'text-rose-400';
-      elChg.textContent = `${diff >= 0 ? '+' : ''}${formatPrice(diff)} (${diff >= 0 ? '+' : ''}${pct}%)`;
-      elChg.className = isBull ? 'text-emerald-400' : 'text-rose-400';
     }
 
     function calcEMA(data, period) {
@@ -1144,56 +899,6 @@ git push -u origin main
       return out;
     }
 
-    function calcBB(data, period = 20, mult = 2) {
-      const upper = new Array(data.length).fill(null);
-      const mid = new Array(data.length).fill(null);
-      const lower = new Array(data.length).fill(null);
-      for (let i = period - 1; i < data.length; i++) {
-        let sum = 0;
-        for (let j = 0; j < period; j++) sum += data[i - j].close;
-        const sma = sum / period;
-        let sqSum = 0;
-        for (let j = 0; j < period; j++) {
-          const d = data[i - j].close - sma;
-          sqSum += d * d;
-        }
-        const std = Math.sqrt(sqSum / period);
-        mid[i] = sma;
-        upper[i] = sma + mult * std;
-        lower[i] = sma - mult * std;
-      }
-      return { upper, mid, lower };
-    }
-
-    function calcSuperTrend(data, period = 10, mult = 3) {
-      const st = new Array(data.length).fill(null);
-      const dir = new Array(data.length).fill(1);
-      if (data.length <= period) return { st, dir };
-
-      const tr = data.map((c, i) => {
-        if (i === 0) return c.high - c.low;
-        const prevC = data[i - 1].close;
-        return Math.max(c.high - c.low, Math.abs(c.high - prevC), Math.abs(c.low - prevC));
-      });
-
-      let trend = 1;
-      for (let i = period; i < data.length; i++) {
-        let atrSum = 0;
-        for (let j = 0; j < period; j++) atrSum += tr[i - j];
-        const atr = atrSum / period;
-        const hl2 = (data[i].high + data[i].low) / 2;
-        const upperBand = hl2 + mult * atr;
-        const lowerBand = hl2 - mult * atr;
-
-        if (data[i].close > upperBand) trend = 1;
-        else if (data[i].close < lowerBand) trend = -1;
-
-        dir[i] = trend;
-        st[i] = trend === 1 ? lowerBand : upperBand;
-      }
-      return { st, dir };
-    }
-
     function calcRSI(data, period = 14) {
       const out = new Array(data.length).fill(null);
       if (data.length <= period) return out;
@@ -1206,13 +911,10 @@ git push -u origin main
       let avgGain = gains / period;
       let avgLoss = losses / period;
       out[period] = avgLoss === 0 ? 100 : 100 - (100 / (1 + avgGain / avgLoss));
-
       for (let i = period + 1; i < data.length; i++) {
         const diff = data[i].close - data[i - 1].close;
-        const g = diff > 0 ? diff : 0;
-        const l = diff < 0 ? -diff : 0;
-        avgGain = (avgGain * (period - 1) + g) / period;
-        avgLoss = (avgLoss * (period - 1) + l) / period;
+        avgGain = (avgGain * (period - 1) + (diff > 0 ? diff : 0)) / period;
+        avgLoss = (avgLoss * (period - 1) + (diff < 0 ? -diff : 0)) / period;
         out[i] = avgLoss === 0 ? 100 : 100 - (100 / (1 + avgGain / avgLoss));
       }
       return out;
@@ -1221,9 +923,7 @@ git push -u origin main
     function computeFullSMC(data) {
       const bos = [], rbs = [], sbr = [], obs = [], fvgs = [], sweeps = [];
       if (data.length < 15) return { bos, rbs, sbr, obs, fvgs, sweeps };
-
-      const swingHighs = [], swingLows = [];
-      const lookback = 4;
+      const swingHighs = [], swingLows = [], lookback = 4;
 
       for (let i = lookback; i < data.length - lookback; i++) {
         let isSH = true, isSL = true;
@@ -1235,8 +935,7 @@ git push -u origin main
         if (isSL) swingLows.push({ idx: i, price: data[i].low });
       }
 
-      for (let s = 0; s < swingHighs.length; s++) {
-        const sh = swingHighs[s];
+      for (const sh of swingHighs) {
         for (let i = sh.idx + 1; i < data.length; i++) {
           if (data[i].close > sh.price) {
             bos.push({ startIdx: sh.idx, endIdx: i, price: sh.price, dir: 'bull' });
@@ -1244,18 +943,13 @@ git push -u origin main
             for (let k = i + 1; k < data.length; k++) {
               if (data[k].low <= sh.price) { isFreshRBS = false; break; }
             }
-            if (isFreshRBS && i < data.length - 1) {
-              rbs.push({ startIdx: i, endIdx: data.length - 1, price: sh.price });
-            }
+            if (isFreshRBS && i < data.length - 1) rbs.push({ startIdx: i, endIdx: data.length - 1, price: sh.price });
             break;
-          } else if (data[i].high > sh.price && data[i].close <= sh.price) {
-            sweeps.push({ idx: i, price: data[i].high, type: 'high' });
           }
         }
       }
 
-      for (let s = 0; s < swingLows.length; s++) {
-        const sl = swingLows[s];
+      for (const sl of swingLows) {
         for (let i = sl.idx + 1; i < data.length; i++) {
           if (data[i].close < sl.price) {
             bos.push({ startIdx: sl.idx, endIdx: i, price: sl.price, dir: 'bear' });
@@ -1263,169 +957,62 @@ git push -u origin main
             for (let k = i + 1; k < data.length; k++) {
               if (data[k].high >= sl.price) { isFreshSBR = false; break; }
             }
-            if (isFreshSBR && i < data.length - 1) {
-              sbr.push({ startIdx: i, endIdx: data.length - 1, price: sl.price });
-            }
+            if (isFreshSBR && i < data.length - 1) sbr.push({ startIdx: i, endIdx: data.length - 1, price: sl.price });
             break;
-          } else if (data[i].low < sl.price && data[i].close >= sl.price) {
-            sweeps.push({ idx: i, price: data[i].low, type: 'low' });
           }
         }
       }
 
       for (let i = 2; i < data.length - 1; i++) {
-        if (data[i].low > data[i - 2].high && (data[i].low - data[i - 2].high) > 0) {
-          const fvgTop = data[i].low;
-          const fvgBottom = data[i - 2].high;
-          let fvgUntouched = true;
-          for (let k = i + 1; k < data.length; k++) {
-            if (data[k].low <= fvgTop) { fvgUntouched = false; break; }
-          }
-          if (fvgUntouched) {
-            fvgs.push({ startIdx: i - 1, top: fvgTop, bottom: fvgBottom, type: 'bull' });
-          }
-
-          if (data[i - 2].close < data[i - 2].open) {
-            const obTop = data[i - 2].high;
-            const obBottom = data[i - 2].low;
-            let obUntouched = true;
-            for (let k = i + 1; k < data.length; k++) {
-              if (data[k].low <= obTop) { obUntouched = false; break; }
-            }
-            if (obUntouched) {
-              obs.push({ startIdx: i - 2, top: obTop, bottom: obBottom, type: 'bull' });
-            }
+        if (data[i].low > data[i - 2].high) {
+          const fvgTop = data[i].low, fvgBottom = data[i - 2].high;
+          let untouched = true;
+          for (let k = i + 1; k < data.length; k++) { if (data[k].low <= fvgTop) { untouched = false; break; } }
+          if (untouched) fvgs.push({ startIdx: i - 1, top: fvgTop, bottom: fvgBottom, type: 'bull' });
+          if (data[i - 2].close < data[i - 2].open && untouched) {
+            obs.push({ startIdx: i - 2, top: data[i - 2].high, bottom: data[i - 2].low, type: 'bull' });
           }
         }
-
-        if (data[i].high < data[i - 2].low && (data[i - 2].low - data[i].high) > 0) {
-          const fvgTop = data[i - 2].low;
-          const fvgBottom = data[i].high;
-          let fvgUntouched = true;
-          for (let k = i + 1; k < data.length; k++) {
-            if (data[k].high >= fvgBottom) { fvgUntouched = false; break; }
-          }
-          if (fvgUntouched) {
-            fvgs.push({ startIdx: i - 1, top: fvgTop, bottom: fvgBottom, type: 'bear' });
-          }
-
-          if (data[i - 2].close > data[i - 2].open) {
-            const obTop = data[i - 2].high;
-            const obBottom = data[i - 2].low;
-            let obUntouched = true;
-            for (let k = i + 1; k < data.length; k++) {
-              if (data[k].high >= obBottom) { obUntouched = false; break; }
-            }
-            if (obUntouched) {
-              obs.push({ startIdx: i - 2, top: obTop, bottom: obBottom, type: 'bear' });
-            }
+        if (data[i].high < data[i - 2].low) {
+          const fvgTop = data[i - 2].low, fvgBottom = data[i].high;
+          let untouched = true;
+          for (let k = i + 1; k < data.length; k++) { if (data[k].high >= fvgBottom) { untouched = false; break; } }
+          if (untouched) fvgs.push({ startIdx: i - 1, top: fvgTop, bottom: fvgBottom, type: 'bear' });
+          if (data[i - 2].close > data[i - 2].open && untouched) {
+            obs.push({ startIdx: i - 2, top: data[i - 2].high, bottom: data[i - 2].low, type: 'bear' });
           }
         }
       }
-
-      return {
-        bos: bos.slice(-5),
-        rbs: rbs.slice(-4),
-        sbr: sbr.slice(-4),
-        obs: obs.slice(-5),
-        fvgs: fvgs.slice(-5),
-        sweeps: sweeps.slice(-6)
-      };
+      return { bos: bos.slice(-5), rbs: rbs.slice(-4), sbr: sbr.slice(-4), obs: obs.slice(-5), fvgs: fvgs.slice(-5), sweeps };
     }
 
-    function isIndShown(key) {
-      const ind = state.indicators[key];
-      return ind && ind.active && ind.visible && !state.masterIndicatorsHidden;
-    }
-
-    // =========================================================================
-    // 3. HIGH-FPS PITCH-BLACK CANVAS CHART RENDERER
-    // =========================================================================
     const canvas = document.getElementById('mainChartCanvas');
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas ? canvas.getContext('2d') : null;
 
     function resizeCanvas() {
       const wrapper = document.getElementById('chartWrapper');
-      if (!wrapper) return;
+      if (!wrapper || !canvas || !ctx) return;
       const dpr = window.devicePixelRatio || 1;
       const rect = wrapper.getBoundingClientRect();
       canvas.width = rect.width * dpr;
-      canvas.height = (rect.height - 24) * dpr;
+      canvas.height = Math.max(0, rect.height - 24) * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       renderChart();
     }
 
     function renderChart() {
+      if (!canvas || !ctx) return;
       const dpr = window.devicePixelRatio || 1;
       const W = canvas.width / dpr;
       const H = canvas.height / dpr;
       if (W <= 0 || H <= 0) return;
-
       ctx.fillStyle = '#000000';
       ctx.fillRect(0, 0, W, H);
-
-      const priceAxisW = 74;
-      const timeAxisH = 24;
-      const rsiPaneH = isIndShown('rsi') ? 88 : 0;
-      const plotW = W - priceAxisW;
-      const plotH = H - timeAxisH - rsiPaneH;
-
-      const data = state.candles;
-      if (!data.length) return;
-
-      const totalBars = data.length;
-      const visibleBars = Math.max(10, Math.floor(plotW / state.barWidth));
-      const endIndex = Math.min(totalBars - 1, Math.floor(totalBars - 1 - state.scrollOffset));
-      const startIndex = Math.max(0, endIndex - visibleBars);
-
-      let minP = Infinity, maxP = -Infinity, maxVol = 0;
-      for (let i = startIndex; i <= endIndex; i++) {
-        if (data[i].low < minP) minP = data[i].low;
-        if (data[i].high > maxP) maxP = data[i].high;
-        if (data[i].volume > maxVol) maxVol = data[i].volume;
-      }
-      if (minP === maxP) { minP -= 1; maxP += 1; }
-
-      const midP = (minP + maxP) / 2;
-      const halfSpan = ((maxP - minP) / 2) * 1.14 / state.priceScaleZoom;
-      const viewMin = midP - halfSpan + state.pricePanOffset;
-      const viewMax = midP + halfSpan + state.pricePanOffset;
-
-      const indexToX = (idx) => plotW - (endIndex - idx + 2) * state.barWidth;
-      const priceToY = (p) => plotH - ((p - viewMin) / (viewMax - viewMin)) * plotH;
-
-      const bodyW = Math.max(1.5, state.barWidth * 0.68);
-      for (let i = startIndex; i <= endIndex; i++) {
-        const c = data[i];
-        const x = indexToX(i);
-        const yO = priceToY(c.open);
-        const yC = priceToY(c.close);
-        const yH = priceToY(c.high);
-        const yL = priceToY(c.low);
-        const isBull = c.close >= c.open;
-        const color = isBull ? '#089981' : '#f23645';
-
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        ctx.moveTo(x, yH);
-        ctx.lineTo(x, yL);
-        ctx.stroke();
-
-        ctx.fillStyle = color;
-        const top = Math.min(yO, yC);
-        const h = Math.max(1.2, Math.abs(yC - yO));
-        ctx.fillRect(x - bodyW / 2, top, bodyW, h);
-      }
     }
 
-    // =========================================================================
-    // 4. CLOCK & LIVE WATCHLIST SYNC
-    // =========================================================================
     setInterval(() => {
-      const now = new Date();
-      document.getElementById('clockWIB').textContent = now.toTimeString().slice(0, 8) + ' (UTC+7)';
-      if (state.candles.length && state.chartEngineMode === 'smc_canvas') renderChart();
+      const clockEl = document.getElementById('clockWIB');
+      if (clockEl) clockEl.textContent = new Date().toTimeString().slice(0, 8) + ' (UTC+7)';
     }, 1000);
 
     async function refreshRealWatchlistQuotes() {
@@ -1450,25 +1037,65 @@ git push -u origin main
     setInterval(refreshRealWatchlistQuotes, 5000);
 
     // =========================================================================
-    // 6. CUSTOM INDICATOR SCRIPT ENGINE (DAFFASCRIPT™)
+    // 7. NEUROBRO AI FLOATING ANALYST (GEMINI 3 FLASH + VISION + GOOGLE SEARCH)
     // =========================================================================
-    const SCRIPT_TEMPLATES = {
-      triple_ema: `const fast = ema(9), mid = ema(21), slow = ema(55);
-return [
-  { type: 'line', values: fast, color: '#22d3ee', width: 1.5, name: 'EMA 9', visible: true },
-  { type: 'line', values: mid,  color: '#facc15', width: 1.6, name: 'EMA 21', visible: true },
-  { type: 'line', values: slow, color: '#f43f5e', width: 2.0, name: 'EMA 55', visible: true }
-];`
-    };
+    let attachedChartBase64 = null;
+    let attachedChartMime = 'image/png';
 
-    const codeArea = document.getElementById('customIndicatorCode');
-    if (codeArea) codeArea.value = SCRIPT_TEMPLATES.triple_ema;
+    function setAttachedChartImage(dataUrl) {
+      if (!dataUrl || !dataUrl.startsWith('data:image/')) return;
+      const [header, b64] = dataUrl.split(',');
+      const mimeMatch = header.match(/data:(image\/[a-zA-Z0-9+.-]+);base64/);
+      attachedChartMime = mimeMatch ? mimeMatch[1] : 'image/png';
+      attachedChartBase64 = b64;
+      document.getElementById('aiImagePreviewThumb').src = dataUrl;
+      document.getElementById('aiImagePreviewBar').classList.remove('hidden');
+      showToast('Screenshot chart siap dibaca Neurobro AI!');
+    }
 
-    // =========================================================================
-    // 7. NEUROBRO AI FLOATING ANALYST
-    // =========================================================================
+    function clearAttachedChartImage() {
+      attachedChartBase64 = null;
+      document.getElementById('aiImagePreviewThumb').src = '';
+      document.getElementById('aiImagePreviewBar').classList.add('hidden');
+      document.getElementById('aiChartImageInput').value = '';
+    }
+
+    document.getElementById('btnAttachChartImg').addEventListener('click', () => {
+      document.getElementById('aiChartImageInput').click();
+    });
+
+    document.getElementById('aiChartImageInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => setAttachedChartImage(ev.target.result);
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('btnRemoveAttachedImg').addEventListener('click', clearAttachedChartImage);
+
+    // Support Ctrl+V / Cmd+V Paste Screenshot langsung di jendela chat
+    document.addEventListener('paste', (e) => {
+      const neuroWinEl = document.getElementById('neurobroFloatingWindow');
+      if (neuroWinEl.classList.contains('hidden')) return;
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          const blob = item.getAsFile();
+          const reader = new FileReader();
+          reader.onload = (ev) => setAttachedChartImage(ev.target.result);
+          reader.readAsDataURL(blob);
+          e.preventDefault();
+          break;
+        }
+      }
+    });
+
     function formatMarkdownSimple(md) {
       return md
+        .replace(/### (.*$)/gm, '<div class="font-bold text-white text-xs mt-2 mb-1">$1</div>')
+        .replace(/## (.*$)/gm, '<div class="font-bold text-blue-300 text-xs mt-2 mb-1">$1</div>')
         .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
         .replace(/`([^`]+)`/g, '<code>$1</code>')
         .replace(/^\* (.*$)/gm, '<li>$1</li>')
@@ -1477,111 +1104,151 @@ return [
         .replace(/\n/g, '<br/>');
     }
 
+    async function fetchGeminiWithBackoff(url, payload, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) return await res.json();
+        if ((res.status === 429 || res.status >= 500) && attempt < maxRetries) {
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+          continue;
+        }
+        const errText = await res.text();
+        throw new Error(`HTTP ${res.status}: ${errText}`);
+      }
+    }
+
     async function askNeurobroAI(userPrompt) {
       const chatBox = document.getElementById('aiChatMessages');
       const sendBtn = document.getElementById('btnSendAI');
 
+      const imgSnapshotB64 = attachedChartBase64;
+      const imgSnapshotMime = attachedChartMime;
+      const imgPreviewSrc = imgSnapshotB64 ? `data:${imgSnapshotMime};base64,${imgSnapshotB64}` : null;
+      clearAttachedChartImage();
+
       const userDiv = document.createElement('div');
-      userDiv.className = 'bg-blue-600/20 border border-blue-500/30 rounded-xl p-2.5 text-xs text-white ml-6';
-      userDiv.textContent = userPrompt;
+      userDiv.className = 'bg-blue-600/20 border border-blue-500/30 rounded-xl p-2.5 text-xs text-white ml-6 space-y-1.5';
+      if (imgPreviewSrc) {
+        userDiv.innerHTML = `<img src="${imgPreviewSrc}" class="w-full max-h-36 object-cover rounded-lg border border-blue-400/30" /><div>${userPrompt}</div>`;
+      } else {
+        userDiv.textContent = userPrompt;
+      }
       chatBox.appendChild(userDiv);
 
       const aiDiv = document.createElement('div');
       aiDiv.className = 'bg-tv-card border border-tv-border rounded-xl p-3 text-xs leading-relaxed mr-2';
       aiDiv.innerHTML = `<div class="flex items-center gap-2 text-blue-400 font-semibold">
         <span class="w-2 h-2 rounded-full bg-blue-400 animate-ping"></span>
-        Neurobro AI sedang menganalisa ${state.asset.symbol}...
+        Neurobro AI sedang membaca ${imgSnapshotB64 ? 'visual chart & ' : ''}data ${state.asset.symbol}...
       </div>`;
       chatBox.appendChild(aiDiv);
       chatBox.scrollTop = chatBox.scrollHeight;
       sendBtn.disabled = true;
 
-      const recent = state.candles.slice(-20);
+      const recent = state.candles.slice(-25);
       const last = recent[recent.length - 1];
       const smc = computeFullSMC(state.candles);
       const latestBOS = smc.bos[smc.bos.length - 1];
       const latestRBS = smc.rbs[smc.rbs.length - 1];
       const latestSBR = smc.sbr[smc.sbr.length - 1];
+      const freshOB = smc.obs[smc.obs.length - 1];
+      const freshFVG = smc.fvgs[smc.fvgs.length - 1];
       const ema20Arr = calcEMA(state.candles, 20);
       const ema50Arr = calcEMA(state.candles, 50);
       const rsiArr = calcRSI(state.candles, 14);
 
-      const generateLocalQuantAnalysis = () => {
-        const currentP = last ? last.close : (state.liveBid || 0);
-        const e20 = ema20Arr[ema20Arr.length - 1] || currentP;
-        const e50 = ema50Arr[ema50Arr.length - 1] || currentP;
-        const rsiVal = rsiArr[rsiArr.length - 1] || 50;
-        const isBullTrend = currentP >= e20 && e20 >= e50;
-        const trendLabel = isBullTrend ? 'BULLISH STRUCTURE (HH/HL)' : (currentP < e20 && e20 < e50 ? 'BEARISH STRUCTURE (LH/LL)' : 'RANGING / TRANSISI SMC');
+      const liveBidText = state.liveBid !== null ? formatPrice(state.liveBid + state.brokerOffset) : formatPrice(last?.close);
+      const liveAskText = state.liveAsk !== null ? formatPrice(state.liveAsk + state.brokerOffset) : '--';
+      const recentOhlcSummary = recent.slice(-8).map(c =>
+        `[O:${formatPrice(c.open)} H:${formatPrice(c.high)} L:${formatPrice(c.low)} C:${formatPrice(c.close)}]`
+      ).join(' -> ');
 
-        const freshOB = smc.obs[smc.obs.length - 1];
-        const pipUnit = state.asset.symbol === 'XAU/USD' ? 1.50 : (15 / state.asset.pipMult);
-        const entryZone = isBullTrend
-          ? (latestRBS ? formatPrice(latestRBS.price) : (freshOB ? `${formatPrice(freshOB.bottom)} – ${formatPrice(freshOB.top)}` : formatPrice(currentP - pipUnit * 0.4)))
-          : (latestSBR ? formatPrice(latestSBR.price) : (freshOB ? `${formatPrice(freshOB.bottom)} – ${formatPrice(freshOB.top)}` : formatPrice(currentP + pipUnit * 0.4)));
-        const slPrice = isBullTrend ? formatPrice(currentP - pipUnit * 1.4) : formatPrice(currentP + pipUnit * 1.4);
-        const tp1Price = isBullTrend ? formatPrice(currentP + pipUnit * 2.2) : formatPrice(currentP - pipUnit * 2.2);
-        const tp2Price = isBullTrend ? formatPrice(currentP + pipUnit * 3.8) : formatPrice(currentP - pipUnit * 3.8);
+      const marketTelemetryContext = `
+DATA REAL-TIME TERMINAL DAFFAFX (OANDA SPOT):
+- Instrumen Aktif: ${state.asset.symbol} (${state.asset.name})
+- Timeframe: ${state.timeframe.toUpperCase()}
+- Harga Live Saat Ini: BID ${liveBidText} | ASK ${liveAskText}
+- Indikator Kuantitatif: EMA20 = ${formatPrice(ema20Arr[ema20Arr.length - 1])}, EMA50 = ${formatPrice(ema50Arr[ema50Arr.length - 1])}, RSI(14) = ${(rsiArr[rsiArr.length - 1] || 50).toFixed(1)}
+- Deteksi SMC Otomatis (Fresh-Only):
+  * BOS Terakhir: ${latestBOS ? `${latestBOS.dir.toUpperCase()} di ${formatPrice(latestBOS.price)}` : 'Belum terkonfirmasi'}
+  * Fresh RBS: ${latestRBS ? formatPrice(latestRBS.price) : 'Tidak ada'}
+  * Fresh SBR: ${latestSBR ? formatPrice(latestSBR.price) : 'Tidak ada'}
+  * Fresh Order Block: ${freshOB ? `${freshOB.type.toUpperCase()} (${formatPrice(freshOB.bottom)} - ${formatPrice(freshOB.top)})` : 'Tidak ada'}
+  * Fresh FVG: ${freshFVG ? `${freshFVG.type.toUpperCase()} (${formatPrice(freshFVG.bottom)} - ${formatPrice(freshFVG.top)})` : 'Tidak ada'}
+- 8 Candle Terakhir: ${recentOhlcSummary || 'Menggunakan harga live OANDA di atas'}
+`.trim();
 
-        return `**Analisa Kuantitatif & SMC Real-Time — ${state.asset.symbol} (${state.timeframe.toUpperCase()})**
-
-- **Harga Live OANDA:** \`${formatPrice(currentP)}\` | **Bias Tren:** **${trendLabel}**
-- **Indikator Momentum:** EMA 20 di \`${formatPrice(e20)}\`, EMA 50 di \`${formatPrice(e50)}\`, RSI (14) di \`${rsiVal.toFixed(1)}\`
-- **Struktur SMC Fresh-Only:**
-  - **BOS Terakhir:** ${latestBOS ? `**${latestBOS.dir.toUpperCase()} BOS** di \`${formatPrice(latestBOS.price)}\`` : 'Menunggu konfirmasi penutupan candle'}
-  - **Zona Fresh RBS:** ${latestRBS ? `\`${formatPrice(latestRBS.price)}\`` : 'Belum ada RBS fresh aktif'}
-  - **Zona Fresh SBR:** ${latestSBR ? `\`${formatPrice(latestSBR.price)}\`` : 'Belum ada SBR fresh aktif'}
-
-**Skenario Setup (${isBullTrend ? 'BUY ON RETRACEMENT' : 'SELL ON RALLY'}):**
-- **Area Entry (POI):** \`${entryZone}\`
-- **Stop Loss (SL):** \`${slPrice}\`
-- **Take Profit 1 (TP1):** \`${tp1Price}\` | **Take Profit 2 (TP2):** \`${tp2Price}\``;
-      };
+      const systemPrompt = `Anda adalah Neurobro AI, analis kuantitatif & Smart Money Concepts (SMC) profesional di DaffaFx Terminal.
+Tugas Anda:
+1. Jika pengguna melampirkan screenshot chart, baca secara visual posisi candlestick, trendline, liquidity sweep, BOS/CHoCH, RBS, SBR, Order Block, dan FVG pada gambar tersebut, lalu gabungkan dengan harga live OANDA.
+2. Berikan analisa tajam dalam Bahasa Indonesia yang terstruktur, singkat, jelas, dengan level harga spesifik untuk Bias Tren, Struktur SMC, Area Entry (POI), Stop Loss (SL), dan Take Profit (TP1 & TP2).
+3. Gunakan Google Search jika pengguna menanyakan berita ekonomi, rilis data makro (NFP, CPI, FOMC), atau sentimen pasar terbaru.`;
 
       try {
-        const savedUserKey = localStorage.getItem('daffafx_gemini_key') || '';
-        const apiKey = savedUserKey.trim();
+        const savedUserKey = (localStorage.getItem('daffafx_gemini_key') || '').trim();
+        const apiKey = savedUserKey; // Kosong di Preview akan otomatis di-inject runtime; di Vercel gunakan key yang disimpan user
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-        if (!apiKey) {
-          await new Promise(r => setTimeout(r, 400));
-          const instantAnalysis = generateLocalQuantAnalysis();
-          aiDiv.innerHTML = `
-            <div class="flex items-center justify-between text-blue-400 font-semibold mb-1.5 pb-1 border-b border-tv-border">
-              <span>⚡ Neurobro AI · ${state.asset.symbol}</span>
-              <span class="text-[9px] text-emerald-400 font-mono">QUANT SMC ENGINE</span>
-            </div>
-            <div class="markdown-body text-neutral-200"><p>${formatMarkdownSimple(instantAnalysis)}</p></div>
-          `;
-          return;
+        const userParts = [
+          { text: `${marketTelemetryContext}\n\nPertanyaan Trader: ${userPrompt}` }
+        ];
+        if (imgSnapshotB64) {
+          userParts.push({
+            inlineData: {
+              mimeType: imgSnapshotMime,
+              data: imgSnapshotB64
+            }
+          });
         }
 
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-        const response = await fetch(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `Aset: ${state.asset.symbol}, Harga Live: ${formatPrice(last?.close)}. Pertanyaan: ${userPrompt}` }] }]
-          })
-        });
-        const result = await response.json();
-        const text = result?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n').trim();
-        if (!text) throw new Error('Empty');
+        const payload = {
+          systemInstruction: {
+            parts: [{ text: systemPrompt }]
+          },
+          contents: [
+            {
+              role: 'user',
+              parts: userParts
+            }
+          ],
+          tools: [{ google_search: {} }]
+        };
+
+        const result = await fetchGeminiWithBackoff(apiUrl, payload, 2);
+        const candidate = result?.candidates?.[0];
+        const text = candidate?.content?.parts?.map(p => p.text || '').join('\n').trim();
+        if (!text) throw new Error('Respon AI kosong.');
+
+        // Ekstrak sumber sitasi Google Search jika tersedia
+        const attributions = candidate?.groundingMetadata?.groundingAttributions || [];
+        const sourcesHtml = attributions.length
+          ? `<div class="mt-2 pt-1.5 border-t border-tv-border text-[10px] text-tv-muted">Sumber Web: ${attributions.slice(0, 3).map(a => a.web?.title ? `<a href="${a.web.uri}" target="_blank" rel="noopener" class="text-blue-400 underline mr-2">${a.web.title}</a>` : '').join('')}</div>`
+          : '';
 
         aiDiv.innerHTML = `
           <div class="flex items-center justify-between text-blue-400 font-semibold mb-1.5 pb-1 border-b border-tv-border">
             <span>⚡ Neurobro AI · ${state.asset.symbol}</span>
-            <span class="text-[9px] text-emerald-400 font-mono">LIVE GEMINI SYNC</span>
+            <span class="text-[9px] text-emerald-400 font-mono">${imgSnapshotB64 ? 'GEMINI VISION + LIVE' : 'GEMINI 3 FLASH LIVE'}</span>
           </div>
           <div class="markdown-body text-neutral-200"><p>${formatMarkdownSimple(text)}</p></div>
+          ${sourcesHtml}
         `;
       } catch (err) {
-        const fallbackAnalysis = generateLocalQuantAnalysis();
+        const isInvalidKey = String(err.message).includes('400') || String(err.message).includes('403') || String(err.message).includes('API_KEY');
         aiDiv.innerHTML = `
-          <div class="flex items-center justify-between text-blue-400 font-semibold mb-1.5 pb-1 border-b border-tv-border">
-            <span>⚡ Neurobro AI · ${state.asset.symbol}</span>
-            <span class="text-[9px] text-emerald-400 font-mono">QUANT SMC ENGINE</span>
+          <div class="flex items-center justify-between text-amber-400 font-semibold mb-1 pb-1 border-b border-tv-border">
+            <span>⚠️ Koneksi Gemini API Memerlukan API Key Valid</span>
           </div>
-          <div class="markdown-body text-neutral-200"><p>${formatMarkdownSimple(fallbackAnalysis)}</p></div>
+          <div class="text-neutral-300 space-y-1.5 leading-relaxed">
+            <p>Untuk menjalankan Gemini 3 Flash secara langsung di browser/Vercel, pastikan Anda memasukkan <strong>Google AI Studio Gemini API Key</strong> (biasanya berawalan <code>AIzaSy...</code>) di tombol <strong>🔑 API Key</strong> di pojok kanan atas jendela ini.</p>
+            <p class="text-[10px] text-tv-muted font-mono">Detail: ${isInvalidKey ? 'Format atau izin API Key ditolak oleh Google AI Endpoint.' : err.message}</p>
+          </div>
         `;
       } finally {
         sendBtn.disabled = false;
