@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DaffaFx Terminal | KLineChart + Neurobro AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/klinecharts@9.8.12/dist/umd/klinecharts.min.js"></script>
+<style>
+:root{--bg:#080b10;--panel:#0d121a;--panel2:#111925;--line:#1d2938;--muted:#8492a6;--text:#e8eef7;--blue:#5b9cff;--green:#18c79a;--red:#f06b78;--gold:#e7b85c}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font:13px Inter,Arial;overflow:hidden}
+button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}.app{height:100%;display:flex;flex-direction:column;background:radial-gradient(ellipse at 20% -20%,#17263b 0,transparent 42%),var(--bg)}
+.top{height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:#090e15eF;gap:12px;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:11px;min-width:190px}.logo{width:38px;height:38px;border:1px solid #35527a;background:linear-gradient(145deg,#172b47,#0b1422);border-radius:12px;display:grid;place-items:center;color:#d9eaff;font-weight:800;letter-spacing:-2px;font-size:16px;box-shadow:0 5px 20px #0008}.brandname{font-weight:800;font-size:16px;letter-spacing:.3px}.brandname span{color:var(--blue)}.tagline{font-size:9px;color:var(--muted);letter-spacing:1.6px;margin-top:3px}
+.header-right{display:flex;align-items:center;gap:10px}.feed{display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid var(--line);background:#0e1722;border-radius:9px;color:var(--muted);font:10px "JetBrains Mono"}.dot{width:7px;height:7px;border-radius:50%;background:#64748b}.dot.ok{background:var(--green);box-shadow:0 0 10px #18c79a88}.dot.warn{background:var(--gold)}.pricebox{display:flex;gap:12px;font:11px "JetBrains Mono"}.bid{color:var(--red)}.ask{color:var(--green)}.btn{border:1px solid var(--line);background:#111a26;border-radius:8px;padding:8px 11px;color:#cbd6e5;font-size:11px}.btn:hover,.btn.active{border-color:#426da8;background:#17263a;color:#fff}.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px;padding:12px;min-height:0;flex:1}
+.main{min-width:0;display:flex;flex-direction:column;gap:10px;min-height:0}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.symbol{font-size:15px;font-weight:700}.sub{font-size:10px;color:var(--muted);margin-top:4px}.controls{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.tf{padding:7px 9px;border-radius:7px;border:1px solid transparent;background:transparent;color:#9aa9bd;font:11px "JetBrains Mono"}.tf.active{background:#18304c;border-color:#315a8b;color:#dcecff}
+.chartcard{flex:1;min-height:280px;border:1px solid var(--line);border-radius:12px;background:#080d14;overflow:hidden;position:relative;display:flex;flex-direction:column}.charthead{height:39px;display:flex;align-items:center;justify-content:space-between;padding:0 13px;border-bottom:1px solid #182332;background:#0b121b;flex-shrink:0}.ohlc{font:10px "JetBrains Mono";color:#91a0b4;display:flex;gap:11px;flex-wrap:wrap}.ohlc b{color:#e6edf7;font-weight:500}.chartbody{position:relative;flex:1;min-height:0}#chart{width:100%;height:100%}.watermark{position:absolute;left:17px;bottom:13px;pointer-events:none;color:#9bb9df12;font-size:26px;font-weight:800;letter-spacing:2px}
+.bottomgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}.mini{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:11px 12px;min-height:76px}.mini label{display:block;color:var(--muted);font-size:9px;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:8px}.mini strong{font:600 12px "JetBrains Mono"}.positive{color:var(--green)}.negative{color:var(--red)}.neutral{color:var(--gold)}
+.side{border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,#101824,#0b1119);display:flex;flex-direction:column;min-height:0;overflow:hidden}.sidehead{padding:14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.ai-brand{display:flex;gap:9px;align-items:center}.ai-icon{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#1c4c84,#613f9d);display:grid;place-items:center;font-weight:800;color:#fff}.ai-title{font-weight:700}.ai-sub{font-size:9px;color:var(--muted);margin-top:3px}.statuspill{font:9px "JetBrains Mono";padding:5px 7px;border:1px solid #293b51;border-radius:20px;color:var(--gold)}
+.ai-context{padding:11px 13px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:8px}.ctx{background:#0b131e;border:1px solid #1a293b;border-radius:8px;padding:8px}.ctx small{color:var(--muted);font-size:9px}.ctx b{display:block;font:600 11px "JetBrains Mono";margin-top:5px}
+.messages{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}.msg{border:1px solid var(--line);border-radius:10px;padding:10px 11px;line-height:1.55;font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere}.msg.ai{background:#101a27;color:#d4deeb}.msg.user{background:#142a43;border-color:#294e78;margin-left:24px}.msg .who{font-size:9px;color:#81b6ff;font-weight:700;letter-spacing:.7px;margin-bottom:6px}.msg.error{border-color:#65343b;color:#ffb9c0}
+.quick{padding:0 11px 9px;display:flex;gap:5px;flex-wrap:wrap}.quick button{font-size:9px;padding:6px 8px;border:1px solid #26374b;background:#111b28;border-radius:7px;color:#9fb3ca}
+.composer{padding:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}.composer textarea{resize:none;min-height:64px;max-height:120px;border:1px solid #26374b;background:#080e16;border-radius:9px;color:#e8eef7;padding:10px;outline:none;font-size:11px}.composer textarea:focus{border-color:#4d85c8}.composebottom{display:flex;justify-content:space-between;align-items:center;gap:8px}.hint{font-size:9px;color:var(--muted)}.send{background:linear-gradient(135deg,#357bd0,#6556c9);border:0;border-radius:8px;padding:9px 15px;font-weight:700;font-size:11px}
+.footer{height:25px;border-top:1px solid var(--line);padding:0 15px;display:flex;align-items:center;justify-content:space-between;color:#68778b;font-size:9px;flex-shrink:0}
+.toast{position:fixed;bottom:35px;left:50%;transform:translateX(-50%);background:#e7eef8;color:#0b1420;border-radius:20px;padding:9px 15px;font-weight:600;font-size:11px;display:none;z-index:99}
+#logoUpload{display:none}
+@media(max-width:980px){.layout{grid-template-columns:minmax(0,1fr) 290px}.header-right .feed{display:none}}
+@media(max-width:760px){html,body{overflow:auto}.app{min-height:100%;height:auto}.top{height:auto;min-height:60px;padding:10px;flex-wrap:wrap}.brand{min-width:unset}.header-right{margin-left:auto}.layout{display:flex;flex-direction:column;padding:8px}.main{min-height:560px}.chartcard{min-height:370px}.side{min-height:500px}.bottomgrid{grid-template-columns:1fr 1fr 1fr}.footer{position:static}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div class="brand">
+    <button class="logo" id="logoButton" title="Klik untuk memasang logo DaffaFx" aria-label="Logo DaffaFx">DF</button>
+    <input id="logoUpload" type="file" accept="image/*">
+    <div><div class="brandname">DAFFA<span>FX</span> TERMINAL</div><div class="tagline">MARKET INTELLIGENCE · CHARTING · AI</div></div>
+  </div>
+  <div class="header-right">
+    <div class="feed"><i class="dot" id="feedDot"></i><span id="feedLabel">FEED MENUNGGU KONFIGURASI</span></div>
+    <div class="pricebox"><span>BID <b class="bid" id="bid">--</b></span><span>ASK <b class="ask" id="ask">--</b></span></div>
+    <button class="btn" id="refreshBtn">↻ Refresh</button>
+  </div>
+</header>
+<div class="layout">
+  <main class="main">
+    <div class="toolbar">
+      <div><div class="symbol">XAU/USD <span style="color:var(--gold);font-size:10px">● SPOT GOLD</span></div><div class="sub">DaffaFx Independent Chart Engine · KLineChart</div></div>
+      <div class="controls" id="timeframes">
+        <button class="tf" data-tf="1min">1m</button><button class="tf" data-tf="5min">5m</button><button class="tf active" data-tf="15min">15m</button><button class="tf" data-tf="30min">30m</button><button class="tf" data-tf="1h">1H</button><button class="tf" data-tf="4h">4H</button><button class="tf" data-tf="1day">1D</button>
+      </div>
+    </div>
+    <section class="chartcard">
+      <div class="charthead"><div class="ohlc"><span>O <b id="o">--</b></span><span>H <b id="h">--</b></span><span>L <b id="l">--</b></span><span>C <b id="c">--</b></span><span id="change">--</span></div><span style="font:9px 'JetBrains Mono';color:#7d91aa">XAU/USD · <span id="tfLabel">15m</span></span></div>
+      <div class="chartbody"><div id="chart"></div><div class="watermark">DAFFAFX</div></div>
+    </section>
+    <div class="bottomgrid">
+      <div class="mini"><label>Trend Structure</label><strong id="trend" class="neutral">MENUNGGU DATA</strong></div>
+      <div class="mini"><label>SMC / Market Structure</label><strong id="structure">Belum dianalisis</strong></div>
+      <div class="mini"><label>Data Feed</label><strong id="feedAge" class="neutral">Belum terhubung</strong></div>
+    </div>
+  </main>
+  <aside class="side">
+    <div class="sidehead">
+      <div class="ai-brand"><div class="ai-icon">NB</div><div><div class="ai-title">Neurobro AI <span style="color:var(--blue)">× DaffaFx</span></div><div class="ai-sub">AI MARKET ANALYST · SMC ASSISTANT</div></div></div>
+      <span class="statuspill" id="aiStatus">API BELUM DICEK</span>
+    </div>
+    <div class="ai-context">
+      <div class="ctx"><small>SYMBOL / TF</small><b id="ctxSymbol">XAU/USD · 15m</b></div>
+      <div class="ctx"><small>LAST PRICE</small><b id="ctxPrice">--</b></div>
+      <div class="ctx"><small>BIAS</small><b id="ctxBias">Menunggu data</b></div>
+      <div class="ctx"><small>LAST STRUCTURE</small><b id="ctxStructure">--</b></div>
+    </div>
+    <div class="messages" id="messages">
+      <div class="msg ai"><div class="who">NEUROBRO AI</div>Halo! Saya Neurobro AI di DaffaFx Terminal. Saya dapat menganalisis candle dan struktur SMC dari data yang benar-benar diterima terminal. Hubungkan API market dan API AI terlebih dahulu agar analisis tidak mengarang harga.</div>
+    </div>
+    <div class="quick">
+      <button data-prompt="Analisis bias XAUUSD saat ini berdasarkan data chart yang tersedia.">Analisis market</button>
+      <button data-prompt="Identifikasi BOS, CHoCH, liquidity sweep, order block, dan FVG dari data candle.">SMC scan</button>
+      <button data-prompt="Buat skenario BUY dan SELL lengkap dengan area invalidasi, SL dan TP. Jangan memaksakan sinyal jika belum valid.">Trading plan</button>
+    </div>
+    <form class="composer" id="aiForm">
+      <input type="file" id="chartImage" accept="image/png,image/jpeg,image/webp" style="display:none">
+      <div id="imageHint" class="hint" style="display:none;color:#8dbbff">Screenshot terlampir · Neurobro akan membaca gambar</div>
+      <textarea id="prompt" placeholder="Tanyakan kondisi XAUUSD, SMC, entry, SL/TP, atau kirim screenshot..."></textarea>
+      <div class="composebottom"><span class="hint"><button type="button" class="btn" id="attachImage" style="padding:6px 8px">＋ Screenshot</button> AI membutuhkan API key server.</span><button class="send" id="sendBtn">Kirim ↗</button></div>
+    </form>
+  </aside>
+</div>
+<footer class="footer"><span>© <span id="year"></span> DaffaFx · Independent Chart Terminal</span><span>Data feed: external provider · bukan harga broker kecuali dikonfigurasi demikian</span></footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const state = { chart:null, tf:'15min', candles:[], quote:null, lastUpdated:null, busy:false, imageDataUrl:null };
+  const TF_LABEL = {'1min':'1m','5min':'5m','15min':'15m','30min':'30m','1h':'1H','4h':'4H','1day':'1D'};
+  const fmt = n => Number.isFinite(+n) ? (+n).toFixed(2) : '--';
+  function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2600)}
+  function setFeed(mode,label){$('feedDot').className='dot '+(mode==='ok'?'ok':mode==='warn'?'warn':'');$('feedLabel').textContent=label}
+  function getBias(data){
+    if(data.length<25)return 'DATA KURANG';
+    const closes=data.map(x=>x.close);
+    const ema=(arr,p)=>{const k=2/(p+1);return arr.reduce((v,x,i)=>i===0?x:x*k+v*(1-k),0)};
+    const e20=ema(closes.slice(-80),20),e50=ema(closes.slice(-120),50),last=closes.at(-1);
+    return last>e20&&e20>e50?'BULLISH':last<e20&&e20<e50?'BEARISH':'SIDEWAYS';
+  }
+  function scanStructure(data){
+    if(data.length<15)return {text:'Data kurang',bias:'MENUNGGU DATA'};
+    const n=data.length, look=3, highs=[],lows=[];
+    for(let i=look;i<n-look;i++){
+      let sh=true,sl=true;
+      for(let j=1;j<=look;j++){if(data[i].high<=data[i-j].high||data[i].high<data[i+j].high)sh=false;if(data[i].low>=data[i-j].low||data[i].low>data[i+j].low)sl=false}
+      if(sh)highs.push({i,p:data[i].high});if(sl)lows.push({i,p:data[i].low});
+    }
+    const last=data[n-1];let bos='Belum ada BOS';
+    const sh=highs.at(-1),sl=lows.at(-1);
+    if(sh&&last.close>sh.p)bos='Bullish BOS';else if(sl&&last.close<sl.p)bos='Bearish BOS';
+    let fvg='FVG belum terdeteksi';
+    for(let i=n-1;i>=2;i--){if(data[i].low>data[i-2].high){fvg=`Bullish FVG ${fmt(data[i-2].high)}–${fmt(data[i].low)}`;break}if(data[i].high<data[i-2].low){fvg=`Bearish FVG ${fmt(data[i].high)}–${fmt(data[i-2].low)}`;break}}
+    return {text:`${bos} · ${fvg}`,bias:bos};
+  }
+  function updateHud(){
+    const d=state.candles, last=d.at(-1);if(!last)return;
+    $('o').textContent=fmt(last.open);$('h').textContent=fmt(last.high);$('l').textContent=fmt(last.low);$('c').textContent=fmt(last.close);
+    const diff=last.close-last.open;$('change').textContent=(diff>=0?'+':'')+fmt(diff);
+    const bias=getBias(d),smc=scanStructure(d);
+    $('trend').textContent=bias;$('trend').className=bias==='BULLISH'?'positive':bias==='BEARISH'?'negative':'neutral';
+    $('structure').textContent=smc.text;$('ctxBias').textContent=bias;$('ctxStructure').textContent=smc.bias;
+    $('ctxPrice').textContent=fmt(state.quote?.price??last.close);$('ctxSymbol').textContent=`XAU/USD · ${TF_LABEL[state.tf]}`;
+  }
+  function initChart(){
+    if(!window.klinecharts){setFeed('bad','KLINECHART GAGAL DIMUAT');toast('Library KLineChart gagal dimuat. Periksa koneksi internet.');return}
+    state.chart=window.klinecharts.init('chart',{locale:'en-US',timezone:'Asia/Jakarta',styles:{
+      grid:{horizontal:{show:true,size:1,color:'#17212d',style:'dashed'},vertical:{show:true,size:1,color:'#17212d',style:'dashed'}},
+      candle:{bar:{upColor:'#18c79a',downColor:'#f06b78',noChangeColor:'#9aa7b8',upBorderColor:'#18c79a',downBorderColor:'#f06b78',upWickColor:'#18c79a',downWickColor:'#f06b78'},priceMark:{last:{show:true},high:{show:false},low:{show:false}}},
+      xAxis:{axisLine:{color:'#263445'},tickLine:{color:'#263445'},tickText:{color:'#8191a6'}},
+      yAxis:{axisLine:{color:'#263445'},tickLine:{color:'#263445'},tickText:{color:'#9aabc0'}},
+      separator:{size:1,color:'#1b2939',fill:true,activeBackgroundColor:'#172438'},
+      crosshair:{horizontal:{line:{color:'#71839a',style:'dashed'},text:{color:'#eaf1fb',backgroundColor:'#26384f'}},vertical:{line:{color:'#71839a',style:'dashed'},text:{color:'#eaf1fb',backgroundColor:'#26384f'}}}
+    }});
+    if(!state.chart){setFeed('bad','CHART INIT ERROR');return}
+    state.chart.createIndicator('VOL');
+    state.chart.createIndicator('MA');
+    window.addEventListener('resize',()=>state.chart?.resize());
+  }
+  function mapCandle(x){return {timestamp:Number(x.datetime?Date.parse(x.datetime):x.timestamp??x.time*1000),open:+x.open,high:+x.high,low:+x.low,close:+x.close,volume:+(x.volume??0)}}
+  async function loadMarket(){
+    setFeed('warn','MENGAMBIL DATA...');
+    try{
+      const res=await fetch(`/api/market?symbol=XAU/USD&interval=${encodeURIComponent(state.tf)}&outputsize=250`,{cache:'no-store'});
+      const j=await res.json();if(!res.ok)throw new Error(j.error||'Market API gagal');
+      const values=(j.values||j.candles||[]).map(mapCandle).filter(x=>x.timestamp&&[x.open,x.high,x.low,x.close].every(Number.isFinite)).sort((a,b)=>a.timestamp-b.timestamp);
+      if(!values.length)throw new Error('Provider belum mengembalikan candle. Periksa API key / kuota.');
+      state.candles=values;state.chart.applyNewData(values);
+      state.quote=j.price?{price:+j.price}:null;
+      if(state.quote){$('bid').textContent=fmt(state.quote.price);$('ask').textContent='--';}
+      state.lastUpdated=new Date();$('feedAge').textContent='Updated '+state.lastUpdated.toLocaleTimeString('id-ID');
+      setFeed('ok',`DATA OK · ${j.source||'PROVIDER'} · ${state.lastUpdated.toLocaleTimeString('id-ID')}`);
+      updateHud();
+    }catch(e){setFeed('bad','FEED ERROR');$('feedAge').textContent='Tidak ada data';toast(e.message)}
+  }
+  async function refreshQuote(){
+    try{
+      const r=await fetch('/api/market?quote=1&symbol=XAU/USD',{cache:'no-store'});const j=await r.json();if(!r.ok)throw new Error(j.error||'Quote gagal');
+      const p=Number(j.price);if(!Number.isFinite(p))throw new Error('Quote tidak valid');
+      state.quote={price:p};$('bid').textContent=fmt(p);$('ask').textContent='--';
+      const last=state.candles.at(-1);if(last&&state.chart){
+        const tfSec=({'1min':60,'5min':300,'15min':900,'30min':1800,'1h':3600,'4h':14400,'1day':86400})[state.tf];
+        const ts=Math.floor(Date.now()/1000/tfSec)*tfSec*1000;
+        const next={...last};
+        if(ts>last.timestamp){next.timestamp=ts;next.open=last.close;next.high=Math.max(last.close,p);next.low=Math.min(last.close,p);next.close=p;next.volume=0;state.candles.push(next)}
+        else{next.high=Math.max(last.high,p);next.low=Math.min(last.low,p);next.close=p;state.candles[state.candles.length-1]=next}
+        state.chart.updateData(next);updateHud();
+      }
+      state.lastUpdated=new Date();$('feedAge').textContent='Quote '+state.lastUpdated.toLocaleTimeString('id-ID');
+    }catch(e){setFeed('warn','QUOTE TIDAK TERSEDIA')}
+  }
+  async function askAI(question){
+    if(state.busy)return;state.busy=true;$('sendBtn').disabled=true;$('aiStatus').textContent='MENGANALISA';
+    addMessage('user',question);
+    const last=state.candles.slice(-80),smc=scanStructure(state.candles);
+    const context={symbol:'XAU/USD',timeframe:TF_LABEL[state.tf],quote:state.quote?.price??null,candles:last,trend:getBias(state.candles),structure:smc.text,source:'Market API configured by site owner'};
+    const wait=addMessage('ai','Neurobro sedang membaca data chart dan menyusun analisis...');
+    try{
+      const r=await fetch('/api/neurobro',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,context,imageDataUrl:state.imageDataUrl})});
+      const j=await r.json();if(!r.ok)throw new Error(j.error||'AI API gagal');
+      wait.querySelector('.body').textContent=j.answer||'AI tidak mengembalikan jawaban.';state.imageDataUrl=null;$('imageHint').style.display='none';$('chartImage').value='';
+      $('aiStatus').textContent='AI SIAP';
+    }catch(e){wait.classList.add('error');wait.querySelector('.body').textContent=`Tidak dapat menghubungi Neurobro AI: ${e.message}\n\nPastikan OPENAI_API_KEY sudah dipasang pada Vercel Environment Variables, lalu deploy ulang.`;$('aiStatus').textContent='AI OFFLINE'}
+    finally{state.busy=false;$('sendBtn').disabled=false}
+  }
+  function addMessage(role,text){const el=document.createElement('div');el.className='msg '+(role==='user'?'user':'ai');const who=document.createElement('div');who.className='who';who.textContent=role==='user'?'ANDA':'NEUROBRO AI';const body=document.createElement('div');body.className='body';body.textContent=text;el.append(who,body);$('messages').append(el);$('messages').scrollTop=$('messages').scrollHeight;return el}
+  $('attachImage').addEventListener('click',()=>$('chartImage').click());
+  $('chartImage').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>5*1024*1024){toast('Ukuran screenshot maksimal 5 MB');e.target.value='';return}const reader=new FileReader();reader.onload=()=>{state.imageDataUrl=reader.result;$('imageHint').style.display='block'};reader.readAsDataURL(f)});
+  $('aiForm').addEventListener('submit',e=>{e.preventDefault();const q=$('prompt').value.trim()||'Analisis screenshot chart ini secara objektif.';if(!q&&!state.imageDataUrl)return;$('prompt').value='';askAI(q)});
+  document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>askAI(b.dataset.prompt)));
+  document.querySelectorAll('[data-tf]').forEach(b=>b.addEventListener('click',()=>{state.tf=b.dataset.tf;document.querySelectorAll('.tf').forEach(x=>x.classList.toggle('active',x===b));$('tfLabel').textContent=TF_LABEL[state.tf];loadMarket()}));
+  $('refreshBtn').addEventListener('click',()=>loadMarket());
+  $('logoButton').addEventListener('click',()=>$('logoUpload').click());
+  $('logoUpload').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{const im=document.createElement('img');im.src=reader.result;im.style='width:100%;height:100%;object-fit:contain;border-radius:10px';$('logoButton').replaceChildren(im);localStorage.setItem('daffafx-logo',reader.result)};reader.readAsDataURL(f)});
+  const savedLogo=localStorage.getItem('daffafx-logo');if(savedLogo){const im=document.createElement('img');im.src=savedLogo;im.style='width:100%;height:100%;object-fit:contain;border-radius:10px';$('logoButton').replaceChildren(im)}
+  $('year').textContent=new Date().getFullYear();
+  initChart();loadMarket();refreshQuote();setInterval(refreshQuote,15000);
+  fetch('/api/neurobro',{method:'GET'}).then(r=>r.ok?$('aiStatus').textContent='AI READY':$('aiStatus').textContent='SET API KEY').catch(()=>$('aiStatus').textContent='SET API KEY');
+})();
+</script>
+</body></html>
