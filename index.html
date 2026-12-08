@@ -90,14 +90,10 @@
   <header class="h-11 bg-black border-b border-tv-border flex items-center justify-between px-2.5 shrink-0 z-30 gap-1.5 overflow-x-auto">
     <!-- Left Group: Custom DF DaffaFx Monogram Logo -->
     <div class="flex items-center gap-2 shrink-0">
-      <!-- DaffaFx Monogram Brand Logo -->
       <div id="brandLogoWrapper" title="Klik untuk ganti logo custom jika diinginkan" class="flex items-center gap-2 pr-2.5 cursor-pointer group">
         <div id="logoDisplayArea" class="w-7 h-7 flex items-center justify-center shrink-0">
-          <!-- Crisp SVG Recreation of Uploaded DF Monogram in White on Pitch Black -->
           <svg viewBox="0 0 100 100" class="w-6 h-6 text-white group-hover:text-blue-400 transition" fill="currentColor">
-            <!-- Left Vertical Stem & Upper Bowl of D -->
             <path d="M18 16 H44 C56 16 63 22 65 30 L53 42 C52 34 48 29 40 29 H31 V64 L18 77 Z"/>
-            <!-- Diagonal Slash + Interlocking F Arm & Lower Curve -->
             <path d="M18 88 L64 26 C68 20 74 16 83 16 H94 L83 29 H76 C72 29 69 31 66 35 L36 75 H44 C53 75 59 69 60 58 H51 L60 46 H85 L76 58 H72 C70 76 58 88 41 88 Z"/>
           </svg>
         </div>
@@ -108,7 +104,7 @@
         <input type="file" id="customLogoInput" accept="image/*" class="hidden" />
       </div>
 
-      <!-- Hidden Controls (Kept in DOM so JS never breaks, hidden cleanly from UI) -->
+      <!-- Hidden Controls (Kept in DOM for safe JS bindings) -->
       <button id="btnSymbolModal" class="hidden">
         <span id="activeSymbolLabel">XAU/USD</span>
         <span id="activeCategoryBadge">MT5 SPOT</span>
@@ -121,9 +117,8 @@
       <button id="btnPineEditor" class="hidden"></button>
     </div>
 
-    <!-- Right Group: MT5 Live Feed Status + Broker Offset Calibration, Watchlist Toggle, GitHub & Vercel -->
+    <!-- Right Group: Live Bid/Ask, Sync TV, Offset, Watchlist, GitHub & Vercel -->
     <div class="flex items-center gap-1.5 shrink-0 relative">
-      <!-- Real-time MT5 / Interbank WebSocket Status & Bid/Ask Spread -->
       <div class="flex items-center gap-2 px-2.5 py-1 rounded bg-tv-card border border-tv-border">
         <span id="streamDot" class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
         <span id="streamText" class="font-mono text-[10px] text-emerald-400 font-semibold">TV OANDA • LIVE</span>
@@ -133,17 +128,14 @@
         <span class="font-mono text-[9px] px-1 rounded bg-black border border-tv-border text-neutral-300" id="liveSpreadVal">SP: --</span>
       </div>
 
-      <!-- Instant Sync TradingView OANDA Price Button -->
       <button id="btnForceTvSync" title="Sinkronkan ulang harga exact TradingView OANDA sekarang" class="px-2 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[10px] font-mono text-emerald-300 font-semibold transition cursor-pointer">
         ⟳ Sync TV
       </button>
 
-      <!-- MT5 Broker Calibration Popover Trigger -->
       <button id="btnBrokerOffset" title="Kalibrasi Offset Broker MT5 (Opsional)" class="px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-neutral-300 transition cursor-pointer">
         ±Offset
       </button>
 
-      <!-- Broker Offset Popover -->
       <div id="brokerOffsetPopover" class="hidden fixed top-12 right-4 sm:right-56 w-64 bg-[#0a0a0a] border border-neutral-800 rounded-xl p-3 shadow-2xl z-50">
         <div class="flex items-center justify-between mb-1.5">
           <span class="font-semibold text-white text-[11px]">MT5 Broker Price Offset</span>
@@ -156,13 +148,11 @@
         </div>
       </div>
 
-      <!-- Watchlist Toggle Drawer Button -->
       <button id="btnToggleWatchlist" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-tv-text hover:text-white transition cursor-pointer">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
         <span class="hidden sm:inline">Watchlist</span>
       </button>
 
-      <!-- GitHub & Vercel Deploy Button -->
       <button id="btnDeployModal" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-white font-medium transition cursor-pointer">
         <svg class="w-3.5 h-3.5 text-white" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
         <span class="hidden sm:inline">GitHub & Vercel</span>
@@ -170,10 +160,10 @@
     </div>
   </header>
 
-  <!-- FULL-SCREEN WORKSPACE AREA (EXTRA LEFT TOOLBAR HIDDEN, TV REAL CHART FULL WIDTH) -->
+  <!-- FULL-SCREEN WORKSPACE AREA -->
   <div class="flex flex-1 min-h-0 w-full relative overflow-hidden bg-black">
 
-    <!-- Hidden Left Drawing Toolbar (Kept in DOM for safe JS bindings) -->
+    <!-- Hidden Left Toolbar -->
     <aside class="hidden">
       <button id="btnResetChart"></button>
       <button id="btnClearDrawings"></button>
@@ -181,7 +171,7 @@
 
     <!-- FULL-SCREEN CHART CONTAINER -->
     <main id="chartWrapper" class="flex-1 h-full relative bg-black overflow-hidden flex flex-col">
-      <!-- TOP-LEFT FLOATING OHLCV & HIDEABLE INDICATOR OBJECT TREE -->
+      <!-- TOP-LEFT FLOATING OHLCV HUD (HIDDEN WHEN TV REAL CHART ACTIVE) -->
       <div id="customCanvasOverlayHud" class="hidden absolute top-2.5 left-3 z-10 pointer-events-none flex flex-col gap-1.5 max-w-[85%]">
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <span id="legendTitle" class="font-bold text-white text-sm tracking-tight">Gold Spot / US Dollar · 15m · MT5 INTERBANK</span>
@@ -200,15 +190,12 @@
           </button>
           <div id="indicatorLegendList" class="flex flex-wrap items-center gap-1.5"></div>
         </div>
-        <div id="activeToolHint" class="hidden px-2.5 py-1 rounded bg-white/10 border border-white/20 text-white text-[11px] w-fit">
-          Klik dan tarik pada chart untuk menggambar...
-        </div>
       </div>
 
-      <!-- REAL-TIME TRADINGVIEW OANDA CORE ENGINE (100% EXACT PRICE & CANDLES, BRANDED BY DAFFAFX) -->
+      <!-- REAL-TIME TRADINGVIEW OANDA CORE ENGINE -->
       <div id="tvRealChartWrapper" class="relative w-full flex-1 bg-black overflow-hidden">
         <div id="tradingview_daffafx_container" class="w-full h-full"></div>
-        <!-- Clean Pitch-Black Badge Masking Bottom-Left TradingView Watermark with By DaffaFX -->
+        <!-- Clean Pitch-Black Badge Masking Bottom-Left Watermark with By DaffaFX -->
         <div class="pointer-events-none absolute bottom-10 left-14 z-20 flex items-center gap-2 px-3 py-1 rounded-lg bg-black/95 border border-neutral-800 shadow-xl">
           <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
           <span class="font-serif font-bold text-white text-xs tracking-wide">By DaffaFX</span>
@@ -223,7 +210,7 @@
       <!-- INTERACTIVE HIGH-FPS HTML5 CANVAS -->
       <canvas id="mainChartCanvas" class="hidden w-full h-full block cursor-crosshair"></canvas>
 
-      <!-- FLOATING CIRCULAR NEUROBRO AI BUTTON (BOTTOM-RIGHT ABOVE TIME AXIS) -->
+      <!-- FLOATING CIRCULAR NEUROBRO AI BUTTON -->
       <div class="fixed bottom-10 right-20 z-30 flex items-center gap-2">
         <div id="neuroTooltip" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-tv-card/95 border border-tv-border text-[11px] text-neutral-200 shadow-lg pointer-events-none">
           <span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"></span>
@@ -263,50 +250,21 @@
             <div>
               <div class="font-bold text-white text-xs flex items-center gap-1.5">
                 <span>Neurobro AI</span>
-                <span class="px-1.5 py-0.2 text-[9px] rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono">LIVE AI</span>
+                <span class="px-1.5 py-0.2 text-[9px] rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono">CONNECTED</span>
               </div>
-              <div class="text-[10px] text-tv-muted">Analisa Saham, SMC (BOS/RBS/SBR) & Fundamental</div>
+              <div class="text-[10px] text-tv-muted">Analisa SMC (BOS/RBS/SBR), Vision & Fundamental</div>
             </div>
           </div>
-          <div class="flex items-center gap-1">
-            <button id="btnToggleApiKeyBox" title="Pengaturan API Key Opsional" class="hidden px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-amber-400 cursor-pointer">
-              🔑 API Key
-            </button>
-            <button id="btnCloseNeuroWindow" class="w-7 h-7 rounded-lg hover:bg-tv-hover text-tv-muted hover:text-white flex items-center justify-center cursor-pointer">✕</button>
-          </div>
-        </div>
-
-        <!-- Collapsible API Key Config Box (Hidden by default; AI auto-connects without needing any key) -->
-        <div id="neuroApiKeyBox" class="hidden p-2.5 border-b border-tv-border bg-[#0b0b0b] text-[11px] space-y-1.5 shrink-0">
-          <div class="flex items-center justify-between text-neutral-300 font-semibold">
-            <span>Custom Gemini API Key (Opsional)</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <input id="inputGeminiApiKey" type="password" placeholder="Opsional: AIzaSy..." class="w-full bg-black border border-tv-border rounded px-2 py-1 text-white font-mono text-xs outline-none focus:border-blue-500" />
-            <button id="btnSaveGeminiKey" class="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white font-bold text-[11px] cursor-pointer">Simpan</button>
-          </div>
-        </div>
-
-        <!-- Collapsible API Key Config Box for Vercel Deployment -->
-        <div id="neuroApiKeyBox" class="hidden p-2.5 border-b border-tv-border bg-[#0b0b0b] text-[11px] space-y-1.5 shrink-0">
-          <div class="flex items-center justify-between text-neutral-300 font-semibold">
-            <span>Gemini API Key (AIzaSy... / AQ.Ab8...)</span>
-            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-blue-400 underline text-[10px]">Ambil Key Gratis ↗</a>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <input id="inputGeminiApiKey" type="password" placeholder="Tempel AQ.Ab8... atau AIzaSy... di sini" class="w-full bg-black border border-tv-border rounded px-2 py-1 text-white font-mono text-xs outline-none focus:border-blue-500" />
-            <button id="btnSaveGeminiKey" class="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white font-bold text-[11px] cursor-pointer">Simpan</button>
-          </div>
-          <div class="text-[10px] text-emerald-400/90">✓ Tersimpan lokal di browser Anda untuk Vercel.app & otomatis aktif di Preview.</div>
+          <button id="btnCloseNeuroWindow" class="w-7 h-7 rounded-lg hover:bg-tv-hover text-tv-muted hover:text-white flex items-center justify-center cursor-pointer">✕</button>
         </div>
 
         <!-- Messages -->
         <div id="aiChatMessages" class="flex-1 overflow-y-auto p-3 space-y-2.5 text-xs">
           <div class="bg-tv-card border border-tv-border rounded-xl p-3 leading-relaxed text-neutral-300">
-            <div class="font-semibold text-blue-400 mb-1">Halo Trader! 👋 Neurobro AI Vision + Search Aktif!</div>
-            Saya terhubung dengan <strong class="text-emerald-400">Gemini 3 Flash + Google Search</strong>. Anda bisa:
+            <div class="font-semibold text-blue-400 mb-1">Halo Trader! 👋 Neurobro AI Sudah Terhubung!</div>
+            Saya membaca harga live <strong class="text-emerald-400">OANDA TradingView</strong> dan siap menganalisa pasar secara instan:
             <ul class="mt-1 space-y-0.5 text-[11px]">
-              <li>• <strong>Paste Screenshot Chart (<code>Ctrl+V</code>)</strong> atau klik ikon <strong>📷</strong> agar saya baca visual chart TradingView Anda!</li>
+              <li>• <strong>Paste Screenshot Chart (<code>Ctrl+V</code>)</strong> atau klik ikon <strong>📷</strong> agar saya baca pola candle & struktur chart Anda!</li>
               <li>• Tanya <strong>BOS, RBS, SBR, Order Block, Entry, SL & TP</strong> atau berita fundamental live.</li>
             </ul>
           </div>
@@ -318,7 +276,7 @@
             <img id="aiImagePreviewThumb" src="" alt="Chart Preview" class="w-10 h-10 object-cover rounded border border-blue-500/50 shrink-0" />
             <div class="truncate">
               <div class="text-[11px] font-semibold text-blue-300 truncate">Screenshot Chart Siap Dianalisa</div>
-              <div class="text-[10px] text-tv-muted">Gemini Vision akan membaca candle & struktur</div>
+              <div class="text-[10px] text-tv-muted">AI Vision akan membaca candle & struktur</div>
             </div>
           </div>
           <button type="button" id="btnRemoveAttachedImg" class="px-2 py-1 rounded bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 text-[10px] font-bold cursor-pointer">Hapus</button>
@@ -329,7 +287,7 @@
           <button data-aiprompt="Analisa struktur SMC chart saat ini (BOS, RBS, SBR, dan zona fresh terdekat) beserta skenario Entry, SL, dan TP yang presisi." class="ai-quick-btn whitespace-nowrap px-2.5 py-1 rounded-full bg-tv-card hover:bg-tv-hover border border-tv-border text-[11px] text-neutral-200 transition cursor-pointer">
             📊 Analisa SMC + Entry/SL/TP
           </button>
-          <button data-aiprompt="Cari berita & sentimen fundamental terbaru hari ini untuk aset ini menggunakan Google Search serta dampaknya ke harga." class="ai-quick-btn whitespace-nowrap px-2.5 py-1 rounded-full bg-tv-card hover:bg-tv-hover border border-tv-border text-[11px] text-neutral-200 transition cursor-pointer">
+          <button data-aiprompt="Cari berita & sentimen fundamental terbaru hari ini untuk aset ini serta dampaknya ke harga." class="ai-quick-btn whitespace-nowrap px-2.5 py-1 rounded-full bg-tv-card hover:bg-tv-hover border border-tv-border text-[11px] text-neutral-200 transition cursor-pointer">
             🌐 Berita & Fundamental Live
           </button>
         </div>
@@ -349,10 +307,10 @@
         </form>
       </div>
 
-      <!-- BOTTOM STATUS BAR (PITCH-BLACK) -->
+      <!-- BOTTOM STATUS BAR -->
       <div class="h-6 bg-black border-t border-tv-border px-3 flex items-center justify-between text-[10px] text-tv-muted shrink-0 z-10">
         <div class="flex items-center gap-3">
-          <span class="font-mono text-neutral-300" id="clockWIB">17:57:00 (UTC+7)</span>
+          <span class="font-mono text-neutral-300" id="clockWIB">19:12:00 (UTC+7)</span>
           <span class="hidden sm:inline">·</span>
           <span class="hidden sm:inline text-neutral-400">SMC Full Suite (BOS · RBS · SBR · OB · FVG) · Zero-Ad</span>
         </div>
@@ -362,45 +320,15 @@
           <span class="text-white font-semibold">By DaffaFX</span>
         </div>
       </div>
-
-      <!-- BOTTOM DRAWER: CUSTOM INDICATOR CODE EDITOR (DAFFASCRIPT™) -->
-      <div id="pineEditorDrawer" class="hidden absolute bottom-6 left-0 right-0 h-72 bg-black border-t border-tv-border z-20 flex flex-col shadow-2xl">
-        <div class="h-9 px-3 border-b border-tv-border flex items-center justify-between bg-[#080808]">
-          <div class="flex items-center gap-2">
-            <span class="font-semibold text-white flex items-center gap-1.5">
-              <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
-              DaffaScript™ Custom Indicator Editor
-            </span>
-            <select id="scriptTemplateSelect" class="bg-tv-card border border-tv-border rounded px-2 py-0.5 text-[11px] text-white outline-none">
-              <option value="triple_ema">Template: Triple EMA Crossover (9/21/55)</option>
-              <option value="donchian">Template: Donchian Breakout Channel (20)</option>
-              <option value="vwap_bands">Template: Institutional Rolling VWAP</option>
-              <option value="momentum_pulse">Template: DaffaFX Momentum Signal Markers</option>
-            </select>
-          </div>
-          <div class="flex items-center gap-2">
-            <span id="scriptStatusMsg" class="text-[11px] text-emerald-400 font-mono"></span>
-            <button id="btnRunCustomScript" class="px-3 py-1 rounded bg-white hover:bg-neutral-200 text-black font-bold text-xs transition cursor-pointer">
-              ▶ Add to Chart
-            </button>
-            <button id="btnClosePineEditor" class="p-1 text-tv-muted hover:text-white cursor-pointer">✕</button>
-          </div>
-        </div>
-        <div class="flex-1 flex min-h-0">
-          <textarea id="customIndicatorCode" spellcheck="false" class="w-full h-full bg-black text-emerald-300 font-mono text-xs p-3 outline-none resize-none leading-relaxed"></textarea>
-        </div>
-      </div>
     </main>
 
-    <!-- COLLAPSIBLE RIGHT WATCHLIST SIDEBAR (HIDDEN BY DEFAULT FOR 100% FULL-SCREEN CHART) -->
+    <!-- COLLAPSIBLE RIGHT WATCHLIST SIDEBAR -->
     <aside id="watchlistSidebar" class="hidden w-72 bg-black border-l border-tv-border flex-col shrink-0 z-20">
       <div class="h-9 px-3 border-b border-tv-border flex items-center justify-between text-[11px] font-semibold text-white">
         <span>WATCHLIST LIVE</span>
         <button id="btnCloseWatchlist" class="text-tv-muted hover:text-white cursor-pointer">✕</button>
       </div>
-      <div id="watchlistContainer" class="flex-1 overflow-y-auto divide-y divide-tv-border">
-        <!-- Populated by JS -->
-      </div>
+      <div id="watchlistContainer" class="flex-1 overflow-y-auto divide-y divide-tv-border"></div>
     </aside>
   </div>
 
@@ -409,32 +337,14 @@
     <div class="bg-[#080808] border border-tv-border rounded-xl w-full max-w-lg overflow-hidden shadow-2xl">
       <div class="p-3 border-b border-tv-border flex items-center gap-2">
         <svg class="w-4 h-4 text-tv-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-        <input id="symbolSearchInput" type="text" placeholder="Cari Saham IDX, US Tech, Emas (XAUUSD), Forex, Crypto..." class="w-full bg-transparent text-white text-sm outline-none" />
+        <input id="symbolSearchInput" type="text" placeholder="Cari Emas (XAUUSD), Forex, Crypto..." class="w-full bg-transparent text-white text-sm outline-none" />
         <button onclick="closeModal('modalSymbol')" class="text-tv-muted hover:text-white px-2 cursor-pointer">✕</button>
       </div>
-      <div id="symbolModalList" class="max-h-80 overflow-y-auto divide-y divide-tv-border">
-        <!-- Populated by JS -->
-      </div>
+      <div id="symbolModalList" class="max-h-80 overflow-y-auto divide-y divide-tv-border"></div>
     </div>
   </div>
 
-  <!-- MODAL 2: UNLIMITED FREE INDICATORS MODAL -->
-  <div id="modalIndicators" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-[#080808] border border-tv-border rounded-xl w-full max-w-lg overflow-hidden shadow-2xl">
-      <div class="p-3.5 border-b border-tv-border flex items-center justify-between">
-        <div>
-          <h3 class="font-bold text-white text-sm">Indikator Teknikal & Smart Money Concepts (Gratis)</h3>
-          <p class="text-[11px] text-tv-muted">Aktifkan semua indikator tanpa batas. Bisa disembunyikan kapan saja dari chart.</p>
-        </div>
-        <button onclick="closeModal('modalIndicators')" class="text-tv-muted hover:text-white px-2 cursor-pointer">✕</button>
-      </div>
-      <div id="indicatorsChecklist" class="p-3 max-h-96 overflow-y-auto space-y-2">
-        <!-- Populated by JS -->
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL 3: GITHUB & VERCEL.APP DEPLOYMENT -->
+  <!-- MODAL 2: GITHUB & VERCEL.APP DEPLOYMENT -->
   <div id="modalDeploy" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-[#080808] border border-tv-border rounded-xl w-full max-w-2xl overflow-hidden shadow-2xl">
       <div class="p-4 border-b border-tv-border flex items-center justify-between bg-black">
@@ -512,6 +422,7 @@ git push -u origin main
     ];
 
     const TF_SECONDS = { '1m': 60, '5m': 300, '15m': 900, '30m': 1800, '1h': 3600, '4h': 14400, '1d': 86400 };
+    const EMBEDDED_GEMINI_KEY = 'AQ.Ab8RN6JAaZheKeRqbBn8ccHX49-3vfXGfs7ABrMIgdJbF4tuKQ';
 
     const state = {
       asset: ASSETS[0],
@@ -525,34 +436,15 @@ git push -u origin main
       activeWs: null,
       tvQuoteWs: null,
       sqPoller: null,
-      barWidth: 9.5,
-      scrollOffset: 0,
-      priceScaleZoom: 1.0,
-      pricePanOffset: 0,
-      isDragging: false,
-      dragStartX: 0,
-      dragStartY: 0,
-      dragStartOffset: 0,
-      dragStartPricePan: 0,
-      mouseX: -1,
-      mouseY: -1,
-      hoveredIndex: -1,
-      masterIndicatorsHidden: false,
+      customPlots: [],
+      drawings: [],
+      watchlistQuotes: {},
       indicators: {
         smc: { name: 'SMC Full Suite (BOS · RBS · SBR · OB · FVG)', active: true, visible: true, color: '#ffffff' },
         ema20: { name: 'EMA 20 (Fast Trend)', active: true, visible: true, color: '#38bdf8' },
         ema50: { name: 'EMA 50 (Medium Trend)', active: true, visible: true, color: '#f59e0b' },
-        ema200: { name: 'EMA 200 (Institutional)', active: false, visible: true, color: '#e879f9' },
-        bb: { name: 'Bollinger Bands (20, 2)', active: false, visible: true, color: '#818cf8' },
-        supertrend: { name: 'SuperTrend (10, 3)', active: false, visible: true, color: '#fb7185' },
-        volume: { name: 'Volume Histogram', active: true, visible: true, color: '#737373' },
-        rsi: { name: 'RSI (14) Oscillator Pane', active: false, visible: true, color: '#c084fc' }
-      },
-      customPlots: [],
-      activeTool: 'crosshair',
-      drawings: [],
-      tempDrawing: null,
-      watchlistQuotes: {}
+        volume: { name: 'Volume Histogram', active: true, visible: true, color: '#737373' }
+      }
     };
 
     function formatPrice(val) {
@@ -830,7 +722,7 @@ git push -u origin main
     }
 
     // =========================================================================
-    // 3. TRADINGVIEW ADVANCED CHART ENGINE & INDICATORS
+    // 3. TRADINGVIEW ADVANCED CHART ENGINE & SMC STRUCTURE
     // =========================================================================
     const TV_INTERVAL_MAP = { '1m': '1', '5m': '5', '15m': '15', '30m': '30', '1h': '60', '4h': '240', '1d': 'D' };
 
@@ -898,42 +790,9 @@ git push -u origin main
       }
     }
 
-    function calcEMA(data, period) {
-      const out = new Array(data.length).fill(null);
-      if (!data.length) return out;
-      const k = 2 / (period + 1);
-      let ema = data[0].close;
-      for (let i = 0; i < data.length; i++) {
-        ema = data[i].close * k + ema * (1 - k);
-        if (i >= period - 1) out[i] = ema;
-      }
-      return out;
-    }
-
-    function calcRSI(data, period = 14) {
-      const out = new Array(data.length).fill(null);
-      if (data.length <= period) return out;
-      let gains = 0, losses = 0;
-      for (let i = 1; i <= period; i++) {
-        const diff = data[i].close - data[i - 1].close;
-        if (diff >= 0) gains += diff;
-        else losses -= diff;
-      }
-      let avgGain = gains / period;
-      let avgLoss = losses / period;
-      out[period] = avgLoss === 0 ? 100 : 100 - (100 / (1 + avgGain / avgLoss));
-      for (let i = period + 1; i < data.length; i++) {
-        const diff = data[i].close - data[i - 1].close;
-        avgGain = (avgGain * (period - 1) + (diff > 0 ? diff : 0)) / period;
-        avgLoss = (avgLoss * (period - 1) + (diff < 0 ? -diff : 0)) / period;
-        out[i] = avgLoss === 0 ? 100 : 100 - (100 / (1 + avgGain / avgLoss));
-      }
-      return out;
-    }
-
     function computeFullSMC(data) {
-      const bos = [], rbs = [], sbr = [], obs = [], fvgs = [], sweeps = [];
-      if (data.length < 15) return { bos, rbs, sbr, obs, fvgs, sweeps };
+      const bos = [], rbs = [], sbr = [], obs = [], fvgs = [];
+      if (data.length < 15) return { bos, rbs, sbr, obs, fvgs };
       const swingHighs = [], swingLows = [], lookback = 4;
 
       for (let i = lookback; i < data.length - lookback; i++) {
@@ -994,7 +853,7 @@ git push -u origin main
           }
         }
       }
-      return { bos: bos.slice(-5), rbs: rbs.slice(-4), sbr: sbr.slice(-4), obs: obs.slice(-5), fvgs: fvgs.slice(-5), sweeps };
+      return { bos: bos.slice(-5), rbs: rbs.slice(-4), sbr: sbr.slice(-4), obs: obs.slice(-5), fvgs: fvgs.slice(-5) };
     }
 
     const canvas = document.getElementById('mainChartCanvas');
@@ -1048,7 +907,7 @@ git push -u origin main
     setInterval(refreshRealWatchlistQuotes, 5000);
 
     // =========================================================================
-    // 7. NEUROBRO AI FLOATING ANALYST (GEMINI 3 FLASH + VISION + GOOGLE SEARCH)
+    // 4. NEUROBRO AI FLOATING ANALYST (AUTO-CONNECTED + VISION + LIVE TELEMETRY)
     // =========================================================================
     let attachedChartBase64 = null;
     let attachedChartMime = 'image/png';
@@ -1085,7 +944,6 @@ git push -u origin main
 
     document.getElementById('btnRemoveAttachedImg').addEventListener('click', clearAttachedChartImage);
 
-    // Support Ctrl+V / Cmd+V Paste Screenshot langsung di jendela chat
     document.addEventListener('paste', (e) => {
       const neuroWinEl = document.getElementById('neurobroFloatingWindow');
       if (neuroWinEl.classList.contains('hidden')) return;
@@ -1113,37 +971,6 @@ git push -u origin main
         .replace(/^- (.*$)/gm, '<li>$1</li>')
         .replace(/\n\n/g, '</p><p>')
         .replace(/\n/g, '<br/>');
-    }
-
-    async function fetchGeminiWithBackoff(url, payload, maxRetries = 3) {
-      let delay = 1000;
-      for (let attempt = 0; attempt <= maxRetries; attempt++) {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-    async function fetchGeminiWithBackoff(url, payload, maxRetries = 1) {
-      let delay = 600;
-      for (let attempt = 0; attempt <= maxRetries; attempt++) {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        if (res.ok) return await res.json();
-        // Langsung berhenti tanpa menunggu lama jika API Key kosong/salah (400/403)
-        if (res.status === 400 || res.status === 403 || res.status === 401) {
-          const errText = await res.text();
-          throw new Error(`HTTP ${res.status}: ${errText}`);
-        }
-        if ((res.status === 429 || res.status >= 500) && attempt < maxRetries) {
-          await new Promise(r => setTimeout(r, delay));
-          delay *= 2;
-          continue;
-        }
-        const errText = await res.text();
-        throw new Error(`HTTP ${res.status}: ${errText}`);
-      }
     }
 
     async function askNeurobroAI(userPrompt) {
@@ -1178,6 +1005,23 @@ git push -u origin main
       const last = recent[recent.length - 1];
       const smc = computeFullSMC(state.candles);
       const latestBOS = smc.bos[smc.bos.length - 1];
+      const liveBidTxt = state.liveBid !== null ? formatPrice(state.liveBid + state.brokerOffset) : (last ? formatPrice(last.close) : 'N/A');
+      const liveAskTxt = state.liveAsk !== null ? formatPrice(state.liveAsk + state.brokerOffset) : 'N/A';
+      const rbsTxt = smc.rbs.map(z => formatPrice(z.price)).join(', ') || 'Belum terdeteksi';
+      const sbrTxt = smc.sbr.map(z => formatPrice(z.price)).join(', ') || 'Belum terdeteksi';
+      const obTxt = smc.obs.map(o => `${o.type.toUpperCase()} [${formatPrice(o.bottom)}-${formatPrice(o.top)}]`).join(', ') || 'Belum terdeteksi';
+      const fvgTxt = smc.fvgs.map(f => `${f.type.toUpperCase()} [${formatPrice(f.bottom)}-${formatPrice(f.top)}]`).join(', ') || 'Belum terdeteksi';
+
+      const marketTelemetryContext = `DATA REAL-TIME TERMINAL DAFFAFX (OANDA LIVE):
+- Aset: ${state.asset.symbol} (${state.asset.name}) | Timeframe: ${state.timeframe}
+- Harga Live Saat Ini: BID ${liveBidTxt} | ASK ${liveAskTxt}
+- High/Low Sesi Terakhir: ${last ? `${formatPrice(last.high)} / ${formatPrice(last.low)}` : 'N/A'}
+- Struktur BOS Terakhir: ${latestBOS ? `${latestBOS.dir.toUpperCase()} BOS @ ${formatPrice(latestBOS.price)}` : 'Konsolidasi'}
+- Zona Fresh RBS (Support): ${rbsTxt}
+- Zona Fresh SBR (Resistance): ${sbrTxt}
+- Order Block (OB): ${obTxt}
+- Fair Value Gap (FVG): ${fvgTxt}`;
+
       const systemPrompt = `Anda adalah Neurobro AI, analis kuantitatif & Smart Money Concepts (SMC) profesional di DaffaFx Terminal (Tahun 2026).
 ATURAN PENTING:
 1. Harga live pada DATA REAL-TIME TERMINAL DAFFAFX di atas adalah harga pasar riil saat ini dari broker OANDA (misal XAU/USD di area 3700-4000+ adalah valid dan nyata). JANGAN PERNAH membantah atau menyebut harga live tersebut salah/tidak wajar.
@@ -1185,13 +1029,12 @@ ATURAN PENTING:
 3. Berikan analisa tajam dalam Bahasa Indonesia yang terstruktur, singkat, jelas, dengan level harga spesifik untuk Bias Tren, Struktur SMC, Area Entry (POI), Stop Loss (SL), dan Take Profit (TP1 & TP2).`;
 
       try {
-        const savedUserKey = (localStorage.getItem('daffafx_gemini_key') || '').trim();
         let text = '';
         let sourcesHtml = '';
 
-        // 1. Coba Gemini API terlebih dahulu (otomatis jalan di Preview & jika ada key tersimpan)
+        // 1. Coba Gemini API dengan key tertanam
         try {
-          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(savedUserKey)}`;
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(EMBEDDED_GEMINI_KEY)}`;
           const userParts = [{ text: `${marketTelemetryContext}\n\nPertanyaan Trader: ${userPrompt}` }];
           if (imgSnapshotB64) {
             userParts.push({ inlineData: { mimeType: imgSnapshotMime, data: imgSnapshotB64 } });
@@ -1218,7 +1061,7 @@ ATURAN PENTING:
           }
         } catch (e) {}
 
-        // 2. Fallback Otomatis Tanpa API Key (Langsung Aktif 100% di Vercel.app & Semua Browser)
+        // 2. Fallback Otomatis Tanpa Delay (Langsung Aktif 100% di Vercel.app & Semua Browser)
         if (!text) {
           const openUserContent = imgPreviewSrc
             ? [
@@ -1249,7 +1092,7 @@ ATURAN PENTING:
         aiDiv.innerHTML = `
           <div class="flex items-center justify-between text-blue-400 font-semibold mb-1.5 pb-1 border-b border-tv-border">
             <span>⚡ Neurobro AI · ${state.asset.symbol}</span>
-            <span class="text-[9px] text-emerald-400 font-mono">${imgSnapshotB64 ? 'AI VISION + LIVE' : 'AUTO-CONNECTED LIVE'}</span>
+            <span class="text-[9px] text-emerald-400 font-mono">${imgSnapshotB64 ? 'AI VISION + LIVE' : 'LIVE CONNECTED'}</span>
           </div>
           <div class="markdown-body text-neutral-200"><p>${formatMarkdownSimple(text)}</p></div>
           ${sourcesHtml}
@@ -1266,19 +1109,6 @@ ATURAN PENTING:
         chatBox.scrollTop = chatBox.scrollHeight;
       }
     }
-
-    document.getElementById('btnToggleApiKeyBox').addEventListener('click', () => {
-      const box = document.getElementById('neuroApiKeyBox');
-      box.classList.toggle('hidden');
-      document.getElementById('inputGeminiApiKey').value = localStorage.getItem('daffafx_gemini_key') || '';
-    });
-
-    document.getElementById('btnSaveGeminiKey').addEventListener('click', () => {
-      const val = document.getElementById('inputGeminiApiKey').value.trim();
-      localStorage.setItem('daffafx_gemini_key', val);
-      document.getElementById('neuroApiKeyBox').classList.add('hidden');
-      showToast(val ? 'Gemini API Key tersimpan!' : 'API Key dihapus.');
-    });
 
     document.getElementById('aiChatForm').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -1305,7 +1135,7 @@ ATURAN PENTING:
     });
 
     // =========================================================================
-    // 8. MODALS, WATCHLIST & EXPORT
+    // 5. MODALS, WATCHLIST & EXPORT
     // =========================================================================
     function showToast(msg) {
       const box = document.getElementById('toastBox');
@@ -1333,9 +1163,6 @@ ATURAN PENTING:
 
     async function selectAsset(asset) {
       state.asset = asset;
-      state.scrollOffset = 0;
-      state.priceScaleZoom = 1.0;
-      state.pricePanOffset = 0;
       state.drawings = [];
       state.candles = [];
 
@@ -1376,12 +1203,6 @@ ATURAN PENTING:
           elP.textContent = Number(p).toLocaleString('en-US', { minimumFractionDigits: a.dec, maximumFractionDigits: a.dec });
         }
       });
-    }
-
-    function updateIndicatorLegend() {
-      const activeList = Object.entries(state.indicators).filter(([_, v]) => v.active);
-      const countEl = document.getElementById('activeIndicatorCount');
-      if (countEl) countEl.textContent = activeList.length + state.customPlots.length;
     }
 
     document.getElementById('btnForceTvSync').addEventListener('click', async () => {
@@ -1450,7 +1271,6 @@ ATURAN PENTING:
     window.addEventListener('resize', resizeCanvas);
     window.onload = function () {
       renderWatchlist();
-      updateIndicatorLegend();
       setChartEngineMode('tv_real');
       selectAsset(ASSETS[0]);
       refreshRealWatchlistQuotes();
