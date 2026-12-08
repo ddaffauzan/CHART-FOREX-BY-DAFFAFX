@@ -86,7 +86,7 @@
 </head>
 <body class="flex flex-col w-screen h-screen bg-black text-tv-text font-sans text-xs">
 
-  <!-- TOP NAVIGATION BAR (PITCH-BLACK FULL-SCREEN HEADER) -->
+  <!-- TOP NAVIGATION BAR -->
   <header class="h-11 bg-black border-b border-tv-border flex items-center justify-between px-2.5 shrink-0 z-30 gap-1.5 overflow-x-auto">
     <!-- Left Group: Logo + Pair & Timeframe Selector -->
     <div class="flex items-center gap-2 shrink-0">
@@ -125,7 +125,7 @@
       </div>
     </div>
 
-    <!-- Right Group: Live Bid/Ask, Scan SMC AI, Auto-Save Garis SNR, Sync, Offset, Watchlist, GitHub & Vercel -->
+    <!-- Right Group -->
     <div class="flex items-center gap-1.5 shrink-0 relative">
       <div class="flex items-center gap-2 px-2.5 py-1 rounded bg-tv-card border border-tv-border">
         <span id="streamDot" class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
@@ -146,6 +146,14 @@
 
       <button id="btnDrawZoneBox" title="Gambar Kotak Zona Mapping Terkunci di Candle (atau Shift+Drag di Chart)" class="px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-cyan-300 font-semibold transition cursor-pointer">
         + Kotak Zona
+      </button>
+
+      <button id="btnToggleMapTool" title="Pasang Tool Mapping Garis/Trendline di Chart" class="px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-fuchsia-300 font-semibold transition cursor-pointer">
+        ✎ Tool Map
+      </button>
+
+      <button id="btnClearAllMap" title="Hapus Semua Mapping di Pair Ini" class="px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-rose-300 font-semibold transition cursor-pointer">
+        🗑 Hapus Map
       </button>
 
       <button id="btnForceTvSync" title="Sinkronkan ulang feed live sekarang" class="px-2 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[10px] font-mono text-emerald-300 font-semibold transition cursor-pointer">
@@ -202,11 +210,11 @@
         <div id="savedLinesBar" class="hidden pointer-events-auto flex flex-wrap items-center gap-1 text-[10px] font-mono"></div>
       </div>
 
-      <!-- 100% PURE HTML5 CANVAS CANDLESTICK CHART (ZERO EXTERNAL LIBRARY REQUIRED) -->
+      <!-- 100% PURE HTML5 CANVAS CANDLESTICK CHART -->
       <div id="tvRealChartWrapper" class="relative w-full flex-1 bg-black overflow-hidden min-h-0">
         <canvas id="proCandlestickCanvas" class="w-full h-full block cursor-crosshair"></canvas>
 
-        <!-- TOP BAR PANEL: HASIL BACAAN AI SMC (OB, FVG, SNR, SUPPLY & DEMAND) -->
+        <!-- TOP BAR PANEL: HASIL BACAAN AI SMC -->
         <div id="smcAiTopPanel" class="hidden absolute top-12 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-4xl bg-black/95 border border-blue-500/40 rounded-xl px-3 py-2 shadow-2xl backdrop-blur-md">
           <div class="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-tv-border">
             <div class="flex items-center gap-2">
@@ -219,9 +227,7 @@
               <button id="btnCloseSmcPanel" class="px-1.5 py-0.5 rounded hover:bg-tv-hover text-tv-muted hover:text-white text-xs cursor-pointer">✕</button>
             </div>
           </div>
-          <div id="smcAiTopContent" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5 font-mono text-[10px]">
-            <!-- Diisi otomatis oleh pembacaan AI SMC -->
-          </div>
+          <div id="smcAiTopContent" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5 font-mono text-[10px]"></div>
         </div>
 
         <!-- Clean Pitch-Black Badge Bottom-Left -->
@@ -420,9 +426,6 @@ git push -u origin main
   <div id="toastBox" class="hidden fixed bottom-10 left-1/2 -translate-x-1/2 bg-white text-black px-4 py-1.5 rounded-full shadow-2xl font-semibold text-xs z-50 transition-all"></div>
 
   <script>
-    // =========================================================================
-    // 1. REAL-TIME MARKET ASSETS & STATE
-    // =========================================================================
     const ASSETS = [
       { symbol: 'XAU/USD', name: 'Gold Spot / US Dollar', cat: 'METALS SPOT', binanceSym: 'PAXGUSDT', goldApiSym: 'XAU', fxPair: null, fallbackPrice: 3782.50, dec: 2, pipMult: 10 },
       { symbol: 'XAG/USD', name: 'Silver Spot / US Dollar', cat: 'METALS SPOT', binanceSym: null, goldApiSym: 'XAG', fxPair: null, fallbackPrice: 41.850, dec: 3, pipMult: 100 },
@@ -441,6 +444,7 @@ git push -u origin main
     const STORAGE_KEY_PREFS = 'daffafx_autosave_prefs_v2';
     const STORAGE_KEY_LINES = 'daffafx_autosave_lines_v2';
     const STORAGE_KEY_ZONES = 'daffafx_autosave_zones_v2';
+    const STORAGE_KEY_MAPS = 'daffafx_autosave_maps_v2';
 
     const state = {
       asset: ASSETS[0],
@@ -456,6 +460,7 @@ git push -u origin main
       savedSmcBySymbol: {},
       savedLinesBySymbol: {},
       savedZonesBySymbol: {},
+      savedMapsBySymbol: {},
       watchlistQuotes: {},
       viewVisibleCount: 85,
       viewRightOffset: -8,
@@ -463,6 +468,8 @@ git push -u origin main
       viewPriceZoom: 1.0,
       zoneDrawMode: false,
       activeZoneDraft: null,
+      mapToolMode: false,
+      activeMapDraft: null,
       mouseX: -1,
       mouseY: -1,
       isDragging: false,
@@ -486,6 +493,10 @@ git push -u origin main
       try {
         const rawZones = localStorage.getItem(STORAGE_KEY_ZONES);
         if (rawZones) state.savedZonesBySymbol = JSON.parse(rawZones) || {};
+      } catch (e) {}
+      try {
+        const rawMaps = localStorage.getItem(STORAGE_KEY_MAPS);
+        if (rawMaps) state.savedMapsBySymbol = JSON.parse(rawMaps) || {};
       } catch (e) {}
       try {
         const rawPrefs = localStorage.getItem(STORAGE_KEY_PREFS);
@@ -513,6 +524,7 @@ git push -u origin main
         localStorage.setItem(STORAGE_KEY_SMC_AI, JSON.stringify(state.savedSmcBySymbol));
         localStorage.setItem(STORAGE_KEY_LINES, JSON.stringify(state.savedLinesBySymbol));
         localStorage.setItem(STORAGE_KEY_ZONES, JSON.stringify(state.savedZonesBySymbol));
+        localStorage.setItem(STORAGE_KEY_MAPS, JSON.stringify(state.savedMapsBySymbol));
         localStorage.setItem(STORAGE_KEY_PREFS, JSON.stringify({
           smcPanelVisible: state.smcPanelVisible,
           brokerOffset: state.brokerOffset,
@@ -525,6 +537,15 @@ git push -u origin main
     function formatPrice(val) {
       if (val === null || val === undefined || isNaN(val)) return '--';
       return Number(val).toFixed(state.asset.dec);
+    }
+
+    function getCandleCloseCountdown() {
+      const tfSec = TF_SECONDS[state.timeframe] || 900;
+      const nowSec = Math.floor(Date.now() / 1000);
+      const rem = Math.max(0, tfSec - (nowSec % tfSec));
+      const mins = Math.floor(rem / 60);
+      const secs = rem % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
     }
 
     function setFeedStatus(mode, text) {
@@ -583,9 +604,6 @@ git push -u origin main
       elChg.className = isBull ? 'text-emerald-400' : 'text-rose-400';
     }
 
-    // =========================================================================
-    // 2. PURE HTML5 CANVAS CANDLESTICK ENGINE (TRADINGVIEW FREE PAN/ZOOM + ANCHORED ZONES)
-    // =========================================================================
     const chartCanvas = document.getElementById('proCandlestickCanvas');
     const chartCtx = chartCanvas ? chartCanvas.getContext('2d') : null;
     let lastChartMetrics = {
@@ -654,7 +672,6 @@ git push -u origin main
       chartCtx.strokeRect(left, top, width, height);
       chartCtx.setLineDash([]);
 
-      // Tulisan zone tepat di tengah kotak (centered horizontally & vertically)
       const centerX = left + width / 2;
       const centerY = top + height / 2;
       chartCtx.fillStyle = textColor;
@@ -675,7 +692,6 @@ git push -u origin main
       chartCtx.fillStyle = '#000000';
       chartCtx.fillRect(0, 0, W, H);
 
-      // Center subtle watermark
       chartCtx.save();
       chartCtx.fillStyle = 'rgba(255, 255, 255, 0.04)';
       chartCtx.font = '800 38px Inter, sans-serif';
@@ -696,7 +712,6 @@ git push -u origin main
 
       const total = data.length;
       const visCount = Math.min(260, Math.max(12, state.viewVisibleCount));
-      // Allow free panning past the latest candle (negative offset = empty future space like TradingView)
       const minOffset = -Math.floor(visCount * 0.75);
       const maxOffset = Math.max(0, total - 5);
       state.viewRightOffset = Math.max(minOffset, Math.min(maxOffset, state.viewRightOffset));
@@ -706,7 +721,6 @@ git push -u origin main
       const firstVisibleTime = data[0].time + virtualStartIdx * tfSec;
       const slotW = plotW / visCount;
 
-      // Determine visible candles for base auto-scale reference
       const sliceStart = Math.max(0, Math.floor(virtualStartIdx));
       const sliceEnd = Math.min(total, Math.ceil(virtualEndIdx));
       const visible = data.slice(sliceStart, Math.max(sliceStart + 1, sliceEnd));
@@ -728,7 +742,6 @@ git push -u origin main
 
       lastChartMetrics = { padTop, padBottom, padRight, minP, maxP, plotH, plotW, firstVisibleTime, tfSec, slotW };
 
-      // 1. Horizontal Price Grid & Right Price Axis
       const gridRows = 6;
       chartCtx.font = '10px "JetBrains Mono", monospace';
       chartCtx.textAlign = 'left';
@@ -747,20 +760,17 @@ git push -u origin main
         chartCtx.fillText(formatPrice(p), plotW + 8, y);
       }
 
-      // Vertical Separator for Right Price Axis
       chartCtx.strokeStyle = '#1c1c1c';
       chartCtx.beginPath();
       chartCtx.moveTo(plotW, 0);
       chartCtx.lineTo(plotW, H);
       chartCtx.stroke();
 
-      // Clip chart drawing region so boxes/candles never overlap right price axis
       chartCtx.save();
       chartCtx.beginPath();
       chartCtx.rect(0, 0, plotW, H - padBottom);
       chartCtx.clip();
 
-      // 2. SMC Fresh Zones (Anchored to exact candle time & price, centered label)
       const smc = computeFullSMC(data);
       const latestTime = data[data.length - 1].time + tfSec * 4;
       smc.obs.slice(-2).forEach(ob => {
@@ -779,7 +789,6 @@ git push -u origin main
         );
       });
 
-      // 2B. User Saved Mapping Boxes (Anchored to exact candle timestamp & price, centered text!)
       const savedZones = state.savedZonesBySymbol[state.asset.symbol] || [];
       savedZones.forEach(z => {
         const x1 = timeToX(z.t1);
@@ -795,7 +804,6 @@ git push -u origin main
         );
       });
 
-      // Draft Zone while dragging
       if (state.activeZoneDraft) {
         const d = state.activeZoneDraft;
         drawAnchoredBox(
@@ -808,7 +816,45 @@ git push -u origin main
         );
       }
 
-      // 3. Candlesticks + Time Grid (Anchored to timestamp so panning is smooth)
+      const savedMaps = state.savedMapsBySymbol[state.asset.symbol] || [];
+      savedMaps.forEach(m => {
+        const x1 = timeToX(m.t1);
+        const y1 = priceToY(m.p1);
+        const x2 = timeToX(m.t2);
+        const y2 = priceToY(m.p2);
+        chartCtx.save();
+        chartCtx.strokeStyle = '#e879f9';
+        chartCtx.lineWidth = 1.8;
+        chartCtx.beginPath();
+        chartCtx.moveTo(x1, y1);
+        chartCtx.lineTo(x2, y2);
+        chartCtx.stroke();
+
+        chartCtx.fillStyle = '#f5d0fe';
+        chartCtx.beginPath();
+        chartCtx.arc(x1, y1, 3.5, 0, Math.PI * 2);
+        chartCtx.arc(x2, y2, 3.5, 0, Math.PI * 2);
+        chartCtx.fill();
+
+        chartCtx.font = 'bold 10px "JetBrains Mono", monospace';
+        chartCtx.textAlign = 'center';
+        chartCtx.fillText(m.label || 'MAP', (x1 + x2) / 2, Math.min(y1, y2) - 8);
+        chartCtx.restore();
+      });
+
+      if (state.activeMapDraft) {
+        const md = state.activeMapDraft;
+        chartCtx.save();
+        chartCtx.setLineDash([4, 3]);
+        chartCtx.strokeStyle = '#e879f9';
+        chartCtx.lineWidth = 1.6;
+        chartCtx.beginPath();
+        chartCtx.moveTo(timeToX(md.t1), priceToY(md.p1));
+        chartCtx.lineTo(timeToX(md.t2), priceToY(md.p2));
+        chartCtx.stroke();
+        chartCtx.restore();
+      }
+
       const bodyW = Math.max(2, Math.min(20, slotW * 0.68));
       const labelStep = Math.max(1, Math.floor(visCount / 6));
 
@@ -844,7 +890,6 @@ git push -u origin main
         chartCtx.fillRect(xCenter - bodyW / 2, top, bodyW, height);
       }
 
-      // 4. Auto-Saved SNR Horizontal Lines
       const savedLines = state.savedLinesBySymbol[state.asset.symbol] || [];
       savedLines.forEach(l => {
         const y = priceToY(l.price);
@@ -861,7 +906,6 @@ git push -u origin main
         }
       });
 
-      // 5. Current Live Price Line
       const lastBar = data[data.length - 1];
       if (lastBar) {
         const yLive = priceToY(lastBar.close);
@@ -877,9 +921,8 @@ git push -u origin main
         chartCtx.restore();
       }
 
-      chartCtx.restore(); // End clip
+      chartCtx.restore();
 
-      // Time axis labels at bottom
       const labelStepTime = Math.max(1, Math.floor(visCount / 6));
       for (let i = sliceStart; i < sliceEnd; i += labelStepTime) {
         const c = data[i];
@@ -896,7 +939,6 @@ git push -u origin main
         }
       }
 
-      // Right axis tags for SNR lines & Live Price
       savedLines.forEach(l => {
         const y = priceToY(l.price);
         if (y >= 0 && y <= H - padBottom) {
@@ -914,17 +956,20 @@ git push -u origin main
         const yLive = priceToY(lastBar.close);
         if (yLive >= 0 && yLive <= H - padBottom) {
           const liveColor = lastBar.close >= lastBar.open ? '#089981' : '#f23645';
+          const countdownText = getCandleCloseCountdown();
           chartCtx.fillStyle = liveColor;
-          chartCtx.fillRect(plotW + 2, yLive - 10, padRight - 4, 20);
+          chartCtx.fillRect(plotW + 2, yLive - 14, padRight - 4, 28);
           chartCtx.fillStyle = '#ffffff';
           chartCtx.font = 'bold 10px "JetBrains Mono", monospace';
           chartCtx.textAlign = 'left';
           chartCtx.textBaseline = 'middle';
-          chartCtx.fillText(formatPrice(lastBar.close), plotW + 6, yLive);
+          chartCtx.fillText(formatPrice(lastBar.close), plotW + 6, yLive - 5);
+          chartCtx.fillStyle = '#fef08a';
+          chartCtx.font = 'bold 9px "JetBrains Mono", monospace';
+          chartCtx.fillText(countdownText, plotW + 6, yLive + 7);
         }
       }
 
-      // 6. Interactive Crosshair
       if (state.mouseX >= 0 && state.mouseX <= plotW && state.mouseY >= 0 && state.mouseY <= H - padBottom) {
         chartCtx.save();
         chartCtx.setLineDash([4, 4]);
@@ -957,12 +1002,18 @@ git push -u origin main
       }
     }
 
-    // Canvas Mouse Interactions (TradingView-like Free Pan X/Y, Axis Price Scale Zoom, Anchored Zone Drawing, Double-Click SNR)
     if (chartCanvas) {
       chartCanvas.addEventListener('mousemove', (e) => {
         const rect = chartCanvas.getBoundingClientRect();
         state.mouseX = e.clientX - rect.left;
         state.mouseY = e.clientY - rect.top;
+
+        if (state.activeMapDraft) {
+          state.activeMapDraft.t2 = xToTime(state.mouseX);
+          state.activeMapDraft.p2 = Number(yToPrice(state.mouseY).toFixed(state.asset.dec));
+          drawProCandlestickChart();
+          return;
+        }
 
         if (state.activeZoneDraft) {
           state.activeZoneDraft.t2 = xToTime(state.mouseX);
@@ -1006,6 +1057,14 @@ git push -u origin main
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
 
+        if (state.mapToolMode) {
+          const t1 = xToTime(x);
+          const p1 = Number(yToPrice(y).toFixed(state.asset.dec));
+          state.activeMapDraft = { t1, p1, t2: t1, p2: p1 };
+          drawProCandlestickChart();
+          return;
+        }
+
         if (state.zoneDrawMode || e.shiftKey) {
           const t1 = xToTime(x);
           const p1 = Number(yToPrice(y).toFixed(state.asset.dec));
@@ -1029,6 +1088,31 @@ git push -u origin main
       });
 
       window.addEventListener('mouseup', () => {
+        if (state.activeMapDraft) {
+          const md = state.activeMapDraft;
+          const sym = state.asset.symbol;
+          if (!state.savedMapsBySymbol[sym]) state.savedMapsBySymbol[sym] = [];
+          const tfSec = TF_SECONDS[state.timeframe] || 900;
+          const t2Final = Math.abs(md.t2 - md.t1) < tfSec ? md.t1 + tfSec * 6 : md.t2;
+          const p2Final = md.p2 === md.p1 ? Number((md.p1 + (5 / state.asset.pipMult)).toFixed(state.asset.dec)) : md.p2;
+          state.savedMapsBySymbol[sym].push({
+            id: Date.now() + Math.random(),
+            t1: md.t1,
+            p1: md.p1,
+            t2: t2Final,
+            p2: p2Final,
+            label: `MAP ${formatPrice(md.p1)}→${formatPrice(p2Final)}`
+          });
+          state.activeMapDraft = null;
+          state.mapToolMode = false;
+          const btnMap = document.getElementById('btnToggleMapTool');
+          if (btnMap) btnMap.className = 'px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-fuchsia-300 font-semibold transition cursor-pointer';
+          persistAutoSavedState();
+          renderSavedChartLines();
+          drawProCandlestickChart();
+          showToast('Tool Mapping dipasang & tersimpan!');
+        }
+
         if (state.activeZoneDraft) {
           const d = state.activeZoneDraft;
           const sym = state.asset.symbol;
@@ -1121,13 +1205,23 @@ git push -u origin main
       drawProCandlestickChart();
     }
 
+    function removeSavedMapTool(mapId) {
+      const sym = state.asset.symbol;
+      if (!state.savedMapsBySymbol[sym]) return;
+      state.savedMapsBySymbol[sym] = state.savedMapsBySymbol[sym].filter(m => m.id !== mapId);
+      persistAutoSavedState();
+      renderSavedChartLines();
+      drawProCandlestickChart();
+    }
+
     function renderSavedChartLines() {
       const sym = state.asset.symbol;
       const lines = state.savedLinesBySymbol[sym] || [];
       const zones = state.savedZonesBySymbol[sym] || [];
+      const maps = state.savedMapsBySymbol[sym] || [];
       const barEl = document.getElementById('savedLinesBar');
       if (!barEl) return;
-      if (lines.length === 0 && zones.length === 0) {
+      if (lines.length === 0 && zones.length === 0 && maps.length === 0) {
         barEl.classList.add('hidden');
         barEl.innerHTML = '';
       } else {
@@ -1144,103 +1238,16 @@ git push -u origin main
             <button onclick="removeSavedZoneBox(${z.id})" class="hover:text-white font-bold cursor-pointer">×</button>
           </span>
         `).join('');
-        barEl.innerHTML = lineChips + zoneChips;
-      }
-    }
-
-    // Canvas Mouse & Touch Interactions (Zoom, Drag/Pan, Crosshair, Double-Click SNR)
-    if (chartCanvas) {
-      chartCanvas.addEventListener('mousemove', (e) => {
-        const rect = chartCanvas.getBoundingClientRect();
-        state.mouseX = e.clientX - rect.left;
-        state.mouseY = e.clientY - rect.top;
-        if (state.isDragging) {
-          const dx = e.clientX - state.dragStartX;
-          const slotW = Math.max(4, lastChartMetrics.plotW / Math.max(15, state.viewVisibleCount));
-          const shiftBars = Math.round(dx / slotW);
-          state.viewRightOffset = state.dragStartOffset + shiftBars;
-        }
-        drawProCandlestickChart();
-      });
-
-      chartCanvas.addEventListener('mouseleave', () => {
-        state.mouseX = -1;
-        state.mouseY = -1;
-        state.isDragging = false;
-        if (state.candles.length) updateReadoutUI(state.candles[state.candles.length - 1]);
-        drawProCandlestickChart();
-      });
-
-      chartCanvas.addEventListener('mousedown', (e) => {
-        state.isDragging = true;
-        state.dragStartX = e.clientX;
-        state.dragStartOffset = state.viewRightOffset;
-      });
-
-      window.addEventListener('mouseup', () => {
-        state.isDragging = false;
-      });
-
-      chartCanvas.addEventListener('wheel', (e) => {
-        e.preventDefault();
-        const delta = e.deltaY > 0 ? 8 : -8;
-        state.viewVisibleCount = Math.max(18, Math.min(220, state.viewVisibleCount + delta));
-        drawProCandlestickChart();
-      }, { passive: false });
-
-      chartCanvas.addEventListener('dblclick', (e) => {
-        const rect = chartCanvas.getBoundingClientRect();
-        const y = e.clientY - rect.top;
-        const p = Number(yToPrice(y).toFixed(state.asset.dec));
-        if (!isNaN(p) && p > 0) addSavedHorizontalLine(p);
-      });
-    }
-
-    function addSavedHorizontalLine(priceVal) {
-      const sym = state.asset.symbol;
-      if (!state.savedLinesBySymbol[sym]) state.savedLinesBySymbol[sym] = [];
-      state.savedLinesBySymbol[sym].push({
-        id: Date.now() + Math.random(),
-        price: priceVal,
-        label: `SNR ${formatPrice(priceVal)}`
-      });
-      persistAutoSavedState();
-      renderSavedChartLines();
-      drawProCandlestickChart();
-      showToast(`Garis SNR ${formatPrice(priceVal)} tersimpan otomatis!`);
-    }
-
-    function removeSavedHorizontalLine(lineId) {
-      const sym = state.asset.symbol;
-      if (!state.savedLinesBySymbol[sym]) return;
-      state.savedLinesBySymbol[sym] = state.savedLinesBySymbol[sym].filter(l => l.id !== lineId);
-      persistAutoSavedState();
-      renderSavedChartLines();
-      drawProCandlestickChart();
-    }
-
-    function renderSavedChartLines() {
-      const sym = state.asset.symbol;
-      const lines = state.savedLinesBySymbol[sym] || [];
-      const barEl = document.getElementById('savedLinesBar');
-      if (!barEl) return;
-      if (lines.length === 0) {
-        barEl.classList.add('hidden');
-        barEl.innerHTML = '';
-      } else {
-        barEl.classList.remove('hidden');
-        barEl.innerHTML = lines.map(l => `
-          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-300">
-            <span>SNR ${formatPrice(l.price)}</span>
-            <button onclick="removeSavedHorizontalLine(${l.id})" class="hover:text-white font-bold cursor-pointer">×</button>
+        const mapChips = maps.map(m => `
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-fuchsia-500/15 border border-fuchsia-500/40 text-fuchsia-300">
+            <span>${m.label}</span>
+            <button onclick="removeSavedMapTool(${m.id})" class="hover:text-white font-bold cursor-pointer">×</button>
           </span>
         `).join('');
+        barEl.innerHTML = lineChips + zoneChips + mapChips;
       }
     }
 
-    // =========================================================================
-    // 3. ZERO-DELAY MULTI-SOURCE LIVE DATA FEED (CORS-FREE & GUARANTEED RENDER)
-    // =========================================================================
     function buildInstantSeedCandles(asset, tf, anchorBid) {
       const tfSec = TF_SECONDS[tf] || 900;
       const nowSec = Math.floor(Date.now() / 1000);
@@ -1266,7 +1273,7 @@ git push -u origin main
     function applyZeroDelayTick(bid, ask, sourceLabel) {
       if (bid === null || isNaN(bid) || bid <= 0) return;
       state.liveBid = bid;
-      state.liveAsk = (ask !== null && !isNaN(ask) && ask > 0) ? ask : (bid + (assetSpreadDefault(state.asset)));
+      state.liveAsk = (ask !== null && !isNaN(ask) && ask > 0) ? ask : (bid + assetSpreadDefault(state.asset));
       setFeedStatus('live', sourceLabel || 'SPOT • ZERO-DELAY');
       updateBidAskHeader();
 
@@ -1307,7 +1314,6 @@ git push -u origin main
     }
 
     async function fetchLiveSpotQuote(asset) {
-      // 1. Gold-API (CORS-enabled real-time XAU & XAG spot)
       if (asset.goldApiSym) {
         try {
           const res = await fetch(`https://api.gold-api.com/price/${asset.goldApiSym}`, { cache: 'no-store' });
@@ -1321,7 +1327,6 @@ git push -u origin main
         } catch (e) {}
       }
 
-      // 2. Frankfurter / ExchangeRate CORS-free API for Forex pairs
       if (asset.fxPair) {
         try {
           const res = await fetch(`https://open.er-api.com/v6/latest/USD`, { cache: 'no-store' });
@@ -1337,7 +1342,6 @@ git push -u origin main
         } catch (e) {}
       }
 
-      // 3. Binance Vision REST Ticker (CORS-free)
       if (asset.binanceSym) {
         try {
           const res = await fetch(`https://data-api.binance.vision/api/v3/ticker/bookTicker?symbol=${asset.binanceSym}`, { cache: 'no-store' });
@@ -1414,7 +1418,6 @@ git push -u origin main
         state.spotPoller = null;
       }
 
-      // Render chart instantly in <50ms so user NEVER sees a blank screen
       if (state.candles.length === 0) {
         state.candles = buildInstantSeedCandles(asset, tf, asset.fallbackPrice);
         state.liveBid = asset.fallbackPrice;
@@ -1480,7 +1483,6 @@ git push -u origin main
         renderSmcTopPanel();
       }
 
-      // Fast 1-second live spot polling + micro-tick sync
       state.spotPoller = setInterval(async () => {
         const fresh = await fetchLiveSpotQuote(asset);
         if (fresh) {
@@ -1493,9 +1495,6 @@ git push -u origin main
       }, 1200);
     }
 
-    // =========================================================================
-    // 4. SMC FRESH SCANNER (OB, FVG, SNR, SUPPLY & DEMAND) + AUTO-SAVE
-    // =========================================================================
     function computeFullSMC(data) {
       const bos = [], rbs = [], sbr = [], obs = [], fvgs = [];
       if (!data || data.length < 15) return { bos, rbs, sbr, obs, fvgs };
@@ -1679,9 +1678,6 @@ Balas HANYA format JSON valid tanpa markdown dengan 4 key singkat:
       if (forceNotify) showToast(`AI SMC ${sym} berhasil dipindai & tersimpan!`);
     }
 
-    // =========================================================================
-    // 5. NEUROBRO AI FLOATING ANALYST (AUTO-CONNECTED + VISION)
-    // =========================================================================
     let attachedChartBase64 = null;
     let attachedChartMime = 'image/png';
 
@@ -1857,9 +1853,6 @@ ATURAN PENTING:
       neuroWin.classList.add('hidden');
     });
 
-    // =========================================================================
-    // 6. UI CONTROLS, WATCHLIST & EXPORT
-    // =========================================================================
     function showToast(msg) {
       const box = document.getElementById('toastBox');
       if (!box) return;
@@ -1874,6 +1867,7 @@ ATURAN PENTING:
     setInterval(() => {
       const clockEl = document.getElementById('clockWIB');
       if (clockEl) clockEl.textContent = new Date().toTimeString().slice(0, 8) + ' (UTC+7)';
+      if (state.candles.length > 0) drawProCandlestickChart();
     }, 1000);
 
     document.getElementById('brandLogoWrapper').addEventListener('click', () => {
@@ -2028,6 +2022,9 @@ ATURAN PENTING:
 
     document.getElementById('btnDrawZoneBox').addEventListener('click', () => {
       state.zoneDrawMode = !state.zoneDrawMode;
+      state.mapToolMode = false;
+      const btnMap = document.getElementById('btnToggleMapTool');
+      if (btnMap) btnMap.className = 'px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-fuchsia-300 font-semibold transition cursor-pointer';
       const btn = document.getElementById('btnDrawZoneBox');
       if (state.zoneDrawMode) {
         btn.className = 'px-2 py-1 rounded bg-cyan-500/30 border border-cyan-400 text-[10px] font-mono text-white font-bold transition cursor-pointer';
@@ -2035,6 +2032,35 @@ ATURAN PENTING:
       } else {
         btn.className = 'px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-cyan-300 font-semibold transition cursor-pointer';
       }
+    });
+
+    document.getElementById('btnToggleMapTool').addEventListener('click', () => {
+      state.mapToolMode = !state.mapToolMode;
+      state.zoneDrawMode = false;
+      const btnZone = document.getElementById('btnDrawZoneBox');
+      if (btnZone) btnZone.className = 'px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-cyan-300 font-semibold transition cursor-pointer';
+      const btn = document.getElementById('btnToggleMapTool');
+      if (state.mapToolMode) {
+        btn.className = 'px-2 py-1 rounded bg-fuchsia-500/30 border border-fuchsia-400 text-[10px] font-mono text-white font-bold transition cursor-pointer';
+        showToast('Klik & tarik di chart untuk memasang garis mapping!');
+      } else {
+        btn.className = 'px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-fuchsia-300 font-semibold transition cursor-pointer';
+      }
+    });
+
+    document.getElementById('btnClearAllMap').addEventListener('click', () => {
+      const sym = state.asset.symbol;
+      state.savedLinesBySymbol[sym] = [];
+      state.savedZonesBySymbol[sym] = [];
+      state.savedMapsBySymbol[sym] = [];
+      state.activeZoneDraft = null;
+      state.activeMapDraft = null;
+      state.zoneDrawMode = false;
+      state.mapToolMode = false;
+      persistAutoSavedState();
+      renderSavedChartLines();
+      drawProCandlestickChart();
+      showToast(`Semua mapping pada ${sym} dihapus!`);
     });
 
     document.getElementById('btnResetView').addEventListener('click', () => {
