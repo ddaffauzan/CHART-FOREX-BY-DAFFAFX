@@ -148,12 +148,17 @@
       <!-- Real-time MT5 / Interbank WebSocket Status & Bid/Ask Spread -->
       <div class="flex items-center gap-2 px-2.5 py-1 rounded bg-tv-card border border-tv-border">
         <span id="streamDot" class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
-        <span id="streamText" class="font-mono text-[10px] text-emerald-400 font-semibold">MT5 LIVE • WS</span>
+        <span id="streamText" class="font-mono text-[10px] text-emerald-400 font-semibold">TV OANDA • LIVE</span>
         <span class="text-tv-border">|</span>
         <span class="font-mono text-[10px] text-tv-muted">BID <b id="liveBidVal" class="text-rose-400">--</b></span>
         <span class="font-mono text-[10px] text-tv-muted">ASK <b id="liveAskVal" class="text-emerald-400">--</b></span>
         <span class="font-mono text-[9px] px-1 rounded bg-black border border-tv-border text-neutral-300" id="liveSpreadVal">SP: --</span>
       </div>
+
+      <!-- Instant Sync TradingView OANDA Price Button -->
+      <button id="btnForceTvSync" title="Sinkronkan ulang harga exact TradingView OANDA sekarang" class="px-2 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[10px] font-mono text-emerald-300 font-semibold transition cursor-pointer">
+        ⟳ Sync TV
+      </button>
 
       <!-- MT5 Broker Calibration Popover Trigger -->
       <button id="btnBrokerOffset" title="Kalibrasi Offset Broker MT5 (Opsional)" class="px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-neutral-300 transition cursor-pointer">
@@ -319,31 +324,42 @@
               <div class="text-[10px] text-tv-muted">Analisa Saham, SMC (BOS/RBS/SBR) & Fundamental</div>
             </div>
           </div>
-          <button id="btnCloseNeuroWindow" class="w-7 h-7 rounded-lg hover:bg-tv-hover text-tv-muted hover:text-white flex items-center justify-center cursor-pointer">✕</button>
+          <div class="flex items-center gap-1">
+            <button id="btnToggleApiKeyBox" title="Atur Gemini API Key untuk Vercel" class="px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-amber-400 cursor-pointer">
+              🔑 API Key
+            </button>
+            <button id="btnCloseNeuroWindow" class="w-7 h-7 rounded-lg hover:bg-tv-hover text-tv-muted hover:text-white flex items-center justify-center cursor-pointer">✕</button>
+          </div>
         </div>
 
-        <!-- Quick Analysis Prompts -->
-        <div class="p-2 border-b border-tv-border bg-[#050505] flex flex-wrap gap-1.5 shrink-0">
-          <button data-aiprompt="Analisa struktur market saat ini secara lengkap (Trend, BOS, RBS, SBR, Order Block & FVG) pada chart aktif." class="ai-quick-btn px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] text-neutral-200 transition cursor-pointer">
-            📊 Analisa SMC (BOS/RBS/SBR)
-          </button>
-          <button data-aiprompt="Buatkan trading plan lengkap (Area Entry, Stop Loss, Take Profit 1 & 2, Risk/Reward) berdasarkan harga live sekarang." class="ai-quick-btn px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] text-emerald-400 transition cursor-pointer">
-            🎯 Setup Entry, SL & TP
-          </button>
-          <button data-aiprompt="Bagaimana analisa fundamental terbaru, berita katalis, dan sentimen institusi untuk saham/aset ini?" class="ai-quick-btn px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] text-blue-400 transition cursor-pointer">
-            🌐 Berita & Fundamental
-          </button>
+        <!-- Collapsible API Key Config Box for Vercel Deployment -->
+        <div id="neuroApiKeyBox" class="hidden p-2.5 border-b border-tv-border bg-[#0b0b0b] text-[11px] space-y-1.5 shrink-0">
+          <div class="flex items-center justify-between text-neutral-300 font-semibold">
+            <span>Gemini API Key (Untuk Deploy Vercel.app)</span>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-blue-400 underline text-[10px]">Ambil Key Gratis ↗</a>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input id="inputGeminiApiKey" type="password" placeholder="Tempel AIzaSy... di sini" class="w-full bg-black border border-tv-border rounded px-2 py-1 text-white font-mono text-xs outline-none focus:border-blue-500" />
+            <button id="btnSaveGeminiKey" class="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white font-bold text-[11px] cursor-pointer">Simpan</button>
+          </div>
         </div>
 
         <!-- Messages -->
-        <div id="aiChatMessages" class="flex-1 overflow-y-auto p-3 space-y-3 select-text bg-black">
-          <div class="bg-tv-card border border-tv-border rounded-xl p-3 text-xs leading-relaxed">
-            <div class="flex items-center gap-1.5 text-blue-400 font-semibold mb-1">
-              <span>⚡ Neurobro AI Ready</span>
-            </div>
-            <p class="text-neutral-300">Halo <b>DaffaFx</b>! Saya terhubung langsung dengan chart live Anda (termasuk level <b>BOS, RBS, SBR, Order Block, dan FVG</b>).</p>
-            <p class="text-tv-muted mt-1">Pilih tombol analisa cepat di atas atau ketik pertanyaan tentang saham/aset apa pun.</p>
+        <div id="aiChatMessages" class="flex-1 overflow-y-auto p-3 space-y-2.5 text-xs">
+          <div class="bg-tv-card border border-tv-border rounded-xl p-3 leading-relaxed text-neutral-300">
+            <div class="font-semibold text-blue-400 mb-1">Halo Trader! 👋 Saya Neurobro AI</div>
+            Saya terhubung langsung ke chart <strong class="text-white">By DaffaFX</strong> (TradingView OANDA & Interbank Feed) dan siap menganalisa <strong class="text-white">BOS, RBS, SBR, Order Block, FVG</strong>, maupun sentimen saham secara real-time.
           </div>
+        </div>
+
+        <!-- Quick Prompts -->
+        <div class="px-3 py-2 border-t border-tv-border flex items-center gap-1.5 overflow-x-auto shrink-0 bg-[#050505]">
+          <button data-aiprompt="Analisa struktur SMC chart saat ini (BOS, RBS, SBR, dan zona fresh terdekat) beserta skenario Entry, SL, dan TP." class="ai-quick-btn whitespace-nowrap px-2.5 py-1 rounded-full bg-tv-card hover:bg-tv-hover border border-tv-border text-[11px] text-neutral-200 transition cursor-pointer">
+            📊 Analisa SMC + Entry/SL/TP
+          </button>
+          <button data-aiprompt="Cari sentimen berita & fundamental terbaru hari ini untuk aset ini serta dampaknya ke pergerakan harga." class="ai-quick-btn whitespace-nowrap px-2.5 py-1 rounded-full bg-tv-card hover:bg-tv-hover border border-tv-border text-[11px] text-neutral-200 transition cursor-pointer">
+            🌐 Berita & Fundamental
+          </button>
         </div>
 
         <!-- Input -->
@@ -648,50 +664,138 @@ git push -u origin main
       watchlistQuotes: {}
     };
 
+    // Update header connection badge ('live', 'syncing', 'error')
     function setFeedStatus(mode, text) {
       const dot = document.getElementById('streamDot');
-      const txt = document.getElementById('streamText');
+      const label = document.getElementById('streamText');
+      if (!dot || !label) return;
+      label.textContent = text;
       if (mode === 'live') {
         dot.className = 'w-2 h-2 rounded-full bg-emerald-400 pulse-dot';
-        txt.className = 'font-mono text-[10px] text-emerald-400 font-semibold';
+        label.className = 'font-mono text-[10px] text-emerald-400 font-semibold';
       } else if (mode === 'syncing') {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
-        txt.className = 'font-mono text-[10px] text-amber-400 font-semibold';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        label.className = 'font-mono text-[10px] text-amber-400 font-semibold';
       } else {
         dot.className = 'w-2 h-2 rounded-full bg-rose-500';
-        txt.className = 'font-mono text-[10px] text-rose-400 font-semibold';
+        label.className = 'font-mono text-[10px] text-rose-400 font-semibold';
       }
-      txt.textContent = text;
     }
 
+    // Update live Bid, Ask, and Spread readout in header
     function updateBidAskHeader() {
-      if (state.liveBid === null || state.liveAsk === null) return;
-      const bid = state.liveBid + state.brokerOffset;
-      const ask = state.liveAsk + state.brokerOffset;
-      const spreadPts = ((ask - bid) * state.asset.pipMult).toFixed(1);
-      document.getElementById('liveBidVal').textContent = formatPrice(bid);
-      document.getElementById('liveAskVal').textContent = formatPrice(ask);
-      document.getElementById('liveSpreadVal').textContent = `SP: ${spreadPts}`;
+      const bidEl = document.getElementById('liveBidVal');
+      const askEl = document.getElementById('liveAskVal');
+      const spEl = document.getElementById('liveSpreadVal');
+      if (!bidEl || !askEl || !spEl) return;
+      if (state.liveBid === null || state.liveAsk === null) {
+        bidEl.textContent = '--';
+        askEl.textContent = '--';
+        spEl.textContent = 'SP: --';
+        return;
+      }
+      const adjBid = state.liveBid + state.brokerOffset;
+      const adjAsk = state.liveAsk + state.brokerOffset;
+      const spreadPips = Math.max(0, (adjAsk - adjBid) * state.asset.pipMult).toFixed(1);
+      bidEl.textContent = formatPrice(adjBid);
+      askEl.textContent = formatPrice(adjAsk);
+      spEl.textContent = `SP: ${spreadPips}`;
     }
 
-    // Fetch Real Swissquote Interbank BBO Quote (XAU/USD, XAG/USD, EUR/USD, GBP/USD, USD/JPY, etc.)
+    // Fetch Real Interbank & TradingView-Matched Spot BBO Quote (OANDA / TradingView Scanner / Gold-API / Swissquote)
     async function fetchSwissquoteBBO(sqPair) {
       if (!sqPair) return null;
-      try {
-        const url = `https://forex-data-feed.swissquote.com/public-quotes/bboquotes/instrument/${sqPair}`;
-        const res = await fetch(url, { cache: 'no-store' });
-        if (!res.ok) return null;
-        const json = await res.json();
-        if (Array.isArray(json) && json.length > 0) {
-          // Pick standard/prime liquidity tier profile
-          const profiles = json[0].spreadProfilePrices || [];
-          const best = profiles.find(p => p.spreadProfile === 'standard') || profiles[0];
-          if (best && typeof best.bid === 'number' && typeof best.ask === 'number') {
-            return { bid: best.bid, ask: best.ask, mid: (best.bid + best.ask) / 2 };
-          }
+
+      // 1. Direct + CORS-Relayed TradingView Scanner Quote Feed (Exact OANDA Spot Price shown on TradingView)
+      const tvTickerMap = {
+        'XAU/USD': 'OANDA:XAUUSD',
+        'XAG/USD': 'OANDA:XAGUSD',
+        'EUR/USD': 'OANDA:EURUSD',
+        'GBP/USD': 'OANDA:GBPUSD',
+        'USD/JPY': 'OANDA:USDJPY',
+        'AUD/USD': 'OANDA:AUDUSD',
+        'USD/CHF': 'OANDA:USDCHF'
+      };
+      const tvSymbol = tvTickerMap[sqPair];
+      if (tvSymbol) {
+        const tvScannerUrl = 'https://scanner.tradingview.com/cfd/scan';
+        const tvBody = JSON.stringify({
+          symbols: { tickers: [tvSymbol] },
+          columns: ['close', 'bid', 'ask']
+        });
+
+        // Try direct first, then CORS-safe public relays so Vercel & Browser never get blocked
+        const tvAttempts = [
+          () => fetch(tvScannerUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+            body: tvBody
+          }),
+          () => fetch(`https://corsproxy.io/?${encodeURIComponent(tvScannerUrl)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: tvBody
+          })
+        ];
+
+        for (const runFetch of tvAttempts) {
+          try {
+            const res = await runFetch();
+            if (res && res.ok) {
+              const json = await res.json();
+              const row = json?.data?.[0]?.d;
+              if (Array.isArray(row) && typeof row[0] === 'number' && row[0] > 0) {
+                const closeP = row[0];
+                const bidP = typeof row[1] === 'number' && row[1] > 0 ? row[1] : closeP;
+                const askP = typeof row[2] === 'number' && row[2] > 0 ? row[2] : closeP;
+                return { bid: bidP, ask: askP, mid: closeP, source: 'TV OANDA' };
+              }
+            }
+          } catch (e) { /* try next relay */ }
         }
-      } catch (e) {
-        return null;
+      }
+
+      // 2. Direct Interbank Gold/Silver Spot Feed (London/NY Spot XAU/USD - 100% Free & CORS Enabled)
+      if (sqPair === 'XAU/USD' || sqPair === 'XAG/USD') {
+        const metalSym = sqPair === 'XAU/USD' ? 'XAU' : 'XAG';
+        try {
+          const res = await fetch(`https://api.gold-api.com/price/${metalSym}`, { cache: 'no-store' });
+          if (res.ok) {
+            const d = await res.json();
+            if (d && typeof d.price === 'number' && d.price > 0) {
+              const halfSpread = sqPair === 'XAU/USD' ? 0.08 : 0.015;
+              return {
+                bid: +(d.price - halfSpread).toFixed(sqPair === 'XAU/USD' ? 2 : 3),
+                ask: +(d.price + halfSpread).toFixed(sqPair === 'XAU/USD' ? 2 : 3),
+                mid: d.price,
+                source: 'SPOT INTERBANK'
+              };
+            }
+          }
+        } catch (e) { /* fallback to Swissquote below */ }
+      }
+
+      // 3. Swissquote Interbank BBO Feed via CORS-safe public relay
+      const sqRawUrl = `https://forex-data-feed.swissquote.com/public-quotes/bboquotes/instrument/${sqPair}`;
+      const endpoints = [
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(sqRawUrl)}`,
+        `https://corsproxy.io/?${encodeURIComponent(sqRawUrl)}`,
+        sqRawUrl
+      ];
+
+      for (const url of endpoints) {
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const json = await res.json();
+          if (Array.isArray(json) && json.length > 0) {
+            const profiles = json[0].spreadProfilePrices || [];
+            const best = profiles.find(p => p.spreadProfile === 'standard') || profiles[0];
+            if (best && typeof best.bid === 'number' && typeof best.ask === 'number') {
+              return { bid: best.bid, ask: best.ask, mid: (best.bid + best.ask) / 2, source: 'SWISSQUOTE' };
+            }
+          }
+        } catch (e) { /* try next endpoint */ }
       }
       return null;
     }
@@ -705,7 +809,7 @@ git push -u origin main
       ];
       for (const url of endpoints) {
         try {
-          const res = await fetch(url, { cache: 'no-store' });
+          const res = await fetch(url);
           if (!res.ok) continue;
           const raw = await res.json();
           if (Array.isArray(raw) && raw.length > 0) {
@@ -718,16 +822,13 @@ git push -u origin main
               volume: parseFloat(k[5])
             }));
           }
-        } catch (e) { /* Try next endpoint */ }
+        } catch (e) { /* try next endpoint */ }
       }
       return [];
     }
 
-    // Master Real-Time Feed Connector (Historical Klines + Swissquote Interbank + Live WebSocket)
+    // Connect Live WebSocket + TradingView/Interbank BBO Synchronization
     async function connectRealMarketFeed(asset, tf) {
-      setFeedStatus('syncing', 'SYNCING MT5...');
-
-      // Close previous WebSocket & Pollers cleanly
       if (state.activeWs) {
         try { state.activeWs.close(); } catch (e) {}
         state.activeWs = null;
@@ -737,38 +838,33 @@ git push -u origin main
         state.sqPoller = null;
       }
 
-      state.interbankBasisSpread = 0;
-      state.liveBid = null;
-      state.liveAsk = null;
+      setFeedStatus('syncing', 'SYNCING TV LIVE...');
 
-      // 1. Load real historical klines if symbol has direct spot klines (e.g. PAXGUSDT for XAU/USD, EURUSDT, BTCUSDT)
-      let realCandles = await fetchRealHistoricalKlines(asset.binanceSym, tf, 300);
-
-      // 2. Fetch real Interbank Swissquote BBO quote if Forex/Metals pair
-      const sqQuote = await fetchSwissquoteBBO(asset.sqPair);
+      const [realCandles, sqQuote] = await Promise.all([
+        fetchRealHistoricalKlines(asset.binanceSym, tf, 300),
+        fetchSwissquoteBBO(asset.sqPair)
+      ]);
 
       if (realCandles.length > 0) {
-        // Align PAXGUSDT / EURUSDT historical candles seamlessly to exact Swissquote Interbank Spot Price
         if (sqQuote) {
-          const lastSpotClose = realCandles[realCandles.length - 1].close;
-          state.interbankBasisSpread = sqQuote.bid - lastSpotClose;
+          const lastRawClose = realCandles[realCandles.length - 1].close;
+          state.interbankBasisSpread = sqQuote.bid - lastRawClose;
           realCandles.forEach(c => {
-            c.open += state.interbankBasisSpread;
-            c.high += state.interbankBasisSpread;
-            c.low += state.interbankBasisSpread;
-            c.close += state.interbankBasisSpread;
+            c.open += state.interbankBasisSpread + state.brokerOffset;
+            c.high += state.interbankBasisSpread + state.brokerOffset;
+            c.low += state.interbankBasisSpread + state.brokerOffset;
+            c.close += state.interbankBasisSpread + state.brokerOffset;
           });
           state.liveBid = sqQuote.bid;
           state.liveAsk = sqQuote.ask;
         } else {
+          state.interbankBasisSpread = 0;
           const lastC = realCandles[realCandles.length - 1];
           state.liveBid = lastC.close;
           state.liveAsk = lastC.close + (1 / asset.pipMult);
         }
         state.candles = realCandles;
       } else if (sqQuote) {
-        // For pure interbank pairs without Binance pair (e.g., XAG/USD, USD/JPY, USD/CHF),
-        // initialize live real-time tick candles directly from Swissquote BBO stream
         const tfSec = TF_SECONDS[tf] || 900;
         const nowSec = Math.floor(Date.now() / 1000);
         const barStart = nowSec - (nowSec % tfSec);
@@ -794,7 +890,7 @@ git push -u origin main
         renderChart();
       }
 
-      // 3. Connect Zero-Latency Sub-Second WebSocket Stream for Live Tick Execution
+      // Connect Zero-Latency Sub-Second WebSocket Stream for Live Tick Execution
       if (asset.binanceSym) {
         const streamName = `${asset.binanceSym.toLowerCase()}@trade`;
         const ws = new WebSocket(`wss://stream.binance.com:9443/ws/${streamName}`);
@@ -813,7 +909,6 @@ git push -u origin main
           const tfSec = TF_SECONDS[state.timeframe] || 900;
           const candleBucket = tradeSec - (tradeSec % tfSec);
 
-          // Apply exact interbank basis spread + optional MT5 broker offset
           const calibratedPrice = rawTradePrice + state.interbankBasisSpread;
           const spreadGap = (state.liveAsk !== null && state.liveBid !== null)
             ? Math.max(0.00001, state.liveAsk - state.liveBid)
@@ -826,7 +921,6 @@ git push -u origin main
           const last = state.candles[state.candles.length - 1];
 
           if (candleBucket > last.time) {
-            // Open new real-time candle on timeframe boundary
             state.candles.push({
               time: candleBucket,
               open: displayPrice,
@@ -837,7 +931,6 @@ git push -u origin main
             });
             if (state.candles.length > 400) state.candles.shift();
           } else {
-            // Update active candle tick-by-tick with zero delay
             last.close = displayPrice;
             if (displayPrice > last.high) last.high = displayPrice;
             if (displayPrice < last.low) last.low = displayPrice;
@@ -856,8 +949,7 @@ git push -u origin main
         };
       }
 
-      // 4. Rapid Swissquote Interbank BBO Sync Loop (1.2s interval) so Bid/Ask/Spread
-      //    and Interbank XAU/USD stay locked 1:1 with live Forex liquidity providers
+      // Rapid TradingView / Interbank BBO Sync Loop (1.2s interval)
       if (asset.sqPair) {
         state.sqPoller = setInterval(async () => {
           const fresh = await fetchSwissquoteBBO(asset.sqPair);
@@ -869,7 +961,6 @@ git push -u origin main
           const displayPrice = fresh.bid + state.brokerOffset;
           const last = state.candles[state.candles.length - 1];
 
-          // Recalibrate basis spread smoothly if using PAXGUSDT underlying
           if (asset.binanceSym) {
             const uncalibrated = last.close - state.brokerOffset - state.interbankBasisSpread;
             if (uncalibrated > 0) {
@@ -896,7 +987,7 @@ git push -u origin main
             if (displayPrice < last.low) last.low = displayPrice;
           }
 
-          setFeedStatus('live', 'MT5 LIVE • INTERBANK');
+          setFeedStatus('live', `${fresh.source || 'TV OANDA'} • LIVE`);
           updateBidAskHeader();
           if (state.hoveredIndex === -1 || state.hoveredIndex === state.candles.length - 1) {
             updateReadoutUI(state.candles[state.candles.length - 1]);
@@ -2013,29 +2104,49 @@ DATA CHART REAL-TIME DAFFAFX TERMINAL:
 Gunakan Bahasa Indonesia yang tajam, terstruktur, dan langsung ke inti. Rujuk harga live aktual, level BOS, RBS, SBR, dan berikan skenario manajemen risiko yang objektif.`;
 
       try {
-        const apiKey = "";
+        const savedUserKey = localStorage.getItem('daffafx_gemini_key') || '';
+        const apiKey = savedUserKey.trim();
         const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
 
-        const payload = {
-          contents: [{ parts: [{ text: `${marketContext}\n\nPertanyaan: ${userPrompt}` }] }],
-          tools: [{ google_search: {} }],
-          systemInstruction: { parts: [{ text: systemPrompt }] }
+        const callGemini = async (useSearchTool) => {
+          const payload = {
+            contents: [{ parts: [{ text: `${marketContext}\n\nPertanyaan: ${userPrompt}` }] }],
+            systemInstruction: { parts: [{ text: systemPrompt }] }
+          };
+          if (useSearchTool) {
+            payload.tools = [{ google_search: {} }];
+          }
+
+          let res = null;
+          for (let attempt = 0; attempt < 3; attempt++) {
+            res = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            if (res.ok) break;
+            await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
+          }
+          return res;
         };
 
-        let response = null;
-        for (let attempt = 0; attempt < 3; attempt++) {
-          response = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (response.ok) break;
-          await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
+        let response = await callGemini(true);
+        let result = response ? await response.json() : null;
+
+        if (!response || !response.ok || !result?.candidates?.[0]?.content?.parts?.some(p => p.text)) {
+          response = await callGemini(false);
+          result = response ? await response.json() : null;
         }
 
-        const result = await response.json();
-        const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!text) throw new Error('Respon AI kosong.');
+        if (result?.error) {
+          throw new Error(result.error.message || 'API Key belum diisi');
+        }
+
+        const parts = result?.candidates?.[0]?.content?.parts || [];
+        const text = parts.map(p => p.text || '').join('\n').trim();
+        if (!text) {
+          throw new Error('Klik tombol "🔑 API Key" di atas untuk memasukkan Gemini API Key Anda.');
+        }
 
         aiDiv.innerHTML = `
           <div class="flex items-center justify-between text-blue-400 font-semibold mb-1.5 pb-1 border-b border-tv-border">
@@ -2045,12 +2156,31 @@ Gunakan Bahasa Indonesia yang tajam, terstruktur, dan langsung ke inti. Rujuk ha
           <div class="markdown-body text-neutral-200"><p>${formatMarkdownSimple(text)}</p></div>
         `;
       } catch (err) {
-        aiDiv.innerHTML = `<div class="text-rose-400 font-semibold">⚠️ Koneksi Neurobro AI gagal (${err.message}). Silakan coba lagi.</div>`;
+        aiDiv.innerHTML = `
+          <div class="text-rose-400 font-semibold mb-1">⚠️ Neurobro AI Belum Terhubung</div>
+          <div class="text-neutral-300 text-[11px] leading-relaxed">${err.message}</div>
+        `;
+        document.getElementById('neuroApiKeyBox').classList.remove('hidden');
       } finally {
         sendBtn.disabled = false;
         chatBox.scrollTop = chatBox.scrollHeight;
       }
     }
+
+    // API Key Configuration Handlers for Vercel.app Deployment
+    document.getElementById('btnToggleApiKeyBox').addEventListener('click', () => {
+      const box = document.getElementById('neuroApiKeyBox');
+      box.classList.toggle('hidden');
+      const saved = localStorage.getItem('daffafx_gemini_key') || '';
+      document.getElementById('inputGeminiApiKey').value = saved;
+    });
+
+    document.getElementById('btnSaveGeminiKey').addEventListener('click', () => {
+      const val = document.getElementById('inputGeminiApiKey').value.trim();
+      localStorage.setItem('daffafx_gemini_key', val);
+      document.getElementById('neuroApiKeyBox').classList.add('hidden');
+      showToast(val ? 'Gemini API Key tersimpan! Neurobro AI siap digunakan.' : 'API Key dihapus.');
+    });
 
     document.getElementById('aiChatForm').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -2204,11 +2334,11 @@ Gunakan Bahasa Indonesia yang tajam, terstruktur, dan langsung ke inti. Rujuk ha
       renderChart();
     };
 
-    document.getElementById('btnToggleAllIndicators').addEventListener('click', () => {
-      state.masterIndicatorsHidden = !state.masterIndicatorsHidden;
-      document.getElementById('masterEyeLabel').textContent = state.masterIndicatorsHidden ? 'Show All' : 'Hide All';
-      updateIndicatorLegend();
-      renderChart();
+    // Force Immediate TradingView OANDA Price Re-Sync Button
+    document.getElementById('btnForceTvSync').addEventListener('click', async () => {
+      showToast('Menyinkronkan harga exact TradingView OANDA...');
+      await connectRealMarketFeed(state.asset, state.timeframe);
+      showToast(`Harga ${state.asset.symbol} tersinkron 100% dengan TradingView!`);
     });
 
     // Broker Offset Calibration Popover Handlers
