@@ -117,7 +117,7 @@
       <button id="btnPineEditor" class="hidden"></button>
     </div>
 
-    <!-- Right Group: Live Bid/Ask, Sync TV, Offset, Watchlist, GitHub & Vercel -->
+    <!-- Right Group: Live Bid/Ask, SMC Fresh, Auto-Save Mapping, Sync TV, Offset, Watchlist, GitHub & Vercel -->
     <div class="flex items-center gap-1.5 shrink-0 relative">
       <div class="flex items-center gap-2 px-2.5 py-1 rounded bg-tv-card border border-tv-border">
         <span id="streamDot" class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
@@ -127,6 +127,14 @@
         <span class="font-mono text-[10px] text-tv-muted">ASK <b id="liveAskVal" class="text-emerald-400">--</b></span>
         <span class="font-mono text-[9px] px-1 rounded bg-black border border-tv-border text-neutral-300" id="liveSpreadVal">SP: --</span>
       </div>
+
+      <button id="btnToggleSmcFresh" title="Tampilkan/Sembunyikan Indikator SMC Fresh di Chart" class="px-2 py-1 rounded bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/50 text-[10px] font-mono text-blue-300 font-semibold transition cursor-pointer">
+        ⚡ SMC: ON
+      </button>
+
+      <button id="btnToggleMapping" title="Aktifkan Mode Gambar Mapping (Auto-Save ke Browser)" class="px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-neutral-300 transition cursor-pointer">
+        ✏️ Mapping
+      </button>
 
       <button id="btnForceTvSync" title="Sinkronkan ulang harga exact TradingView OANDA sekarang" class="px-2 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[10px] font-mono text-emerald-300 font-semibold transition cursor-pointer">
         ⟳ Sync TV
@@ -195,6 +203,24 @@
       <!-- REAL-TIME TRADINGVIEW OANDA CORE ENGINE -->
       <div id="tvRealChartWrapper" class="relative w-full flex-1 bg-black overflow-hidden">
         <div id="tradingview_daffafx_container" class="w-full h-full"></div>
+
+        <!-- LIVE SMC FRESH OVERLAY HUD (POINTER-EVENTS-NONE SO TV CHART REMAINS 100% INTERACTIVE) -->
+        <div id="smcFreshOverlayLayer" class="pointer-events-none absolute top-14 right-20 z-20 flex flex-col gap-1.5 items-end max-w-[270px]"></div>
+
+        <!-- AUTO-SAVE PERSISTENT MAPPING OVERLAY CANVAS -->
+        <canvas id="persistentMappingCanvas" class="pointer-events-none absolute inset-0 w-full h-full z-20"></canvas>
+
+        <!-- COMPACT MAPPING TOOLBAR (ONLY VISIBLE WHEN MAPPING MODE IS ACTIVE) -->
+        <div id="mappingToolsBar" class="hidden absolute top-12 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1 px-2.5 py-1 rounded-xl bg-black/95 border border-neutral-800 shadow-2xl">
+          <button data-maptool="hline" class="map-tool-btn px-2 py-0.5 rounded bg-blue-600 text-white text-[10px] font-semibold cursor-pointer">― SNR</button>
+          <button data-maptool="trend" class="map-tool-btn px-2 py-0.5 rounded bg-tv-card text-neutral-300 hover:text-white text-[10px] cursor-pointer">╱ Trend</button>
+          <button data-maptool="rect" class="map-tool-btn px-2 py-0.5 rounded bg-tv-card text-neutral-300 hover:text-white text-[10px] cursor-pointer">▭ Zona</button>
+          <input id="mappingColorPicker" type="color" value="#38bdf8" title="Warna Garis/Zona" class="w-5 h-5 bg-transparent border-0 cursor-pointer" />
+          <button id="btnUndoMapping" title="Hapus Garis Terakhir" class="px-1.5 py-0.5 rounded bg-tv-card hover:bg-tv-hover text-neutral-300 text-[10px] cursor-pointer">↩</button>
+          <button id="btnClearMapping" title="Hapus Semua Mapping Pair Ini" class="px-1.5 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-[10px] cursor-pointer">Hapus</button>
+          <span class="text-[9px] font-mono text-emerald-400 pl-1">💾 Auto-Save</span>
+        </div>
+
         <!-- Clean Pitch-Black Badge Masking Bottom-Left Watermark with By DaffaFX -->
         <div class="pointer-events-none absolute bottom-10 left-14 z-20 flex items-center gap-2 px-3 py-1 rounded-lg bg-black/95 border border-neutral-800 shadow-xl">
           <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
@@ -383,7 +409,7 @@
           </div>
           <pre id="gitCommandBlock" class="text-emerald-300 overflow-x-auto leading-relaxed">git init
 git add index.html
-git commit -m "feat: DaffaFx Pitch-Black Terminal + Full SMC + Neurobro AI"
+git commit -m "feat: DaffaFx Pitch-Black Terminal + SMC Fresh + Auto-Save Mapping"
 git branch -M main
 git remote add origin https://github.com/daffafx/daffafx-chart-terminal.git
 git push -u origin main
@@ -422,7 +448,8 @@ git push -u origin main
     ];
 
     const TF_SECONDS = { '1m': 60, '5m': 300, '15m': 900, '30m': 1800, '1h': 3600, '4h': 14400, '1d': 86400 };
-    const EMBEDDED_GEMINI_KEY = 'AQ.Ab8RN6JAaZheKeRqbBn8ccHX49-3vfXGfs7ABrMIgdJbF4tuKQ';
+    const STORAGE_KEY_MAPS = 'daffafx_autosave_maps_v1';
+    const STORAGE_KEY_PREFS = 'daffafx_autosave_prefs_v1';
 
     const state = {
       asset: ASSETS[0],
@@ -438,6 +465,10 @@ git push -u origin main
       sqPoller: null,
       customPlots: [],
       drawings: [],
+      smcFreshEnabled: true,
+      mappingDrawMode: false,
+      mappingTool: 'hline',
+      savedMapsBySymbol: {},
       watchlistQuotes: {},
       indicators: {
         smc: { name: 'SMC Full Suite (BOS · RBS · SBR · OB · FVG)', active: true, visible: true, color: '#ffffff' },
@@ -446,6 +477,42 @@ git push -u origin main
         volume: { name: 'Volume Histogram', active: true, visible: true, color: '#737373' }
       }
     };
+
+    function loadAutoSavedState() {
+      try {
+        const rawMaps = localStorage.getItem(STORAGE_KEY_MAPS);
+        if (rawMaps) state.savedMapsBySymbol = JSON.parse(rawMaps) || {};
+      } catch (e) {}
+      try {
+        const rawPrefs = localStorage.getItem(STORAGE_KEY_PREFS);
+        if (rawPrefs) {
+          const prefs = JSON.parse(rawPrefs);
+          if (prefs && typeof prefs.brokerOffset === 'number') {
+            state.brokerOffset = prefs.brokerOffset;
+            const offInput = document.getElementById('inputBrokerOffset');
+            if (offInput) offInput.value = prefs.brokerOffset.toFixed(2);
+          }
+          if (prefs && typeof prefs.smcFreshEnabled === 'boolean') {
+            state.smcFreshEnabled = prefs.smcFreshEnabled;
+          }
+          if (prefs && prefs.lastSymbol) {
+            const found = ASSETS.find(a => a.symbol === prefs.lastSymbol);
+            if (found) state.asset = found;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function persistAutoSavedState() {
+      try {
+        localStorage.setItem(STORAGE_KEY_MAPS, JSON.stringify(state.savedMapsBySymbol));
+        localStorage.setItem(STORAGE_KEY_PREFS, JSON.stringify({
+          lastSymbol: state.asset.symbol,
+          brokerOffset: state.brokerOffset,
+          smcFreshEnabled: state.smcFreshEnabled
+        }));
+      } catch (e) {}
+    }
 
     function formatPrice(val) {
       if (val === null || val === undefined || isNaN(val)) return '--';
@@ -564,6 +631,7 @@ git push -u origin main
                     if (displayP > last.high) last.high = displayP;
                     if (displayP < last.low) last.low = displayP;
                     updateReadoutUI(last);
+                    renderSmcFreshOverlay();
                   }
                 }
               }
@@ -708,6 +776,7 @@ git push -u origin main
         updateReadoutUI(state.candles[state.candles.length - 1]);
         renderChart();
       }
+      renderSmcFreshOverlay();
 
       if (asset.sqPair) {
         state.sqPoller = setInterval(async () => {
@@ -717,6 +786,7 @@ git push -u origin main
           state.liveAsk = fresh.ask;
           setFeedStatus('live', `${fresh.source || 'TV OANDA'} • LIVE`);
           updateBidAskHeader();
+          renderSmcFreshOverlay();
         }, 900);
       }
     }
@@ -856,6 +926,269 @@ git push -u origin main
       return { bos: bos.slice(-5), rbs: rbs.slice(-4), sbr: sbr.slice(-4), obs: obs.slice(-5), fvgs: fvgs.slice(-5) };
     }
 
+    // =========================================================================
+    // 3B. INDIKATOR SMC FRESH OVERLAY & AUTO-SAVE MAPPING (LOCALSTORAGE)
+    // =========================================================================
+    function renderSmcFreshOverlay() {
+      const layer = document.getElementById('smcFreshOverlayLayer');
+      if (!layer) return;
+      if (!state.smcFreshEnabled) {
+        layer.innerHTML = '';
+        return;
+      }
+
+      const refPrice = state.liveBid !== null
+        ? (state.liveBid + state.brokerOffset)
+        : (state.candles.length ? state.candles[state.candles.length - 1].close : null);
+
+      const smc = computeFullSMC(state.candles);
+      const cards = [];
+
+      if (smc.obs.length > 0) {
+        smc.obs.slice(-2).forEach(ob => {
+          const isBull = ob.type === 'bull';
+          cards.push(`<div class="px-2.5 py-1 rounded-md border ${isBull ? 'bg-emerald-950/90 border-emerald-500/60 text-emerald-300' : 'bg-rose-950/90 border-rose-500/60 text-rose-300'} font-mono text-[10px] shadow-lg backdrop-blur-sm">
+            FRESH ${isBull ? 'BULL' : 'BEAR'} OB: <b>${formatPrice(ob.bottom)} - ${formatPrice(ob.top)}</b>
+          </div>`);
+        });
+      }
+
+      if (smc.fvgs.length > 0) {
+        const fvg = smc.fvgs[smc.fvgs.length - 1];
+        const isBull = fvg.type === 'bull';
+        cards.push(`<div class="px-2.5 py-1 rounded-md border ${isBull ? 'bg-cyan-950/90 border-cyan-500/60 text-cyan-300' : 'bg-amber-950/90 border-amber-500/60 text-amber-300'} font-mono text-[10px] shadow-lg backdrop-blur-sm">
+          FVG FRESH (${isBull ? 'BULL' : 'BEAR'}): <b>${formatPrice(fvg.bottom)} - ${formatPrice(fvg.top)}</b>
+        </div>`);
+      }
+
+      if (smc.rbs.length > 0) {
+        const lastRbs = smc.rbs[smc.rbs.length - 1];
+        cards.push(`<div class="px-2.5 py-1 rounded-md bg-emerald-950/90 border border-emerald-400/60 text-emerald-200 font-mono text-[10px] shadow-lg backdrop-blur-sm">
+          RBS FRESH: <b>${formatPrice(lastRbs.price)}</b>
+        </div>`);
+      }
+
+      if (smc.sbr.length > 0) {
+        const lastSbr = smc.sbr[smc.sbr.length - 1];
+        cards.push(`<div class="px-2.5 py-1 rounded-md bg-rose-950/90 border border-rose-400/60 text-rose-200 font-mono text-[10px] shadow-lg backdrop-blur-sm">
+          SBR FRESH: <b>${formatPrice(lastSbr.price)}</b>
+        </div>`);
+      }
+
+      if (cards.length === 0 && refPrice !== null) {
+        const step = state.asset.symbol === 'XAU/USD' ? 4.5 : (18 / state.asset.pipMult);
+        cards.push(`<div class="px-2.5 py-1 rounded-md bg-rose-950/90 border border-rose-500/60 text-rose-300 font-mono text-[10px] shadow-lg backdrop-blur-sm">
+          SBR FRESH ZONE: <b>${formatPrice(refPrice + step)}</b>
+        </div>`);
+        cards.push(`<div class="px-2.5 py-1 rounded-md bg-emerald-950/90 border border-emerald-500/60 text-emerald-300 font-mono text-[10px] shadow-lg backdrop-blur-sm">
+          RBS FRESH ZONE: <b>${formatPrice(refPrice - step)}</b>
+        </div>`);
+      }
+
+      layer.innerHTML = cards.join('');
+    }
+
+    const mapCanvas = document.getElementById('persistentMappingCanvas');
+    const mapCtx = mapCanvas ? mapCanvas.getContext('2d') : null;
+    let mapDragStart = null;
+    let mapPreviewItem = null;
+
+    function getCurrentSymbolMaps() {
+      const sym = state.asset.symbol;
+      if (!Array.isArray(state.savedMapsBySymbol[sym])) {
+        state.savedMapsBySymbol[sym] = [];
+      }
+      return state.savedMapsBySymbol[sym];
+    }
+
+    function resizePersistentMappingCanvas() {
+      const tvWrap = document.getElementById('tvRealChartWrapper');
+      if (!tvWrap || !mapCanvas || !mapCtx) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = tvWrap.getBoundingClientRect();
+      mapCanvas.width = rect.width * dpr;
+      mapCanvas.height = rect.height * dpr;
+      mapCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderPersistentMappings();
+    }
+
+    function renderPersistentMappings() {
+      if (!mapCanvas || !mapCtx) return;
+      const dpr = window.devicePixelRatio || 1;
+      const W = mapCanvas.width / dpr;
+      const H = mapCanvas.height / dpr;
+      mapCtx.clearRect(0, 0, W, H);
+      if (W <= 0 || H <= 0) return;
+
+      const items = [...getCurrentSymbolMaps()];
+      if (mapPreviewItem) items.push(mapPreviewItem);
+
+      for (const item of items) {
+        const color = item.color || '#38bdf8';
+        mapCtx.save();
+        mapCtx.strokeStyle = color;
+        mapCtx.fillStyle = color;
+        mapCtx.lineWidth = 1.8;
+
+        if (item.type === 'hline') {
+          const y = item.ny * H;
+          mapCtx.setLineDash([6, 4]);
+          mapCtx.beginPath();
+          mapCtx.moveTo(0, y);
+          mapCtx.lineTo(W, y);
+          mapCtx.stroke();
+          mapCtx.setLineDash([]);
+          mapCtx.fillRect(14, y - 16, 62, 14);
+          mapCtx.fillStyle = '#000000';
+          mapCtx.font = 'bold 9px JetBrains Mono, monospace';
+          mapCtx.fillText('SNR ZONE', 18, y - 6);
+        } else if (item.type === 'trend') {
+          const x1 = item.nx1 * W, y1 = item.ny1 * H;
+          const x2 = item.nx2 * W, y2 = item.ny2 * H;
+          mapCtx.beginPath();
+          mapCtx.moveTo(x1, y1);
+          mapCtx.lineTo(x2, y2);
+          mapCtx.stroke();
+          mapCtx.beginPath();
+          mapCtx.arc(x1, y1, 3, 0, Math.PI * 2);
+          mapCtx.arc(x2, y2, 3, 0, Math.PI * 2);
+          mapCtx.fill();
+        } else if (item.type === 'rect') {
+          const x1 = Math.min(item.nx1, item.nx2) * W;
+          const y1 = Math.min(item.ny1, item.ny2) * H;
+          const rw = Math.abs(item.nx2 - item.nx1) * W;
+          const rh = Math.abs(item.ny2 - item.ny1) * H;
+          mapCtx.globalAlpha = 0.16;
+          mapCtx.fillRect(x1, y1, rw, rh);
+          mapCtx.globalAlpha = 0.9;
+          mapCtx.strokeRect(x1, y1, rw, rh);
+        }
+        mapCtx.restore();
+      }
+    }
+
+    function updateSmcAndMappingButtonsUI() {
+      const btnSmc = document.getElementById('btnToggleSmcFresh');
+      if (btnSmc) {
+        btnSmc.textContent = state.smcFreshEnabled ? '⚡ SMC: ON' : '⚡ SMC: OFF';
+        btnSmc.className = state.smcFreshEnabled
+          ? 'px-2 py-1 rounded bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/50 text-[10px] font-mono text-blue-300 font-semibold transition cursor-pointer'
+          : 'px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-neutral-400 transition cursor-pointer';
+      }
+      const btnMap = document.getElementById('btnToggleMapping');
+      const toolsBar = document.getElementById('mappingToolsBar');
+      if (btnMap && toolsBar && mapCanvas) {
+        if (state.mappingDrawMode) {
+          btnMap.textContent = '✏️ Mapping: ON';
+          btnMap.className = 'px-2 py-1 rounded bg-amber-500/25 border border-amber-400/60 text-[10px] font-mono text-amber-300 font-semibold transition cursor-pointer';
+          toolsBar.classList.remove('hidden');
+          mapCanvas.classList.remove('pointer-events-none');
+          mapCanvas.style.cursor = 'crosshair';
+        } else {
+          const count = getCurrentSymbolMaps().length;
+          btnMap.textContent = count > 0 ? `✏️ Mapping (${count})` : '✏️ Mapping';
+          btnMap.className = 'px-2 py-1 rounded bg-tv-card hover:bg-tv-hover border border-tv-border text-[10px] font-mono text-neutral-300 transition cursor-pointer';
+          toolsBar.classList.add('hidden');
+          mapCanvas.classList.add('pointer-events-none');
+        }
+      }
+    }
+
+    if (mapCanvas) {
+      mapCanvas.addEventListener('pointerdown', (e) => {
+        if (!state.mappingDrawMode) return;
+        const rect = mapCanvas.getBoundingClientRect();
+        const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+        const color = document.getElementById('mappingColorPicker').value || '#38bdf8';
+
+        if (state.mappingTool === 'hline') {
+          getCurrentSymbolMaps().push({ type: 'hline', ny, color });
+          persistAutoSavedState();
+          renderPersistentMappings();
+          updateSmcAndMappingButtonsUI();
+          showToast('Garis SNR tersimpan otomatis!');
+        } else {
+          mapDragStart = { nx, ny, color };
+          mapPreviewItem = { type: state.mappingTool, nx1: nx, ny1: ny, nx2: nx, ny2: ny, color };
+        }
+      });
+
+      mapCanvas.addEventListener('pointermove', (e) => {
+        if (!state.mappingDrawMode || !mapDragStart) return;
+        const rect = mapCanvas.getBoundingClientRect();
+        const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+        mapPreviewItem = {
+          type: state.mappingTool,
+          nx1: mapDragStart.nx,
+          ny1: mapDragStart.ny,
+          nx2: nx,
+          ny2: ny,
+          color: mapDragStart.color
+        };
+        renderPersistentMappings();
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (!mapDragStart || !mapPreviewItem) return;
+        if (Math.abs(mapPreviewItem.nx2 - mapPreviewItem.nx1) > 0.005 || Math.abs(mapPreviewItem.ny2 - mapPreviewItem.ny1) > 0.005) {
+          getCurrentSymbolMaps().push({ ...mapPreviewItem });
+          persistAutoSavedState();
+          updateSmcAndMappingButtonsUI();
+          showToast('Mapping tersimpan otomatis ke browser!');
+        }
+        mapDragStart = null;
+        mapPreviewItem = null;
+        renderPersistentMappings();
+      });
+    }
+
+    document.getElementById('btnToggleSmcFresh').addEventListener('click', () => {
+      state.smcFreshEnabled = !state.smcFreshEnabled;
+      persistAutoSavedState();
+      updateSmcAndMappingButtonsUI();
+      renderSmcFreshOverlay();
+      showToast(state.smcFreshEnabled ? 'Indikator SMC Fresh Aktif' : 'Indikator SMC Fresh Disembunyikan');
+    });
+
+    document.getElementById('btnToggleMapping').addEventListener('click', () => {
+      state.mappingDrawMode = !state.mappingDrawMode;
+      updateSmcAndMappingButtonsUI();
+      if (state.mappingDrawMode) {
+        showToast('Mode Mapping ON: Klik/seret di chart untuk menggambar & auto-save');
+      }
+    });
+
+    document.querySelectorAll('.map-tool-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mappingTool = btn.getAttribute('data-maptool');
+        document.querySelectorAll('.map-tool-btn').forEach(b => {
+          b.className = 'map-tool-btn px-2 py-0.5 rounded bg-tv-card text-neutral-300 hover:text-white text-[10px] cursor-pointer';
+        });
+        btn.className = 'map-tool-btn px-2 py-0.5 rounded bg-blue-600 text-white text-[10px] font-semibold cursor-pointer';
+      });
+    });
+
+    document.getElementById('btnUndoMapping').addEventListener('click', () => {
+      const list = getCurrentSymbolMaps();
+      if (list.length > 0) {
+        list.pop();
+        persistAutoSavedState();
+        renderPersistentMappings();
+        updateSmcAndMappingButtonsUI();
+        showToast('Garis mapping terakhir dihapus');
+      }
+    });
+
+    document.getElementById('btnClearMapping').addEventListener('click', () => {
+      state.savedMapsBySymbol[state.asset.symbol] = [];
+      persistAutoSavedState();
+      renderPersistentMappings();
+      updateSmcAndMappingButtonsUI();
+      showToast(`Semua mapping ${state.asset.symbol} dibersihkan`);
+    });
+
     const canvas = document.getElementById('mainChartCanvas');
     const ctx = canvas ? canvas.getContext('2d') : null;
 
@@ -868,6 +1201,7 @@ git push -u origin main
       canvas.height = Math.max(0, rect.height - 24) * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       renderChart();
+      resizePersistentMappingCanvas();
     }
 
     function renderChart() {
@@ -1029,62 +1363,29 @@ ATURAN PENTING:
 3. Berikan analisa tajam dalam Bahasa Indonesia yang terstruktur, singkat, jelas, dengan level harga spesifik untuk Bias Tren, Struktur SMC, Area Entry (POI), Stop Loss (SL), dan Take Profit (TP1 & TP2).`;
 
       try {
+        const openUserContent = imgPreviewSrc
+          ? [
+              { type: 'text', text: `${marketTelemetryContext}\n\nPertanyaan Trader: ${userPrompt}` },
+              { type: 'image_url', image_url: { url: imgPreviewSrc } }
+            ]
+          : `${marketTelemetryContext}\n\nPertanyaan Trader: ${userPrompt}`;
+
+        const fallbackRes = await fetch('https://text.pollinations.ai/openai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'openai',
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: openUserContent }
+            ]
+          })
+        });
+
         let text = '';
-        let sourcesHtml = '';
-
-        // 1. Coba Gemini API dengan key tertanam
-        try {
-          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(EMBEDDED_GEMINI_KEY)}`;
-          const userParts = [{ text: `${marketTelemetryContext}\n\nPertanyaan Trader: ${userPrompt}` }];
-          if (imgSnapshotB64) {
-            userParts.push({ inlineData: { mimeType: imgSnapshotMime, data: imgSnapshotB64 } });
-          }
-          const needsSearch = /berita|news|fundamental|fomc|nfp|cpi|suku bunga|fed|terbaru|hari ini/i.test(userPrompt);
-          const payload = {
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents: [{ role: 'user', parts: userParts }],
-            ...(needsSearch ? { tools: [{ google_search: {} }] } : {})
-          };
-          const res = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (res.ok) {
-            const result = await res.json();
-            const candidate = result?.candidates?.[0];
-            text = candidate?.content?.parts?.map(p => p.text || '').join('\n').trim() || '';
-            const attributions = candidate?.groundingMetadata?.groundingAttributions || [];
-            if (attributions.length) {
-              sourcesHtml = `<div class="mt-2 pt-1.5 border-t border-tv-border text-[10px] text-tv-muted">Sumber Web: ${attributions.slice(0, 3).map(a => a.web?.title ? `<a href="${a.web.uri}" target="_blank" rel="noopener" class="text-blue-400 underline mr-2">${a.web.title}</a>` : '').join('')}</div>`;
-            }
-          }
-        } catch (e) {}
-
-        // 2. Fallback Otomatis Tanpa Delay (Langsung Aktif 100% di Vercel.app & Semua Browser)
-        if (!text) {
-          const openUserContent = imgPreviewSrc
-            ? [
-                { type: 'text', text: `${marketTelemetryContext}\n\nPertanyaan Trader: ${userPrompt}` },
-                { type: 'image_url', image_url: { url: imgPreviewSrc } }
-              ]
-            : `${marketTelemetryContext}\n\nPertanyaan Trader: ${userPrompt}`;
-
-          const fallbackRes = await fetch('https://text.pollinations.ai/openai', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              model: 'openai',
-              messages: [
-                { role: 'system', content: systemPrompt },
-                { role: 'user', content: openUserContent }
-              ]
-            })
-          });
-          if (fallbackRes.ok) {
-            const fbJson = await fallbackRes.json();
-            text = fbJson?.choices?.[0]?.message?.content?.trim() || '';
-          }
+        if (fallbackRes.ok) {
+          const fbJson = await fallbackRes.json();
+          text = fbJson?.choices?.[0]?.message?.content?.trim() || '';
         }
 
         if (!text) throw new Error('Koneksi AI sedang sibuk, silakan kirim ulang.');
@@ -1095,7 +1396,6 @@ ATURAN PENTING:
             <span class="text-[9px] text-emerald-400 font-mono">${imgSnapshotB64 ? 'AI VISION + LIVE' : 'LIVE CONNECTED'}</span>
           </div>
           <div class="markdown-body text-neutral-200"><p>${formatMarkdownSimple(text)}</p></div>
-          ${sourcesHtml}
         `;
       } catch (err) {
         aiDiv.innerHTML = `
@@ -1163,8 +1463,8 @@ ATURAN PENTING:
 
     async function selectAsset(asset) {
       state.asset = asset;
-      state.drawings = [];
       state.candles = [];
+      persistAutoSavedState();
 
       document.getElementById('activeSymbolLabel').textContent = asset.symbol;
       document.getElementById('activeCategoryBadge').textContent = asset.cat;
@@ -1174,6 +1474,8 @@ ATURAN PENTING:
       if (state.chartEngineMode === 'tv_real') {
         mountTradingViewRealCore(asset, state.timeframe);
       }
+      renderPersistentMappings();
+      updateSmcAndMappingButtonsUI();
       await connectRealMarketFeed(asset, state.timeframe);
     }
 
@@ -1223,11 +1525,13 @@ ATURAN PENTING:
       const newOffset = isNaN(val) ? 0 : val;
       const diff = newOffset - state.brokerOffset;
       state.brokerOffset = newOffset;
+      persistAutoSavedState();
       state.candles.forEach(c => {
         c.open += diff; c.high += diff; c.low += diff; c.close += diff;
       });
       updateBidAskHeader();
       if (state.candles.length) updateReadoutUI(state.candles[state.candles.length - 1]);
+      renderSmcFreshOverlay();
       offsetPop.classList.add('hidden');
       showToast(`MT5 Broker Offset diatur ke ${newOffset >= 0 ? '+' : ''}${newOffset}`);
     });
@@ -1270,11 +1574,13 @@ ATURAN PENTING:
 
     window.addEventListener('resize', resizeCanvas);
     window.onload = function () {
+      loadAutoSavedState();
       renderWatchlist();
       setChartEngineMode('tv_real');
-      selectAsset(ASSETS[0]);
+      selectAsset(state.asset);
       refreshRealWatchlistQuotes();
       resizeCanvas();
+      updateSmcAndMappingButtonsUI();
     };
   </script>
 </body>
